@@ -1,0 +1,3 @@
+# scripturesinhebrew.org forwards every page to scripturesinhebrew.com
+User-agent: *
+Allow: /
