@@ -2864,6 +2864,7 @@ body.dark-mode #glossary-panel {
   unicode-bidi: isolate;
   margin-top: 10px;
 }
+.vol-byline a { color: var(--accent-deep, var(--here)); text-decoration: underline; text-underline-offset: 3px; padding: 6px 2px; }
 .hero-lis-kicker {
   font-family: 'David Libre', serif;
   font-size: 0.95em;

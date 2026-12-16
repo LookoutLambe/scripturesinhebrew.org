@@ -133,6 +133,9 @@ function findBook(prefix) {
       '<div class="hero-lis-kicker">INTERLINEAR EDITION</div>' +
       // whose Hebrew this is, on every volume's title (READER.byline)
       (v.byline ? '<div class="vol-byline">' + v.byline + '</div>' : '') +
+      // an edition that names its parent site says so on its landing (SW_EDITION.parent: the Android Bible app; his word
+      // 2026-12-16, "the landing though should also say part of Scriptures in Hebrew and go to that link")
+      (isOwn && edition && edition.parent && edition.home === selfPage ? '<div class="vol-byline">Part of <a class="tr-link" href="' + edition.parent.url + '">' + edition.parent.name + '</a></div>' : '') +
       '</div>';
     if (isOwn) {
       // the one primary button (reader.css): nav_engine turns it into
