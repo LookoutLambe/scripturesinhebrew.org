@@ -1,0 +1,5 @@
+Ktav Sinai: the Proto-Sinaitic letters of Sefer Mormon: Standard Works, drawn for this site and its
+Proto-Sinaitic Book of Mormon after the "projected Proto-Hebrew original letter" forms in Douglas
+Petrovich's chart. The 22 letters sit at the Phoenician code points U+10900-10915, so the same
+Paleo-Hebrew text shows in Proto-Sinaitic by changing the face. Built by the PDF generator's
+build_sinai_font.py (2026-11-09); woff2 made with fontTools (2026-11-28).

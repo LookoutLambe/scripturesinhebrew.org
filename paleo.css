@@ -1,0 +1,35 @@
+/* paleo.css — the face of the Paleo-Hebrew layer (paleo.js). Loaded only
+   when the reader switches the layer on.
+
+   Noto Sans Phoenician: the Phoenician block, which is where Unicode keeps
+   Paleo-Hebrew. SIL Open Font License, fonts/NotoSansPhoenician-LICENSE.txt.
+   The line itself (.pl) is laid out in reader.css with the other tiers; this
+   file is the face alone, so the font is never on the critical path of a
+   reader who has not asked for it. */
+@font-face {
+  font-family: 'Noto Sans Phoenician';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('fonts/NotoSansPhoenician-Regular.woff2') format('woff2');
+  unicode-range: U+10900-1091F;
+}
+/* PALEO ALONE: the block letters' own line in the Paleo face. Ktav Ivri is the
+   same letters at the Hebrew code points, every point drawn as nothing and the
+   maqqef as a space (tools/build_paleo_font.py, from the Noto file, OFL), so
+   the line keeps its text and everything that reads it. !important: the
+   cantillation face (teamim.css) names the same line more specifically, and
+   paleo.js turns that layer off when this mode comes on; should both be on,
+   the Paleo face still wins. The panels' word references keep the block
+   letters, as the Paleo line does. */
+@font-face {
+  font-family: 'Ktav Ivri';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('fonts/KtavIvri-Regular.woff2') format('woff2');
+  unicode-range: U+0590-05FF, U+034F, U+200C-200D;
+}
+html.sw-paleo-only .word-unit .hw { font-family: 'Ktav Ivri', 'David Libre', serif !important; }
+html.sw-paleo-only #xref-panel .hw, html.sw-paleo-only #glossary-panel .hw, html.sw-paleo-only #rsc-panel .hw { font-family: 'David Libre', serif !important; }
+html.sw-paleo-only .word-unit .hw .qq { color: inherit !important; }   /* the qamats qatan's red marks a vowel; the Paleo face draws none */

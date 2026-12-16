@@ -1,20 +1,655 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="rtl">
 <head>
+<!-- THE WEB SHELL (app-shell/pwa_shell.js): in every browser the site wears the app; inside the native apps this line does nothing. -->
+<script>window.SW_EDITION={"key":"bible","name":"Hebrew Interlinear Bible","short":"Hebrew Bible","volumes":["ot","nt"],"home":"index.html","summaries":true,"crossrefs":false,"sold":false,"web":true};</script>
+<script src="app-shell/pwa_shell.js?v=16"></script>
+<link rel="stylesheet" href="fonts/david_libre.css?v=3">
+
 <meta charset="UTF-8">
-<script>location.replace('https://scripturesinhebrew.com'+location.pathname+location.search+location.hash)</script>
-<noscript><meta http-equiv="refresh" content="0; url=https://scripturesinhebrew.com/nt.html"></noscript>
+<script>document.documentElement.classList.add('sw-shell-pending');</script>
+<link rel="manifest" href="manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hebrew Interlinear Bible">
 <link rel="canonical" href="https://scripturesinhebrew.com/nt.html">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hebrew New Testament Interlinear · Scriptures in Hebrew</title>
+<title>Hebrew New Testament Interlinear · Hebrew Interlinear Bible</title>
 <meta name="description" content="The Hebrew New Testament, free to read, with the English beside it. Every word carries its transliteration and English gloss beneath it.">
-<meta property="og:title" content="Hebrew New Testament Interlinear · Scriptures in Hebrew">
+<meta property="og:title" content="Hebrew New Testament Interlinear · Hebrew Interlinear Bible">
 <meta property="og:description" content="The Delitzsch Hebrew New Testament word by word with English glosses, transliteration and roots.">
 <meta property="og:type" content="book">
-<meta property="og:site_name" content="Scriptures in Hebrew">
-<meta property="og:image" content="https://scripturesinhebrew.com/bom/images/cover-hebrew.jpg">
+<meta property="og:site_name" content="Hebrew Interlinear Bible">
+<meta name="theme-color" content="#1B2A41">
+<meta name="apple-itunes-app" content="app-id=6827218054">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=3">
+<link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
+<link rel="stylesheet" href="nav_engine.css?v=58">
+<link rel="stylesheet" href="site_chrome.css?v=93">
+<link rel="stylesheet" href="xref_study_panel.css?v=14">
+<link rel="stylesheet" href="reader.css?v=167">
+<style>
+*:focus-visible { outline: 2px solid var(--here); outline-offset: 2px; }
+.book-title { font-size: 2.4em; font-weight: 700; color: var(--header-bg); letter-spacing: 0.04em; margin-bottom: 2px; line-height: 1.2; }
+.book-title-en { font-size: 0.6em; font-weight: 400; letter-spacing: 0.02em; }
+.chapter-heading h2 { font-size: 1.6em; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.chapter-label-en { font-family: 'David Libre', 'Georgia', serif; font-size: 0.85em; color: var(--accent-deep); direction: ltr; letter-spacing: 0.04em; }
+.chapter-summary-en { font-family: 'David Libre', 'Georgia', serif; font-size: 0.92em; color: var(--ink); direction: ltr; line-height: 1.55; opacity: 0.9; margin-top: 10px; text-align: left; }
+.chapter-summary-he { font-family: 'David Libre', serif; font-size: 1.05em; color: var(--ink); direction: rtl; line-height: 1.65; opacity: 0.92; margin-top: 10px; text-align: right; }
+
+/* === INTERLINEAR CORE === */
+.verse { display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--rule-light); padding: 12px 0; direction: rtl; transition: background 0.2s; }
+.verse-num { font-family: 'David Libre', serif; font-size: 1.2em; font-weight: 700; color: var(--verse-num); min-width: 30px; text-align: center; padding-top: 3px; cursor: pointer; user-select: none; flex-shrink: 0; line-height: 1.2; }
+.verse-num .verse-num-arabic { display: block; font-size: 0.55em; color: var(--ink-light); font-weight: 400; font-family: 'David Libre', 'Georgia', serif; opacity: 0.7; }
+.word-flow { display: flex; flex-wrap: wrap; gap: 1px; align-items: flex-start; flex: 1; direction: rtl; }
+
+.word-unit { display: inline-flex; flex-direction: column; align-items: center; padding: 3px 5px; border-radius: 3px; cursor: pointer; transition: background 0.15s; line-height: 1.2; user-select: none; -webkit-user-select: none; }
+.hw { font-size: 1.85em; font-weight: 500; line-height: 1.5; direction: rtl; unicode-bidi: bidi-override; white-space: nowrap; }
+.gl { font-family: 'David Libre', 'Georgia', serif; font-size: 0.69em; color: var(--gloss); direction: ltr; text-align: center; white-space: normal; overflow-wrap: break-word; hyphens: none; line-height: 1.35; max-width: 96px; padding: 0 6px; font-style: normal; }
+.tl { font-family: 'David Libre', 'Georgia', serif; font-size: 0.78em; color: var(--ink-light); direction: ltr; text-align: center; white-space: nowrap; opacity: 0.7; }
+.word-unit.sof .hw::after { content: ' ׃'; }
+body.hide-translit .tl { display: none; }
+/* Interlinear chapter headings live in reader.css (.heading-flow). The copy
+   that used to sit here was dead — .hw/.tl/.gl there are !important, so
+   these sizes never applied — and it was duplicated in four other pages. */
+.heading-dash { align-self: center; opacity: 0.55; margin: 0 5px; }
+.chapter-heading .chapter-summary-he { display: none; }
+.chapter-heading .chapter-summary-en { display: none; }
+body.dual-mode .chapter-heading .chapter-summary-en { display: block; }
+
+/* Hebrew Only drops the gloss; transliteration stays under the reader's own
+   Transliterate toggle (body.hide-translit), which used to be overridden here */
+body.hide-gloss .gl { display: none; }
+body.hide-gloss .hw { font-size: 2.1em; }
+body.hide-gloss .verse { gap: 6px; }
+body.hide-gloss .word-unit { padding: 2px 3px; }
+body.dual-mode .hw { font-size: 1.3em; }@media (max-width: 700px) {
+  body.dual-mode .hw { font-size: 1.3em; }
+}
+.verse-english ::selection { background: transparent !important; color: inherit !important; }
+
+.verse.highlighted { background: var(--highlight); border-radius: 4px; }
+/* Persistent user highlight (does not clear on selection/copy) */
+.verse.user-highlight { background: rgba(255, 230, 140, 0.35); border-radius: 4px; }
+body.dark-mode .verse.user-highlight { background: color-mix(in srgb, var(--here) 18%, transparent); }
+
+/* === CONTROLS === */
+.controls-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: var(--z-chrome);
+  background: var(--chrome); color: var(--here);
+  display: flex; justify-content: center; align-items: center;
+  padding: 6px 12px; gap: 12px; flex-wrap: wrap;
+  font-family: 'David Libre', serif; font-size: 0.9em;
+  direction: ltr;
+}
+.controls-bottom {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: var(--z-chrome);
+  background: var(--chrome);
+  display: flex; justify-content: center;
+  padding: 3px 0; gap: 3px;
+  font-family: 'David Libre', serif;
+  direction: ltr;
+}
+.controls-bottom button {
+  background: transparent; border: 1px solid var(--chrome-line);
+  color: var(--here); padding: 2px 10px; border-radius: 3px;
+  cursor: pointer; font-family: 'David Libre', serif;
+  font-size: 0.72em; line-height: 1.3; text-align: center;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
+}
+.controls-bottom button:hover { background: var(--surface-2); color: var(--here); }
+.controls-bottom button.active { background: var(--here); color: var(--chrome); border-color: var(--here); font-weight: 600; }
+.tools-group { display: flex; align-items: center; gap: 8px; direction: ltr; }
+.tools-group label { display: flex; align-items: center; gap: 5px; color: var(--here); font-size: 0.85em; }
+.tools-group input[type="range"] { width: 60px; accent-color: var(--here); }
+.label-text { font-size: 0.85em; }
+
+.nav-prev, .nav-next {
+  background: transparent; border: 1px solid var(--chrome-line); color: var(--here);
+  width: 32px; height: 32px; border-radius: 4px; cursor: pointer;
+  font-size: 1.1em; display: flex; align-items: center; justify-content: center;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
+}
+.nav-prev:hover:not(:disabled), .nav-next:hover:not(:disabled) { background: var(--surface-2); }
+.nav-prev:disabled, .nav-next:disabled { opacity: 0.3; cursor: default; }
+
+/* === READING PROGRESS === */
+#reading-progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); z-index: calc(var(--z-chrome) + 1); width: 0%; transition: width 0.1s; }
+
+
+
+
+/* === WORD POPUP === */
+#word-popup {
+  display: none; position: fixed; z-index: var(--z-pop);
+  background: #fff; border: 2px solid var(--here);
+  border-radius: 8px; padding: 14px 18px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  min-width: 180px; max-width: 320px;
+  direction: rtl;
+}
+.popup-hebrew { font-size: 2em; font-weight: 700; color: var(--ink); margin-bottom: 4px; text-align: center; }
+.popup-translit { font-family: 'David Libre', serif; font-size: 1em; color: var(--ink-light); text-align: center; margin-bottom: 4px; direction: ltr; font-style: italic; }
+.popup-gloss { font-family: 'David Libre', serif; font-size: 1.1em; color: var(--accent); text-align: center; margin-bottom: 8px; direction: ltr; font-weight: 600; }
+.popup-detail { font-family: 'David Libre', serif; font-size: 0.8em; color: var(--ink-light); direction: ltr; line-height: 1.5; }
+.popup-detail span { font-weight: 600; }
+
+/* === SEARCH === */
+#search-container {
+  position: fixed; top: -120px; left: 0; right: 0; z-index: var(--z-search);
+  background: #fff; border-bottom: 2px solid var(--accent);
+  display: flex; align-items: center; padding: 10px 16px; gap: 10px;
+  transition: top 0.2s ease; direction: ltr;
+}
+#search-container.open { top: 0; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+#search-input { flex: 1; border: 1px solid var(--rule); padding: 8px 12px; border-radius: 4px; font-size: 1em; font-family: 'David Libre', 'Georgia', serif; }
+#search-close { cursor: pointer; font-size: 1.2em; color: var(--ink-3); padding: 4px 8px; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; margin: -8px 0; }
+#search-results {
+  display: none; position: fixed; top: calc(50px + env(safe-area-inset-top, 0px)); left: 0; right: 0; z-index: calc(var(--z-search) - 1);
+  background: #fff; max-height: 60vh; overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  border-bottom: 1px solid var(--rule); box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.search-result { padding: 10px 16px; cursor: pointer; border-bottom: 1px solid var(--rule-light); direction: rtl; }
+.search-result:hover, .search-result:active { background: var(--highlight); }
+.search-result-ref { font-family: 'David Libre', 'Georgia', serif; font-size: 0.8em; color: var(--accent-deep); direction: ltr; margin-bottom: 2px; }
+.search-result-text { font-size: 1em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* nav dropdown styles moved to nav_engine.css */
+
+/* Keyboard shortcuts overlay */
+#shortcuts-overlay {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  z-index: var(--z-sheet); background: rgba(0,0,0,0.7); justify-content: center; align-items: center;
+}
+
+#nav-hint {
+  position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
+  background: rgba(26,39,68,0.88); color: #fff;
+  font-family: 'David Libre', 'Georgia', serif; font-size: 14px;
+  padding: 8px 20px; border-radius: 20px; z-index: var(--z-toast);
+  pointer-events: none; opacity: 0; transition: opacity 0.5s ease;
+  white-space: nowrap; direction: ltr;
+}
+/* Interlinear landing — hero word-stacks + stacked book titles (matches BOM landing) */
+
+/* === LANDING BOOK BUTTONS === */
+.landing-book-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; }
+.landing-book-btn {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 16px; background: var(--header-bg); color: var(--header-text);
+  border-radius: 6px; cursor: pointer; transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
+  font-family: 'David Libre', 'Georgia', serif; direction: ltr;
+}
+.landing-book-btn:hover { background: var(--surface-2); transform: translateX(2px); }
+.landing-book-btn .book-he { font-family: 'David Libre', serif; font-size: 1.2em; direction: rtl; min-width: 120px; text-align: right; }
+.landing-book-btn .book-en { font-size: 0.95em; flex: 1; margin: 0 12px; }
+.landing-book-btn .book-ch-count { font-size: 0.75em; opacity: 0.6; white-space: nowrap; }
+
+/* === PAGE ANIMATIONS === */
+@media (max-width: 600px) {
+  .page { padding: 50px 10px 45px; padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+  .book-title { font-size: 1.8em; }
+  .hw { font-size: 1.5em; }
+  .gl { font-size: 0.65em; }
+  .verse-num { min-width: 24px; font-size: 1em; }
+  .controls-top { padding: 5px 8px; }
+  .controls-bottom { flex-wrap: wrap; justify-content: center; gap: 2px; padding: 2px 5px; }
+  .controls-bottom button { min-height: 28px; padding: 2px 6px; font-size: 0.7em; }
+}@media print {
+  .controls-top, .controls-bottom, #reading-progress, #word-popup, #search-container, #search-results { display: none !important; }
+  .page { padding: 0; }
+}
+body.dark-mode .landing-book-btn { background: var(--chrome); }
+body.dark-mode .landing-book-btn:hover { background: var(--surface-2); }
+.glossary-refs-toggle { cursor: pointer; color: var(--accent-deep); text-decoration: underline; font-size: 0.85em; display: inline-block; margin-top: 4px; }
+.glossary-biblical-section { margin-top: 8px; }
+.glossary-biblical-ref { margin: 2px 0; }
+.glossary-biblical-ref-key { font-weight: 600; color: var(--accent-deep); }
+
+
+/* === FORCE UI FONT (David Libre) === */
+body, button, input, select, textarea,
+.chapter-label-en, .gl, .tl,
+.popup-translit, .popup-gloss, .popup-detail, .popup-strong,
+#search-input, .search-result-ref,
+.landing-hero .subtitle-en, .landing-sec-btn .sec-num,
+.sel-color-row-label, #sel-note-input, #sel-note-save,
+#note-modal-card {
+  font-family: 'David Libre', serif !important;
+}@media (max-width:600px) {body:not(.hide-sel-toolbar) #main-content{padding-right:52px!important;}}
+
+/* -- Dual: Hebrew and English at the same size, split 55/45, and the
+      chapter summary laid out side by side the way the verses are. -- */
+/* The desktop Dual split lives in reader.css (body.dual-mode .verse-english,
+   flex: 45 1 0) together with its @media(max-width:600px) override that
+   stacks the two columns on a phone. A verbatim COPY of the desktop rule
+   used to sit here, and because a page's inline <style> comes after the
+   linked sheet it beat that override at every width: on a 375px screen the
+   English kept flex 45 and the Hebrew collapsed to a 6px column whose words
+   spilled across it, so the two languages printed on top of each other.
+   Removed — reader.css owns this. bom/bom.html is not affected: it carries
+   the whole block inline, 600px override included, in the right order. */
+body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
+
+/* The Dual chapter-heading layout moved to reader.css. It lived here in four
+   identical copies, and because a page's inline <style> comes after the
+   linked sheet, those copies beat reader.css's @media(max-width:600px)
+   stacking rule at every width — which is why the summary stayed side by
+   side on a phone. One home now. */
+</style>
 </head>
-<body style="font: 18px/1.6 Georgia, serif; margin: 3em 1.5em; text-align: center">
-<p>This page is now at <a href="https://scripturesinhebrew.com/nt.html">scripturesinhebrew.com</a>.</p>
+<body>
+<a href="#main-content" class="skip-link">Skip to content</a>
+<div id="nav-hint"></div>
+<div id="reading-progress"></div>
+
+<div id="search-container" role="search">
+  <input id="search-input" type="text" placeholder="Search Hebrew or English…" autocomplete="off" aria-label="Search Hebrew or English">
+  <span id="search-close" onclick="closeSearch()" role="button" aria-label="Close search">&#x2715;</span>
+</div>
+<div id="search-results"></div>
+
+<div id="word-popup">
+  <span class="popup-close" onclick="closePopup()" role="button" aria-label="Close popup">&#x2715;</span>
+  <div class="popup-hebrew" id="popup-hw"></div>
+  <div class="popup-translit" id="popup-translit"></div>
+  <div class="popup-gloss" id="popup-gl"></div>
+  <div class="popup-strong" id="popup-strong"></div>
+  <div class="popup-detail" id="popup-detail"></div>
+</div>
+
+<!-- Panel Overlay -->
+<div id="panel-overlay" onclick="closeGlossary();closeAnnotationsPanel();"></div>
+
+
+<!-- Selection Toolbar -->
+<div id="sel-toolbar">
+  <button id="sel-btn-close" onclick="toggleFloatingSelToolbar(event)" title="Hide tools. Reopen them from the tab at the screen edge." aria-label="Hide study tools">✕</button>
+  <button id="sel-btn-highlight" onclick="selToolbarToggleColors()" title="Highlight" aria-label="Highlight"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l5 5L9 20H4v-5z"/></svg></button>
+  <button id="sel-btn-note" onclick="selToolbarOpenNote()" title="Note" aria-label="Note"><svg class="sw-i" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4.2L20 8.2a2.1 2.1 0 0 0-3-3L5.2 17 4 20Z"/><path d="m14.8 6.4 2.8 2.8"/></svg></button>
+  <button id="sel-btn-copy" onclick="selToolbarCopy()" title="Copy" aria-label="Copy"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="4" width="12" height="16" rx="2"/><path d="M16 4V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v1"/><path d="M4 8v12a2 2 0 0 0 2 2h8"/></svg></button>
+  <button id="sel-btn-share" onclick="selToolbarShare()" title="Share" aria-label="Share">↗</button>
+  <button id="sel-btn-delete" onclick="selToolbarClearAll()" title="Clear" aria-label="Clear annotations"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg></button>
+  <button id="sel-btn-xref" onclick="selToolbarXref()" title="Cross-References" aria-label="Cross-references"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg></button>
+  <button id="sel-btn-glossary" onclick="closePopup();openGlossary()" title="Glossary" aria-label="Glossary"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14"/><path d="M3 5h6a3 3 0 0 1 3 3M21 5h-6a3 3 0 0 0-3 3"/><path d="M3 5v13h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6V5"/></svg></button>
+  <button id="sel-btn-annotations" onclick="openAnnotationsPanel()" title="Annotations" aria-label="Annotations"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M14 4l6 6L9 21H3v-6z"/></svg></button>
+  <div id="sel-subpanel">
+    <div class="sel-color-row">
+      <span class="sel-color-row-label">HL</span>
+      <span class="sel-color" style="background:#fff9c4" data-ann="highlight" data-color="#fff9c4" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#bbdefb" data-ann="highlight" data-color="#bbdefb" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#ef9a9a" data-ann="highlight" data-color="#ef9a9a" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#c8e6c9" data-ann="highlight" data-color="#c8e6c9" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#e1bee7" data-ann="highlight" data-color="#e1bee7" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#ffe0b2" data-ann="highlight" data-color="#ffe0b2" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#b2dfdb" data-ann="highlight" data-color="#b2dfdb" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#f8bbd0" data-ann="highlight" data-color="#f8bbd0" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#ffecb3" data-ann="highlight" data-color="#ffecb3" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#cfd8dc" data-ann="highlight" data-color="#cfd8dc" onclick="selToolbarApply(this)"></span>
+    </div>
+  </div>
+  <div id="sel-note-row">
+    <textarea id="sel-note-input" placeholder="Add a note…" aria-label="Note on the selected words"></textarea>
+    <button id="sel-note-save" onclick="selToolbarSaveNote()">Save</button>
+  </div>
+</div>
+
+<!-- Selection popover: shows at the selected text, colors first -->
+<div id="hl-pop" role="toolbar" aria-label="Highlight selection">
+  <div class="sel-color-row" id="hl-row-hl">
+    <span class="sel-color-row-label">HL</span>
+    <span class="sel-color" style="background:#fff9c4" data-ann="highlight" data-color="#fff9c4" onclick="selToolbarApply(this)"></span>
+    <span class="sel-color" style="background:#bbdefb" data-ann="highlight" data-color="#bbdefb" onclick="selToolbarApply(this)"></span>
+    <span class="sel-color" style="background:#ef9a9a" data-ann="highlight" data-color="#ef9a9a" onclick="selToolbarApply(this)"></span>
+    <span class="sel-color" style="background:#c8e6c9" data-ann="highlight" data-color="#c8e6c9" onclick="selToolbarApply(this)"></span>
+    <span class="sel-color" style="background:#e1bee7" data-ann="highlight" data-color="#e1bee7" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#ffe0b2" data-ann="highlight" data-color="#ffe0b2" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#b2dfdb" data-ann="highlight" data-color="#b2dfdb" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#f8bbd0" data-ann="highlight" data-color="#f8bbd0" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#ffecb3" data-ann="highlight" data-color="#ffecb3" onclick="selToolbarApply(this)"></span>
+      <span class="sel-color" style="background:#cfd8dc" data-ann="highlight" data-color="#cfd8dc" onclick="selToolbarApply(this)"></span>
+    <span class="sel-eraser" data-ann="highlight" data-color="" onclick="selToolbarApply(this)">&#10005;</span>
+  </div>
+  <div class="hl-actions">
+    <button type="button" onclick="hlPopNote()" title="Note" aria-label="Add note">&#9998;</button>
+    <button type="button" onclick="selToolbarCopy()" title="Copy" aria-label="Copy">&#128203;</button>
+    <button type="button" onclick="selToolbarShare()" title="Share" aria-label="Share">&#8599;</button>
+    <button type="button" onclick="hlPopClose()" title="Close" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="hl-note-row" id="hl-note-row" style="display:none">
+    <textarea id="hl-note-input" placeholder="Add a note…" aria-label="Note on the highlight"></textarea>
+    <button class="hl-note-save" onclick="hlPopSaveNote()">Save</button>
+  </div>
+</div>
+
+<!-- Share Popup -->
+<div id="share-overlay" onclick="closeSharePopup()"></div>
+<div id="share-popup">
+  <span class="share-close" onclick="closeSharePopup()">✕</span>
+  <div class="share-title" id="share-title">Share this page</div>
+  <div class="share-preview" id="share-preview"></div>
+  <div class="share-row">
+    <button class="share-btn" onclick="shareToTruth()"><span class="share-icon">TS</span> Truth Social</button>
+    <button class="share-btn" onclick="shareToFacebook()"><span class="share-icon">f</span> Facebook</button>
+    <button class="share-btn" onclick="shareToX()"><span class="share-icon">𝕏</span> X</button>
+    <button class="share-btn" onclick="shareCopyLink()"><span class="share-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg></span> <span id="copy-label">Copy</span></button>
+    <button class="share-btn" id="share-native-btn" onclick="shareNative()" style="display:none"><span class="share-icon">↗</span> Share...</button>
+  </div>
+</div>
+
+<!-- Glossary Panel -->
+<div id="glossary-panel" role="dialog" aria-label="Glossary">
+  <div class="glossary-header">
+    <h3>&#x1F4D6; Root Glossary</h3>
+    <span class="glossary-close" onclick="closeGlossary()">&#x2715;</span>
+  </div>
+  <input id="glossary-search" type="text" placeholder="Search by root or meaning…" autocomplete="off" aria-label="Search by root or meaning">
+  <div class="glossary-controls">
+    <button class="glossary-tab active" data-tab="all" onclick="setGlossaryTab(this)">All</button>
+    <button class="glossary-tab" data-tab="frequent" onclick="setGlossaryTab(this)">Frequent</button>
+    <button class="glossary-tab" data-tab="category" onclick="setGlossaryTab(this)">Category</button>
+    <select id="glossary-sort-select" onchange="renderGlossaryList()" aria-label="Sort the roots">
+      <option value="freq-desc">Most frequent</option>
+      <option value="freq-asc">Least frequent</option>
+      <option value="alpha-heb">&#x05D0;-&#x05EA;</option>
+      <option value="alpha-eng">A-Z</option>
+    </select>
+  </div>
+  <div id="glossary-list"></div>
+</div>
+
+<!-- Annotations Panel -->
+<div id="annotations-panel" role="dialog" aria-label="Annotations">
+  <div class="ann-panel-header">
+    <h3>&#x1F4DD; Annotations</h3>
+    <span class="ann-panel-close" onclick="closeAnnotationsPanel()">&#x2715;</span>
+  </div>
+  <div class="ann-tabs">
+    <button class="ann-tab active" onclick="showAnnTab('highlights')">Highlights</button>
+    <button class="ann-tab" onclick="showAnnTab('underlines')">Underlines</button>
+    <button class="ann-tab" onclick="showAnnTab('notes')">Notes</button>
+  </div>
+  <div id="annotations-list"></div>
+  <button class="ann-export-btn" onclick="exportAnnotations()">Export Annotations (JSON)</button>
+  <button class="ann-export-btn" onclick="copyAllNotes()">Copy All Notes</button>
+</div>
+
+<!-- Cross-Reference Panel -->
+<div id="xref-panel">
+  <div class="xref-panel-header">
+    <h3>Study</h3>
+    <span class="xref-panel-close" onclick="closeXrefPanel()">&#10005;</span>
+  </div>
+  <div class="xref-study-tabs" role="tablist" aria-label="Study panel">
+    <button type="button" class="xref-study-tab active" data-xref-tab="refs" aria-selected="true">Refs</button>
+    <button type="button" class="xref-study-tab" data-xref-tab="bookmarks" aria-selected="false">Bookmarks</button>
+    <button type="button" class="xref-study-tab" data-xref-tab="notes" aria-selected="false">Notes</button>
+    <button type="button" class="xref-study-tab" data-xref-tab="more" aria-selected="false">More</button>
+  </div>
+  <div id="xref-pane-refs" class="xref-pane active" data-pane="refs">
+    <div class="xref-panel-word"></div>
+    <div class="xref-panel-category"></div>
+    <div id="xref-panel-refs"></div>
+  </div>
+  <div id="xref-pane-bookmarks" class="xref-pane" data-pane="bookmarks">
+    <p class="study-pane-hint">Saved places: jump back anytime.</p>
+    <div class="study-btn-row">
+      <button type="button" id="xref-bm-add">Add current</button>
+      <button type="button" id="xref-bm-clear">Clear all</button>
+    </div>
+    <div id="xref-bookmarks-list"></div>
+  </div>
+  <div id="xref-pane-notes" class="xref-pane" data-pane="notes">
+    <p class="study-pane-hint">Highlights, underlines, and verse-level notes.</p>
+    <div class="study-btn-row">
+      <button type="button" id="xref-open-annotations">Annotation list</button>
+    </div>
+    <p class="study-pane-sub">Notebook export/import (merge) for backup or moving devices.</p>
+    <div class="study-btn-row">
+      <button type="button" id="xref-ne-export">Export</button>
+      <button type="button" id="xref-ne-import">Import</button>
+    </div>
+  </div>
+  <div id="xref-pane-more" class="xref-pane" data-pane="more">
+    <p class="study-pane-hint">Dictionary</p>
+    <div class="study-btn-row study-btn-row-stack">
+      <button type="button" id="xref-sp-dict">Dictionary</button>
+      <button type="button" id="xref-sp-vocab">Vocabulary by frequency</button>
+    </div>
+    <p class="study-pane-sub">Full backup: notes, highlights, bookmarks.</p>
+    <div class="study-btn-row">
+      <button type="button" id="xref-bk-export">Export backup</button>
+      <button type="button" id="xref-bk-import">Import backup</button>
+    </div>
+    <p class="study-pane-sub">Offline cache for this volume</p>
+    <div class="study-btn-row">
+      <button type="button" id="xref-offline-dl">Download</button>
+      <button type="button" id="xref-offline-rm">Remove</button>
+    </div>
+    <p class="study-pane-status" id="xref-offline-status"></p>
+  </div>
+</div>
+
+<div class="controls-top">
+  <div class="nav-row">
+    <a href="index.html" style="background:transparent;border:1px solid var(--chrome-line);color:var(--here);padding:5px 10px;border-radius:3px;text-decoration:none;font-size:0.95em;line-height:1;display:flex;align-items:center;" title="Home" aria-label="Home"><svg class="sw-i" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.2 12 3l9 7.2"/><path d="M5.4 9.3V20a1 1 0 0 0 1 1h11.2a1 1 0 0 0 1-1V9.3"/><path d="M9.6 21v-6.2h4.8V21"/></svg></a>
+    <button class="nav-prev" id="nav-prev" onclick="goPrev()" disabled aria-label="Previous chapter">&#x2190;</button>
+    <span class="nav-label-wrap">
+      <span id="nav-label" tabindex="0" role="button" aria-label="Open navigation">&#x05D4;&#x05B7;&#x05D1;&#x05BC;&#x05B0;&#x05E8;&#x05B4;&#x05D9;&#x05EA; &#x05D4;&#x05B7;&#x05D7;&#x05B2;&#x05D3;&#x05B8;&#x05E9;&#x05C1;&#x05B8;&#x05D4; &#x25BE;</span>
+      </span>
+    <button class="nav-next" id="nav-next" onclick="goNext()" disabled aria-label="Next chapter">&#x2192;</button>
+  </div>
+  <div class="tools-group">
+    <span class="sw-size-stepper" role="group" aria-label="Font size"><span class="label-text">Size </span><button type="button" class="sw-size-btn" onclick="stepSize(-10)" aria-label="Smaller text" title="Smaller text">A<span aria-hidden="true">−</span></button><button type="button" class="sw-size-btn sw-size-btn-up" onclick="stepSize(10)" aria-label="Larger text" title="Larger text">A<span aria-hidden="true">+</span></button><input type="range" id="sizeSlider" min="70" max="150" value="100" oninput="setSize(this.value)" aria-label="Font size" hidden></span>
+    <span style="color:var(--chrome-line)">&#x2502;</span>
+    <button id="dark-mode-toggle" onclick="toggleDarkMode()" title="Toggle dark mode" aria-label="Toggle dark mode">&#x263D;</button>
+    <button id="search-toggle" style="background:transparent;border:1px solid var(--chrome-line);color:var(--here);padding:5px 10px;border-radius:3px;cursor:pointer;font-size:0.9em;" onclick="openSearch()" title="Search" aria-label="Search">&#x2315;</button>
+    <button type="button" id="study-drawer-toggle" style="background:transparent;border:1px solid var(--chrome-line);color:var(--here);padding:5px 10px;border-radius:3px;cursor:pointer;font-size:0.9em;" onclick="openXrefStudyAt('bookmarks')" title="Bookmarks, notes, refs" aria-label="Study drawer"><svg class="sw-i" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6l-1 6 4 3v2H6v-2l4-3-1-6Z"/><path d="M12 14v7"/></svg></button>
+    <button type="button" id="annotations-toggle" style="background:transparent;border:1px solid var(--chrome-line);color:var(--here);padding:5px 10px;border-radius:3px;cursor:pointer;font-size:0.9em;" onclick="openAnnotationsPanel()" title="Annotations" aria-label="Annotations"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M14 4l6 6L9 21H3v-6z"/></svg></button>
+    <button type="button" id="glossary-toggle" style="background:transparent;border:1px solid var(--chrome-line);color:var(--here);padding:5px 10px;border-radius:3px;cursor:pointer;font-size:0.9em;" onclick="openGlossary()" title="Glossary" aria-label="Glossary"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14"/><path d="M3 5h6a3 3 0 0 1 3 3M21 5h-6a3 3 0 0 0-3 3"/><path d="M3 5v13h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6V5"/></svg></button>
+  </div>
+</div>
+
+<div class="controls-bottom">
+  <button id="btn-inter" class="active" onclick="setMode('inter')">Interlinear<br>&#x05D1;&#x05B5;&#x05D9;&#x05DF;&#x05BE;&#x05E9;&#x05C1;&#x05D5;&#x05BC;&#x05E8;&#x05D5;&#x05B9;&#x05EA;</button>
+  <button id="btn-heb" onclick="setMode('heb')">Hebrew Only<br>&#x05E2;&#x05B4;&#x05D1;&#x05B0;&#x05E8;&#x05B4;&#x05D9;&#x05EA;</button>
+  <button id="btn-dual" onclick="setMode('dual')">Dual<br>&#x05DB;&#x05B8;&#x05E4;&#x05D5;&#x05BC;&#x05DC;</button>
+  <button id="btn-translit" onclick="toggleTranslit()" title="Show/hide transliteration">Transliterate<br>&#x05EA;&#x05B7;&#x05E2;&#x05B0;&#x05EA;&#x05BC;&#x05B4;&#x05D9;&#x05E7;</button>
+  <button id="btn-nikkud" onclick="toggleNoNikkud()" title="Hide vowel points">No Nikkud<br>עִיצּוּרִים</button>
+</div>
+
+<div class="page" id="page">
+  <div class="book-header" id="book-header" style="display:none">
+    <h1 class="book-title" id="main-book-title" lang="he">הברית החדשה</h1>
+    <div class="book-subtitle" id="main-book-subtitle">New Testament</div>
+  </div>
+  <div class="ornament" id="main-ornament" style="display:none">&#x2726; &#x2726; &#x2726;</div>
+  <main id="main-content">
+    <div class="chapter-panel" id="panel-landing" style="display:block;"></div>
+  <!-- The volume's prose. Real markup, not a string inside the READER config,
+       so it can be edited as prose and so it is readable without running any
+       JavaScript; reader_core.js moves it into the landing after the chapter
+       grids are built (innerHTML there would destroy it in place). -->
+  <div id="volume-about" class="sw-front tr-body landing-about">
+    <hr class="tr-rule tr-rule--narrow">
+    <h2 class="tr-title">About this volume</h2>
+
+    <p class="tr-p">
+      The Hebrew here is Franz Delitzsch&rsquo;s: his Hebrew New Testament
+      (1877&ndash;1892), long in the public domain. It is not a translation of mine.
+      Where his Hebrew adds to the English, leaves something out, or does not make
+      sense, I have revised it; and where he renders a quotation from his own reading
+      rather than the verse in front of him, I have brought it back to the text being
+      quoted.
+    </p>
+
+    <p class="tr-p">
+      In 2026 I revised it once more. Much of his Hebrew is the Mishnah&rsquo;s, and
+      beside the Old Testament it does not read as the same scriptures. Now each word
+      gives the King James&rsquo; word in the Hebrew the Old Testament itself uses for it.
+    </p>
+
+    <p class="tr-p">
+      Beneath every word is its transliteration and an English gloss: one gloss for one
+      Hebrew word, standing in Hebrew order. It does not read as English prose and it is
+      not meant to. The English prose is already in the column beside it: the King
+      James, verse by verse. What the line underneath shows you is what that column
+      cannot: which word is repeating, which words share a root, and where the English has
+      quietly made one word out of two.
+    </p>
+
+    <p class="tr-p">
+      Twenty-seven books, 260 chapters. Tap any word and its root opens: the root
+      itself, what it means, and how often it occurs in each volume. The <em>Aa</em> button at
+      the head of the page switches the view: the interlinear, the Hebrew on its own, the Hebrew beside
+      the King James, transliteration, and the vowels on or off.
+    </p>
+
+    <p class="tr-p">
+      Where the New Testament quotes the Hebrew Bible, the Tanakh is in this same
+      edition: the quotation and the verse it quotes, in the same script.
+    </p>
+
+    <p class="tr-p vol-byline">
+      The Hebrew is Delitzsch&rsquo;s, with the revisions described above; this edition (its interlinear and its apparatus) is by Chris Lambe.
+    </p>
+
+  </div>
+
+  </main>
+</div>
+
+<script src="interlinear_gloss.js?v=8"></script>
+<script>
+// === READER CONFIG (phase 2) — see ot.html; the shared reader lives in
+// reader_core.js / reader_ui.js and reads everything volume-specific here.
+// === NT BOOKS DATA ===
+var NT_BOOKS = [
+  {prefix:'matt', en:'Matthew', he:'\u05DE\u05B7\u05EA\u05BC\u05B8\u05D9', ch:28, cat:'Gospels', catHe:'\u05D1\u05B0\u05E9\u05C2\u05D5\u05E8\u05D5\u05B9\u05EA'},
+  {prefix:'mark', en:'Mark', he:'\u05DE\u05B7\u05E8\u05B0\u05E7\u05D5\u05B9\u05E1', ch:16, cat:'Gospels', catHe:'\u05D1\u05B0\u05E9\u05C2\u05D5\u05E8\u05D5\u05B9\u05EA'},
+  {prefix:'luke', en:'Luke', he:'\u05DC\u05D5\u05BC\u05E7\u05B8\u05E1', ch:24, cat:'Gospels', catHe:'\u05D1\u05B0\u05E9\u05C2\u05D5\u05E8\u05D5\u05B9\u05EA'},
+  {prefix:'john', en:'John', he:'\u05D9\u05D5\u05B9\u05D7\u05B8\u05E0\u05B8\u05DF', ch:21, cat:'Gospels', catHe:'\u05D1\u05B0\u05E9\u05C2\u05D5\u05E8\u05D5\u05B9\u05EA'},
+  {prefix:'acts', en:'Acts', he:'\u05DE\u05B7\u05E2\u05B2\u05E9\u05C2\u05B5\u05D9 \u05D4\u05B7\u05E9\u05BC\u05C1\u05B0\u05DC\u05B4\u05D9\u05D7\u05B4\u05D9\u05DD', ch:28, cat:'History', catHe:'\u05D3\u05D1\u05E8\u05D9 \u05D4\u05D9\u05DE\u05D9\u05DD'},
+  {prefix:'rom', en:'Romans', he:'\u05E8\u05D5\u05B9\u05DE\u05B4\u05D9\u05DD', ch:16, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'1co', en:'1 Corinthians', he:'\u05E7\u05D5\u05B9\u05E8\u05B4\u05E0\u05B0\u05EA\u05BC\u05B4\u05D9\u05DD \u05D0', ch:16, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'2co', en:'2 Corinthians', he:'\u05E7\u05D5\u05B9\u05E8\u05B4\u05E0\u05B0\u05EA\u05BC\u05B4\u05D9\u05DD \u05D1', ch:13, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'gal', en:'Galatians', he:'\u05D2\u05B8\u05DC\u05B8\u05D8\u05B4\u05D9\u05DD', ch:6, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'eph', en:'Ephesians', he:'\u05D0\u05B6\u05E4\u05B6\u05E1\u05B4\u05D9\u05DD', ch:6, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'php', en:'Philippians', he:'\u05E4\u05B4\u05D9\u05DC\u05B4\u05E4\u05BC\u05B4\u05D9\u05DD', ch:4, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'col', en:'Colossians', he:'\u05E7\u05D5\u05B9\u05DC\u05D5\u05B9\u05E1\u05B4\u05D9\u05DD', ch:4, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'1th', en:'1 Thessalonians', he:'\u05EA\u05BC\u05B6\u05E1\u05BC\u05B8\u05DC\u05D5\u05B9\u05E0\u05B4\u05D9\u05E7\u05B4\u05D9\u05DD \u05D0', ch:5, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'2th', en:'2 Thessalonians', he:'\u05EA\u05BC\u05B6\u05E1\u05BC\u05B8\u05DC\u05D5\u05B9\u05E0\u05B4\u05D9\u05E7\u05B4\u05D9\u05DD \u05D1', ch:3, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'1ti', en:'1 Timothy', he:'\u05D8\u05B4\u05D9\u05DE\u05D5\u05B9\u05EA\u05B5\u05D0\u05D5\u05B9\u05E1 \u05D0', ch:6, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'2ti', en:'2 Timothy', he:'\u05D8\u05B4\u05D9\u05DE\u05D5\u05B9\u05EA\u05B5\u05D0\u05D5\u05B9\u05E1 \u05D1', ch:4, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'tit', en:'Titus', he:'\u05D8\u05B4\u05D9\u05D8\u05D5\u05B9\u05E1', ch:3, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'phm', en:'Philemon', he:'\u05E4\u05B4\u05D9\u05DC\u05B5\u05D9\u05DE\u05D5\u05B9\u05DF', ch:1, cat:'Pauline', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05E4\u05BC\u05D5\u05B9\u05DC\u05D5\u05BC\u05E1'},
+  {prefix:'heb', en:'Hebrews', he:'\u05E2\u05B4\u05D1\u05B0\u05E8\u05B4\u05D9\u05DD', ch:13, cat:'General', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05DB\u05BC\u05B0\u05DC\u05B8\u05DC\u05B4\u05D9\u05BC\u05D5\u05B9\u05EA'},
+  {prefix:'jas', en:'James', he:'\u05D9\u05B7\u05E2\u05B2\u05E7\u05B9\u05D1', ch:5, cat:'General', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05DB\u05BC\u05B0\u05DC\u05B8\u05DC\u05B4\u05D9\u05BC\u05D5\u05B9\u05EA'},
+  {prefix:'1pe', en:'1 Peter', he:'\u05E4\u05BC\u05B6\u05D8\u05B0\u05E8\u05D5\u05B9\u05E1 \u05D0', ch:5, cat:'General', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05DB\u05BC\u05B0\u05DC\u05B8\u05DC\u05B4\u05D9\u05BC\u05D5\u05B9\u05EA'},
+  {prefix:'2pe', en:'2 Peter', he:'\u05E4\u05BC\u05B6\u05D8\u05B0\u05E8\u05D5\u05B9\u05E1 \u05D1', ch:3, cat:'General', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05DB\u05BC\u05B0\u05DC\u05B8\u05DC\u05B4\u05D9\u05BC\u05D5\u05B9\u05EA'},
+  {prefix:'1jn', en:'1 John', he:'\u05D9\u05D5\u05B9\u05D7\u05B8\u05E0\u05B8\u05DF \u05D0', ch:5, cat:'General', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05DB\u05BC\u05B0\u05DC\u05B8\u05DC\u05B4\u05D9\u05BC\u05D5\u05B9\u05EA'},
+  {prefix:'2jn', en:'2 John', he:'\u05D9\u05D5\u05B9\u05D7\u05B8\u05E0\u05B8\u05DF \u05D1', ch:1, cat:'General', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05DB\u05BC\u05B0\u05DC\u05B8\u05DC\u05B4\u05D9\u05BC\u05D5\u05B9\u05EA'},
+  {prefix:'3jn', en:'3 John', he:'\u05D9\u05D5\u05B9\u05D7\u05B8\u05E0\u05B8\u05DF \u05D2', ch:1, cat:'General', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05DB\u05BC\u05B0\u05DC\u05B8\u05DC\u05B4\u05D9\u05BC\u05D5\u05B9\u05EA'},
+  {prefix:'jude', en:'Jude', he:'\u05D9\u05B0\u05D4\u05D5\u05BC\u05D3\u05B8\u05D4', ch:1, cat:'General', catHe:'\u05D0\u05B4\u05D2\u05BC\u05B0\u05E8\u05D5\u05B9\u05EA \u05DB\u05BC\u05B0\u05DC\u05B8\u05DC\u05B4\u05D9\u05BC\u05D5\u05B9\u05EA'},
+  {prefix:'rev', en:'Revelation', he:'\u05D7\u05B8\u05D6\u05D5\u05B9\u05DF \u05D9\u05D5\u05B9\u05D7\u05B8\u05E0\u05B8\u05DF', ch:22, cat:'Prophecy', catHe:'\u05E0\u05B0\u05D1\u05D5\u05BC\u05D0\u05B8\u05D4'}
+];
+window.READER = {
+  vol: 'nt',
+  selfPage: 'nt.html',
+  books: NT_BOOKS,
+  landingTitle: 'New Testament',
+  navLabelHe: '\u05D4\u05B7\u05D1\u05BC\u05B0\u05E8\u05B4\u05D9\u05EA \u05D4\u05B7\u05D7\u05B2\u05D3\u05B8\u05E9\u05C1\u05B8\u05D4',
+  readerName: 'NT / New Testament',
+  shareTitle: 'Hebrew New Testament',
+  plainPages: 'hebrew/new-testament/index.html',
+  firstChapter: 'matt-ch1',
+  englishData: '_ntEnglishData',
+  verseDir: 'nt_verses',      // lazy books: <verseDir>/manifest.js says which file holds which chapter
+  englishDir: 'nt_english',   // the Dual column, one chunk per verse file, fetched with the book while Dual is on
+  headingsEn: '_ntChapterHeadings',
+  headingsHe: '_ntChapterHeadingsHeb',
+  headingWords: '_ntHeadingWords',
+  cats: ['Gospels', 'History', 'Pauline', 'General', 'Prophecy'],
+  catEn: { 'Gospels': 'Gospels', 'History': 'History', 'Pauline': 'Pauline Epistles', 'General': 'General Epistles', 'Prophecy': 'Prophecy' },
+  catHe: { 'Gospels': 'בְּשׂוֹרוֹת', 'History': 'דִּבְרֵי הַיָּמִים', 'Pauline': 'אִגְּרוֹת פּוֹלוּס', 'General': 'אִגְּרוֹת כְּלָלִיּוֹת', 'Prophecy': 'נְבוּאָה' },
+  byline: 'The Hebrew is Franz Delitzsch\u2019s, revised by Chris Lambe.',
+  heroHtml: '<span class="hlw"><span class="hlw-hw">הַבְּרִית</span><span class="hlw-tl">habberit</span><span class="hlw-gl">The Testament</span></span>' +
+        '<span class="hlw"><span class="hlw-hw">הַחֲדָשָׁה</span><span class="hlw-tl">hachadasha</span><span class="hlw-gl">New</span></span>',
+  bookTranslit: {
+    matt:'mattay', mark:'markos', luke:'lukas', john:'yochanan', acts:'maase hashshelichim',
+    rom:'romim', '1co':'korintim 1', '2co':'korintim 2', gal:'galatim', eph:'efesim', php:'filippim',
+    col:'kolosim', '1th':'tessalonikim 1', '2th':'tessalonikim 2', '1ti':'timoteos 1', '2ti':'timoteos 2',
+    tit:'titos', phm:'filemon', heb:'ivrim', jas:'yaakov', '1pe':'petros 1', '2pe':'petros 2',
+    '1jn':'yochanan 1', '2jn':'yochanan 2', '3jn':'yochanan 3', jude:'yehuda', rev:'chazon yochanan'
+  },
+  bookAliases: { 'matthew':'matt', 'mat':'matt', 'mk':'mark', 'lk':'luke', 'luk':'luke', 'jn':'john', 'joh':'john', 'ac':'acts', 'act':'acts', 'romans':'rom', 'ro':'rom', '1cor':'1co', '1corinthians':'1co', '2cor':'2co', '2corinthians':'2co', 'galatians':'gal', 'ephesians':'eph', 'philippians':'php', 'phil':'php', 'colossians':'col', '1thess':'1th', '1thessalonians':'1th', '2thess':'2th', '2thessalonians':'2th', '1tim':'1ti', '1timothy':'1ti', '2tim':'2ti', '2timothy':'2ti', 'titus':'tit', 'philemon':'phm', 'phlm':'phm', 'hebrews':'heb', 'james':'jas', 'jam':'jas', '1pet':'1pe', '1peter':'1pe', '2pet':'2pe', '2peter':'2pe', '1john':'1jn', '2john':'2jn', '3john':'3jn', 'jude':'jude', 'jud':'jude', 'revelation':'rev', 'revelations':'rev', 'apocalypse':'rev' }
+};
+</script>
+<!-- chapter summaries (251 KB eager) are now per-book in nt_headings/,
+     fetched with the book by VolumeLoader. tools/build_heading_manifests.js -->
+<script src="reader_core.js?v=49"></script>
+
+<!-- Strong's lookup + Root glossary data -->
+<script src="xref_common.js?v=11"></script>
+<script src="translit.js?v=18"></script>
+<script src="verse_loader.js?v=5"></script>
+<script src="root_scorecard.js?v=424"></script>
+<script>RootScorecard.init({ vol: 'nt', base: '' });</script>
+
+<!-- Verse data files -->
+<!-- English text for dual mode -->
+
+<!-- Chapter headings (official study summaries) -->
+<script src="nt_verses/manifest.js?v=3"></script>  <!-- lazy books: the verse files load on demand (reader_core.js VolumeLoader) -->
+
+<!-- Cross-reference data + engine -->
+<!-- nt_crossrefs.js is fetched on idle by crossrefs_engine.js (it was 475 KB of blocking critical path) -->
+<script src="crossrefs_engine.js?v=41"></script>
+
+<script src="reader_surface.js?v=72"></script>
+<script src="paleo.js?v=1"></script>  <!-- the Paleo-Hebrew layer: off until the reader switches it on -->
+<script defer src="nt_stress.js?v=4"></script>  <!-- where the accent falls; deferred, applied on arrival -->  <!-- panels, selection tools, annotation marks: one copy for all six pages -->
+<script src="reader_ui.js?v=63"></script>
+<script src="notes_engine.js"></script>
+<script src="site_chrome.js?v=79" data-sw-volume="nt"></script>
+<script src="verse_search.js?v=3"></script>
+<script src="nav_engine.js?v=112"></script>
+<script src="nt_phrase_breaks.js" defer></script>
+<script src="imperatives.js" defer></script>
+<script src="read_aloud.js?v=116"></script>
+<script src="xref_study_panel.js?v=6"></script>
+<script>
+NavEngine.init({
+  volume: 'nt',
+  currentChapter: currentChapterId || 'landing',
+  basePath: '',
+  skipSwipeNav: false,
+  onNavigate: function(id) { navTo(id); }
+});
+</script>
+
+<!-- Keyboard Shortcuts Overlay -->
+<div id="shortcuts-overlay">
+  <div style="background:var(--bg);border:2px solid var(--accent-deep);border-radius:8px;padding:24px;max-width:420px;width:90%;max-height:80vh;overflow-y:auto;direction:ltr;font-family:'David Libre', 'Georgia', serif;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3 style="font-family:'David Libre', serif;color:var(--accent-deep);font-size:1.3em;margin:0;">Keyboard Shortcuts</h3>
+      <span onclick="closeShortcuts()" style="cursor:pointer;color:var(--ink-light);font-size:1.3em;">&times;</span>
+    </div>
+    <table style="width:100%;font-size:0.9em;line-height:2.2;color:var(--ink);">
+      <tr><td style="width:100px"><kbd>&larr;</kbd> / <kbd>&rarr;</kbd></td><td>Next / Previous chapter</td></tr>
+      <tr><td><kbd>S</kbd> or <kbd>Ctrl+F</kbd></td><td>Search</td></tr>
+      <tr><td><kbd>B</kbd> / <kbd>M</kbd></td><td>Open navigation panel</td></tr>
+      <tr><td><kbd>G</kbd></td><td>Glossary</td></tr>
+      <tr><td><kbd>N</kbd></td><td>Annotations</td></tr>
+      <tr><td><kbd>D</kbd></td><td>Toggle dark mode</td></tr>
+      <tr><td><kbd>1</kbd></td><td>Interlinear mode</td></tr>
+      <tr><td><kbd>2</kbd></td><td>Hebrew-only mode</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close all panels</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>Pause / resume reading aloud</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Show this help</td></tr>
+    </table>
+  </div>
+</div>
 </body>
 </html>

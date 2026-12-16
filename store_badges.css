@@ -1,0 +1,27 @@
+/* THE APP STORE BADGES: Apple's and Google's own artwork, unchanged (his word 2026-12-07, "why not the
+   color ones?" ... "so do it"), in images/badges/ in the page's language: en, he, and Spanish es-mx; Apple
+   has no Samoan badge, so the Samoan app shows the English one under its name. Both stores ask for their own
+   badge and nothing homemade with their marks. ONE owner for every page that offers an app: index.html,
+   he.html, in-print.html, holy-bible/index.html. A page sets only the height, --badge-h (44px, a finger's
+   height, unless it says otherwise). Each file's own transparent margin is drawn and pulled back so the black
+   badges stand exactly that tall side by side: Apple's Hebrew SVG has 1 unit of air round its 40 (42 tall),
+   Google's PNG 41 px round its 168 (250 tall). */
+.store-badge {
+  --badge-h: 44px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  line-height: 0;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+}
+.store-badge img { display: block; height: var(--badge-h); width: auto; }
+.store-badge img.badge-air1 { height: calc(var(--badge-h) * 42 / 40); margin: calc(var(--badge-h) / -40); }
+.store-badge img.badge-gp { height: calc(var(--badge-h) * 250 / 168); margin: calc(var(--badge-h) * -41 / 168); }
+.store-badge:hover img { filter: brightness(1.25); }
+.store-badge:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: 3px; }
+/* the language over a badge whose app is told apart by its language (the Spanish and Samoan apps) */
+.store-badge .sb-lang { font-size: var(--hub-small, 0.9rem); font-weight: 700; line-height: 1.3; }

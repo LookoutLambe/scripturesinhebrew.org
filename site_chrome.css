@@ -1,0 +1,726 @@
+@import url('sw_theme.css?v=57');
+
+
+/* Hide body until chrome + footer are wired (prevents legacy bar flash) */
+html.sw-shell-pending body {
+  visibility: hidden;
+}
+html.sw-shell-ready body {
+  visibility: visible;
+}
+
+/* Anti-FOUC: final chrome only (no legacy top bar / floating mode bar flash) */
+.controls-top {
+  display: none !important;
+}
+body:not(.sw-footer-ready) > .controls-bottom {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body:not(.sw-footer-ready) #sw-reader-footer {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html:has(link[href*="site_chrome.css"]) .page,
+html:has(link[href*="site_chrome.css"]) #main-content {
+  padding-top: calc(var(--sw-chrome-h, 58px) + env(safe-area-inset-top, 0px));
+}
+
+/* Shared site header — menu · home · כתבי הקודש / The Holy Scriptures · size · dark */
+
+
+/* Skip link: out of sight until it has keyboard focus, then a chrome-coloured
+   tab at the top-left, above the bar.
+
+   It used to hide at left:-999px. That is the ordinary trick and it is safe on
+   an LTR page, where overflow to the left is not scrollable — but every reader
+   here is direction:rtl, and in RTL that axis is mirrored, so those 999px
+   became real scrollable width. The whole reading surface could be dragged
+   sideways under a thumb, the text sliding off the screen while the fixed bars
+   stayed put. Clipping to a 1px box keeps the link in the tab order and off
+   the screen without adding a single pixel of scroll, in either direction. */
+.sw-skip { position: absolute; left: auto; top: auto; width: 1px; height: 1px; margin: -1px;
+  padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  z-index: 1000; border-radius: 6px;
+  background: var(--chrome); color: var(--on-chrome); font-family: 'David Libre', serif; font-size: 0.95em; text-decoration: none; }
+.sw-skip:focus, .sw-skip:focus-visible { left: 8px; top: 8px; width: auto; height: auto; margin: 0;
+  padding: 8px 14px; overflow: visible; clip: auto; clip-path: none;
+  outline: 2px solid var(--here-chrome); outline-offset: 2px; }
+
+.sw-top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-chrome);
+  min-height: var(--sw-chrome-h);
+  background: var(--header-bg);
+  border-bottom: 2px solid var(--sw-gold, var(--here-chrome));
+  box-sizing: border-box;
+  direction: ltr;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: max(6px, env(safe-area-inset-left, 0px));
+  padding-right: max(6px, env(safe-area-inset-right, 0px));
+  padding-bottom: 6px;
+}
+/* The bar was repainted to a hardcoded #0a0a0a in dark mode, which is why the
+   header went black there while light and sepia kept the green. The design
+   rule is that the book is bound the same in every theme and only the paper
+   changes, so the bar keeps --header-bg (the brand green) in all three. The
+   status-bar meta colour in site_chrome.js followed this black and has been
+   corrected with it. */
+
+/* THE STUDY ROW (site_chrome.js mountStudyRow): the study pages, one quiet row inside the navy bar, under
+   its own hairline. Text on chrome; the page you are on is the gold of the chrome and nothing more, so the
+   row never out-shouts the name above it. Centred when it fits. On a phone it is sized to the screen and
+   fits too (the rule at the foot of this block); only where it still cannot (a 320 px screen, or a longer
+   row one day) does it slide sideways, and then its two ends fade, which is the sign that there is more:
+   site_chrome.js marks that row .sw-study-slides, so a row that fits never has its first and last letters
+   faded. The bar's height is measured (--sw-chrome-h, syncChromeHeight), so the page starts under the row
+   without a number written here. */
+.sw-study { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  margin: 4px -6px 0; border-top: 1px solid color-mix(in srgb, var(--on-chrome) 16%, transparent); direction: ltr; }
+.sw-study.sw-study-slides {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
+.sw-study::-webkit-scrollbar { display: none; }
+.sw-study-list { display: flex; width: max-content; margin: 0 auto; padding: 0 14px; }
+.sw-study a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; white-space: nowrap;
+  font-family: 'David Libre', Georgia, serif; font-size: 0.95rem; line-height: 1; letter-spacing: 0.01em;
+  color: var(--on-chrome); text-decoration: none; border-radius: 6px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* reader.css paints every word in the bar near-white with !important ("green is reserved for state");
+   being the page you are on IS state, so these two say so as loudly */
+.sw-top-bar .sw-study a:hover, .sw-top-bar .sw-study a[aria-current="page"] { color: var(--here-chrome) !important; }
+.sw-study a:focus-visible { outline: 2px solid var(--here-chrome); outline-offset: -4px; }
+/* the one link that is not a study page stands a little apart, after a hairline */
+.sw-study a.sw-study-apart { position: relative; margin-left: 14px; padding-left: 20px; }
+.sw-study a.sw-study-apart::before { content: ""; position: absolute; left: 0; top: 28%; bottom: 28%; width: 1px;
+  background: color-mix(in srgb, var(--on-chrome) 28%, transparent); }
+@media (pointer: coarse) { .sw-study a { min-height: 44px; } }
+/* the short sideways phone: every line of height is the reader's */
+@media (orientation: landscape) and (max-height: 460px) { .sw-study { display: none; } }
+
+/* A TAB THAT OPENS A LIST (his word 2026-12-01: Reading Hebrew holds the seven pages for learning the language).
+   The tab is dressed as its neighbours, with a small chevron that turns over when the list is open. The list is a
+   panel of the bar's own colour hanging from the bar's lower edge, under its tab: it is the bar's child, not the
+   row's, because the row clips its insides (site_chrome.js sets only where it stands from the left). Rows of 44px
+   for a finger; the page you are on is the gold of the chrome, as in the row. */
+.sw-study-more { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin: 0; padding: 0 12px; border: 0; background: none; cursor: pointer;
+  white-space: nowrap; font-family: 'David Libre', Georgia, serif; font-size: 0.95rem; line-height: 1; letter-spacing: 0.01em;
+  color: var(--on-chrome); border-radius: 6px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sw-study-chev { flex: none; margin-top: 1px; transition: transform 0.15s ease; }
+.sw-study-more[aria-expanded="true"] .sw-study-chev { transform: rotate(180deg); }
+.sw-top-bar .sw-study-more:hover, .sw-top-bar .sw-study-more.sw-study-here, .sw-top-bar .sw-study-more[aria-expanded="true"] { color: var(--here-chrome) !important; }
+.sw-study-more:focus-visible { outline: 2px solid var(--here-chrome); outline-offset: -4px; }
+.sw-study-menu { position: absolute; top: 100%; left: 8px; z-index: 2; margin-top: 2px; min-width: 212px; max-width: calc(100vw - 16px); padding: 6px; box-sizing: border-box;
+  background: var(--header-bg); border: 1px solid color-mix(in srgb, var(--on-chrome) 22%, transparent); border-top: 0; border-radius: 0 0 10px 10px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3); direction: ltr; }
+.sw-study-menu[hidden] { display: none; }
+.sw-study-menu a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 6px; white-space: nowrap;
+  font-family: 'David Libre', Georgia, serif; font-size: 1rem; line-height: 1.2; letter-spacing: 0.01em;
+  color: var(--on-chrome); text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sw-study-menu a:hover { background: color-mix(in srgb, var(--on-chrome) 9%, transparent); }
+.sw-top-bar .sw-study-menu a:hover, .sw-top-bar .sw-study-menu a[aria-current="page"] { color: var(--here-chrome) !important; }
+.sw-study-menu a:focus-visible { outline: 2px solid var(--here-chrome); outline-offset: -2px; }
+.sw-study-sep { height: 1px; margin: 6px 14px; background: color-mix(in srgb, var(--on-chrome) 22%, transparent); }
+@media (pointer: coarse) { .sw-study-more { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .sw-study-chev { transition: none; } }
+@media (orientation: landscape) and (max-height: 460px) { .sw-study-menu { display: none; } }
+/* A PHONE HOLDS THE WHOLE ROW (2026-12-04, his "fix 1-6"). At its computer size the row was 80 px wider than a
+   390 px screen, so it slid, and what a visitor saw was "Support" cut off at the right edge: the one link that
+   asks for something, half read. Sliding a row of three is a puzzle, not a sign. Under 480 px the tabs share
+   the screen's width instead: the letters follow the width (never under 12.5 px, never over the computer's
+   size), the gaps close up, and the row is spread across the bar, each tab still a finger tall. It stands
+   last in this block so that it also sizes the tab that opens a list. */
+@media (max-width: 480px) {
+  .sw-study-list { box-sizing: border-box; min-width: 100%; justify-content: space-evenly; padding: 0 2px; }
+  .sw-study a, .sw-study-more { padding: 0 7px; font-size: clamp(12.5px, 3.6vw, 0.95rem); }
+  .sw-study-more { gap: 4px; }
+  .sw-study a.sw-study-apart { margin-left: 0; padding-left: 12px; }
+}
+
+/* Single row: menu · home · title · size · dark */
+.sw-top-bar-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto 1fr auto auto;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 48px;
+  direction: ltr;
+}
+
+/* True viewport center (not centered in the gap between uneven side controls) */
+.sw-top-bar-brand {
+  /* 112x38 measured — the one control in the top bar under the 44px
+     minimum. It is a real link (it goes home), so it gets a real target. */
+  min-height: 44px;
+  justify-content: center;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: var(--z-chrome);
+  pointer-events: auto;
+  text-decoration: none;
+  color: var(--sw-gold, var(--here-chrome));
+  line-height: 1.1;
+  font-family: 'David Libre', 'Georgia', serif;
+  min-width: 0;
+  max-width: min(62vw, 320px);
+  padding: 2px 6px 0;
+  gap: 1px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.sw-top-bar-brand-he,
+.sw-top-bar-brand-en {
+  display: block;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.12;
+}
+.sw-top-bar-brand-he {
+  font-size: 1.22em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
+.sw-top-bar-brand-en {
+  /* 0.62em was 9.9px on a computer and the phone rule below made it 8px:
+     the site's own name, too small to read. */
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  margin-top: 2px;
+  opacity: 0.95;
+  font-family: 'David Libre', Georgia, serif;
+}
+
+.sw-top-bar-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+  min-width: 0;
+  z-index: var(--z-chrome);
+}
+
+.sw-top-bar-tools label,
+.sw-top-bar-tools .sw-size-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sw-gold, var(--here-chrome));
+  font-size: 0.82em;
+  margin: 0;
+  font-family: 'David Libre', 'Georgia', serif;
+  white-space: nowrap;
+}
+
+.sw-top-bar-tools input[type="range"] {
+  width: 72px;
+  max-width: 20vw;
+  accent-color: var(--sw-gold, var(--here-chrome));
+  margin: 0;
+  vertical-align: middle;
+}
+
+#sw-chrome-dark {
+  grid-column: 5;
+  grid-row: 1;
+  justify-self: end;
+  z-index: var(--z-raised);
+}
+
+/* Reader header: dark toggle sits WITH the logo on the left, and the size
+   stepper takes the right edge on its own. The two controls used to share
+   the right side (A- A+ then the moon), which read as one undifferentiated
+   cluster and pushed the stepper in toward the centred title. Split across
+   the two ends, each side carries one idea: identity + appearance on the
+   left, the reading control on the right. The hub keeps the moon on the
+   right — it has no size stepper, and the shopping bag holds that corner. */
+/* ── The READER header, 2026-09-04: the Spanish/Samoan shape ─────────────
+     home · [ next · chapter · prev ] · Aa · theme
+   One row. The chapter group is the way into the books (the pill opens the
+   drawer at this volume) and says where you are. Search is not here: it is
+   the top of the left slide-out, where the drawer already has it. */
+body.sw-chrome-reader .sw-top-bar-inner {
+  grid-template-columns: auto 1fr auto auto;
+  gap: 6px;
+}
+body.sw-chrome-reader .sw-chrome-home     { grid-column: 1; }
+body.sw-chrome-reader #sw-chrome-nav      { grid-column: 2; }
+body.sw-chrome-reader .sw-top-bar-tools   { grid-column: 3; justify-self: end; }
+body.sw-chrome-reader #sw-chrome-dark     { grid-column: 4; justify-self: end; }
+
+/* next · chapter · previous, one group, the pill taking the slack */
+.sw-chrome-nav {
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+.sw-chrome-nav .sw-chrome-pill { flex: 1 1 auto; }
+.sw-chrome-nav .nqd-nav-btn {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  gap: 3px;
+  border: 1px solid var(--sw-gold-border, var(--here-chrome));
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sw-gold, var(--here-chrome));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sw-chrome-nav .nqd-nav-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--here-chrome) 14%, transparent); }
+.sw-chrome-nav .nqd-nav-btn:disabled { opacity: 0.55; cursor: default; }
+/* the number of the chapter the arrow goes to (nav_engine.js setDockNavButtonLabels) */
+.sw-chrome-nav .nqd-nav-n {
+  font-family: 'David Libre', serif; font-size: 0.95em; font-weight: 650; line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
+}
+.sw-chrome-nav .nqd-nav-n:empty { display: none; }
+
+.sw-chrome-pill {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--sw-gold-border, var(--here-chrome));
+  border-radius: 6px;
+  color: var(--sw-gold, var(--here-chrome));
+  font-family: 'David Libre', serif;
+  font-size: 0.95em;
+  font-weight: 650;
+  line-height: 1.15;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+.sw-chrome-pill-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.sw-chrome-pill-caret { flex: 0 0 auto; opacity: 0.8; font-size: 0.85em; }
+.sw-chrome-pill:hover { background: color-mix(in srgb, var(--here-chrome) 14%, transparent); }
+.sw-chrome-pill:focus-visible { outline: 2px solid var(--sw-gold, var(--here-chrome)); outline-offset: 2px; }
+
+.sw-chrome-size { font-family: 'David Libre', serif; font-weight: 700; font-size: 1.05em; letter-spacing: 0.01em; }
+
+/* the Aa popover: the two-step control, under the button, on chrome */
+.sw-size-pop {
+  position: fixed;
+  top: calc(var(--sw-chrome-h, 58px) + env(safe-area-inset-top, 0px) + 4px);
+  right: max(10px, env(safe-area-inset-right, 0px));
+  z-index: calc(var(--z-chrome) + 1);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px;
+  background: var(--header-bg);
+  border: 1px solid var(--sw-gold-border, var(--here-chrome));
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+}
+.sw-size-pop[hidden] { display: none; }
+/* THE BARS MAKE WAY FOR THE TEXT (the redesign, 2026-10-28): a finger's
+   scroll down puts sw-app-reading on <html> (the app's WebShell, the web
+   shell's watchScroll) and the top bar slides away; scrolling up, or the
+   top of the page, brings it back. IN THE APPS (sw-app-clear) THE READER
+   DECIDES: Settings, Full screen on scroll, which the shell carries as
+   sw-app-fullscreen; with it off the bars stay put (translator,
+   2026-10-29: "settings has full screen on scroll and thats being
+   overridden by this"). */
+.sw-top-bar { transition: transform .22s ease; }
+html.sw-app-reading:is(:not(.sw-app-clear), .sw-app-fullscreen) .sw-top-bar { transform: translateY(-110%); }
+html.sw-app-reading:is(:not(.sw-app-clear), .sw-app-fullscreen) .sw-size-pop { display: none; }
+@media (prefers-reduced-motion: reduce) { .sw-top-bar { transition: none; } }
+/* the view switch: three views, one chosen (site_chrome.js sizePopover) */
+.sw-size-pop { min-width: 272px; direction: ltr; }   /* the reader is an RTL document; the sheet reads left to right */
+.sw-size-pop .sw-pop-views {
+  display: flex; overflow: hidden;
+  border: 1px solid var(--sw-gold-border, var(--here-chrome)); border-radius: 6px;
+}
+.sw-size-pop .sw-pop-views button {
+  flex: 1 1 0; min-height: 44px; padding: 0 6px;
+  background: transparent; border: 0; border-radius: 0;
+  color: var(--sw-gold, var(--here-chrome));
+  font-family: 'David Libre', serif; font-size: 0.95em; cursor: pointer;
+}
+.sw-size-pop .sw-pop-views button + button { border-left: 1px solid var(--sw-gold-border, var(--here-chrome)); }
+.sw-size-pop .sw-pop-views button:hover { background: color-mix(in srgb, var(--here-chrome) 14%, transparent); }
+.sw-size-pop .sw-pop-views button[aria-checked="true"] { background: var(--here-chrome); color: var(--header-bg); font-weight: 700; }
+.sw-size-pop .sw-pop-views button:focus-visible,
+.sw-size-pop .sw-pop-switch:focus-visible { outline: 2px solid var(--here-chrome); outline-offset: 2px; }
+.sw-size-pop .sw-pop-size { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* a caption over a row of choices (the Hebrew-letters row, site_chrome.js / paleo.js) */
+.sw-size-pop .sw-pop-caption {
+  font-family: 'David Libre', serif; font-size: 0.82em; letter-spacing: 0.03em;
+  color: var(--sw-gold, var(--here-chrome)); opacity: 0.9;
+  margin: 4px 2px -6px; display: flex; justify-content: space-between; align-items: baseline;
+}
+/* a display layer's on/off switch, under the size control (site_chrome.js) */
+.sw-size-pop .sw-pop-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 44px; padding: 0 8px 0 10px;
+  background: transparent;
+  border: 1px solid var(--sw-gold-border, var(--here-chrome));
+  border-radius: 6px;
+  color: var(--sw-gold, var(--here-chrome));
+  font-family: 'David Libre', serif; font-size: 0.95em; cursor: pointer;
+}
+.sw-size-pop .sw-pop-switch:hover { background: color-mix(in srgb, var(--here-chrome) 14%, transparent); }
+.sw-size-pop .sw-pop-track {
+  position: relative; flex: none; width: 34px; height: 20px;
+  border: 1px solid currentColor; border-radius: 10px;
+}
+.sw-size-pop .sw-pop-track::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: currentColor; opacity: 0.5; transition: transform 0.15s ease;
+}
+.sw-size-pop .sw-pop-switch[aria-pressed="true"] .sw-pop-track { background: color-mix(in srgb, var(--here-chrome) 30%, transparent); }
+.sw-size-pop .sw-pop-switch[aria-pressed="true"] .sw-pop-track::after { transform: translateX(14px); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .sw-size-pop .sw-pop-track::after { transition: none; } }
+.sw-size-pop .sw-size-pct { min-width: 3.2em; text-align: center; color: var(--sw-gold, var(--here-chrome)); font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.sw-size-pop .sw-size-btn {
+  min-width: 44px; min-height: 44px;
+  background: transparent;
+  border: 1px solid var(--sw-gold-border, var(--here-chrome));
+  border-radius: 6px;
+  color: var(--sw-gold, var(--here-chrome));
+  font-family: 'David Libre', serif; font-size: 1em; cursor: pointer;
+}
+.sw-size-pop .sw-size-btn:hover { background: color-mix(in srgb, var(--here-chrome) 14%, transparent); }
+
+#sw-chrome-menu {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.sw-chrome-home {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* Hub has no font slider — four items: menu · home · (spacer) · dark */
+body:not(.sw-chrome-reader) .sw-top-bar-inner {
+  grid-template-columns: auto auto 1fr auto auto;
+}
+body:not(.sw-chrome-reader) .sw-top-bar-tools {
+  display: none;
+}
+body:not(.sw-chrome-reader) .sw-chrome-print {
+  grid-column: 4;
+}
+body:not(.sw-chrome-reader) #sw-chrome-dark {
+  grid-column: 5;
+}
+
+
+.sw-chrome-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px;
+  border: none;
+  border-radius: 9px;
+  color: var(--sw-gold, var(--here-chrome));
+  text-decoration: none;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.sw-chrome-home:hover {
+  background: var(--surface-2);
+}
+
+.sw-chrome-nav-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sw-chrome-menu-icon {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 22px;
+  height: 16px;
+}
+.sw-chrome-menu-icon span {
+  display: block;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+.sw-chrome-btn {
+  background: none;
+  border: none;
+  color: var(--sw-gold, var(--here-chrome));
+  cursor: pointer;
+  padding: 8px 10px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 1.2em;
+  -webkit-tap-highlight-color: transparent;
+}
+.sw-chrome-btn:hover {
+  background: color-mix(in srgb, var(--here) 15%, transparent);
+}
+
+/* Never show legacy reader toolbar — merged into chrome */
+body.has-sw-chrome .controls-top {
+  display: none !important;
+}
+
+body.has-sw-chrome #dark-mode-toggle {
+  display: none;
+}
+
+/* Breadcrumb slot kept for NavEngine but not shown in the header bar */
+.sw-chrome-location,
+#sw-chrome-location {
+  display: none !important;
+  height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body.has-sw-chrome .page {
+  padding-top: calc(var(--sw-chrome-h) + 8px + env(safe-area-inset-top, 0px));
+}
+
+body.has-sw-chrome.sw-chrome-reader .page,
+body.has-sw-chrome.sw-chrome-reader #main-content {
+  padding-top: calc(var(--sw-chrome-h) + 12px + env(safe-area-inset-top, 0px));
+}
+
+/* #main-content nested inside .page must not repeat the chrome offset — the
+   page already reserves it. Doubling it opened a 68px void between the
+   ornament and every chapter heading, corpus-wide. */
+html:has(link[href*="site_chrome.css"]) .page #main-content,
+body.has-sw-chrome .page #main-content,
+body.has-sw-chrome.sw-chrome-reader .page #main-content {
+  padding-top: 0;
+}
+
+body.has-sw-chrome #reading-progress {
+  top: calc(var(--sw-chrome-h) + env(safe-area-inset-top, 0px));
+}
+
+body.has-sw-chrome .dict-legacy-topbar {
+  display: none !important;
+}
+body.has-sw-chrome .dict-wrap {
+  padding-top: calc(var(--sw-chrome-h) + 12px + env(safe-area-inset-top, 0px));
+}
+
+/* ── Phone in landscape ───────────────────────────────────────────────
+   A phone on its side has ~375px of height, and the chrome was taking 150
+   of it — header 56 plus footer 94 — leaving 60% for the text. Every
+   pixel here is one the reader does not get.
+
+   The chapter Next/Prev buttons keep their full 44px: they are the most
+   used controls on the page and the first thing a cramped layout must not
+   compromise. The savings come from the header's own height and from
+   padding, which cost nothing to give up. */
+@media (orientation: landscape) and (max-height: 460px) {
+  body.has-sw-chrome { --sw-chrome-h: 46px; }
+  .sw-top-bar { padding-bottom: 3px; }
+  .sw-top-bar-inner { min-height: 40px; }
+  #sw-reader-footer .nqd-dock { padding-top: 3px; padding-bottom: max(3px, env(safe-area-inset-bottom, 0px)); }
+}
+
+@media print {
+  #sw-top-bar {
+    display: none !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .sw-top-bar-inner {
+    gap: 4px 6px;
+  }
+  .sw-top-bar-brand {
+    max-width: min(58vw, 240px);
+    padding-top: 1px;
+  }
+  .sw-top-bar-brand-he {
+    font-size: 1.05em;
+  }
+  .sw-top-bar-brand-en {
+    /* As large as the room between the buttons allows, 11px at most. The
+       name sits centred on the screen with 100px of buttons to its right,
+       so it has 100vw - 200px; the line is 13.8 times its own size wide.
+       A 360px phone gets the full 11px, a 320px one 8px (it never fit more). */
+    font-size: clamp(8px, calc((100vw - 208px) / 13.8), 11px);
+    letter-spacing: 0;
+    margin-top: 1px;
+  }
+  .sw-top-bar-tools label .label-text {
+    display: none;
+  }
+  .sw-top-bar-tools input[type="range"] {
+    width: 56px;
+  }
+  .sw-chrome-btn {
+    min-width: 44px;
+    padding: 6px 6px;
+  }
+  .sw-chrome-pill { padding: 6px 6px; gap: 4px; font-size: 0.88em; }
+  /* on a phone the number stands under its arrow, as the tab bar's labels
+     do, so the arrows keep 44px and the chapter name keeps its room */
+  .sw-chrome-nav .nqd-nav-btn { flex-direction: column; padding: 0 4px; gap: 1px; }
+  .sw-chrome-nav .nqd-nav-btn svg { width: 18px; height: 18px; }
+  .sw-chrome-nav .nqd-nav-n { font-size: 0.8em; order: 1; }
+  .sw-chrome-home {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 1px;
+  }
+}
+
+
+/* The print-editions bag — an <a> dressed as a chrome button */
+a.sw-chrome-print {
+  text-decoration: none;
+}
+a.sw-chrome-print svg { display: block; }
+
+/* iPhone: keep text at its set size after rotation */
+
+
+/* Rights line — subtle, at the end of every page's content */
+#sw-rights {
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-3);
+  direction: ltr;
+  padding: 26px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  font-family: 'David Libre', Georgia, serif;
+}
+/* 116x11 measured. A mailto people are meant to hit needs a real target;
+   inline-block plus padding gives it 44px without moving the line. */
+/* min-height, not padding arithmetic: padding alone gave 44px at the desktop
+   font size and 39px on a phone, where the type is smaller. */
+#sw-rights a { color: var(--here); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
+#sw-rights a:hover { text-decoration: underline; }
+body.dark-mode #sw-rights { color: var(--ink-3); }
+body.dark-mode #sw-rights a { color: var(--here-chrome); }
+
+
+/* ── Immersive reading. NOTHING COLLAPSES ANY MORE (user ruling 2026-09-08:
+   "you can pin the footer now no need to hide it").
+
+   This gesture went in two stages and came out in two. The 2026-08-29 build
+   had a double-tap sweep the header, the breadcrumb and the footer together;
+   2026-09-03 gave the header back, because it is the only thing on screen
+   naming the volume and holding A+/A-/dark and a stray double-tap while
+   reading cost more than the strip of pixels it saved. The footer is the
+   same argument one row further down — it is the five reading modes, the
+   control a reader reaches for most — so it is pinned and the gesture is
+   gone entirely.
+
+   The rules below stay. touch-action: manipulation still keeps iOS from
+   turning a double-tap into a zoom, which would land on a word and fight
+   the tap that opens its card; the transitions still animate the header,
+   which other states move. */
+.sw-chrome-reader .page { touch-action: manipulation; }
+#sw-top-bar { transition: transform 0.28s ease; }
+body.has-sw-chrome .page, body.has-sw-chrome.sw-chrome-reader .page,
+body.has-sw-chrome.sw-chrome-reader #main-content { transition: padding-top 0.28s ease; }
+/* ── UX audit 2026-08-30 ─────────────────────────────────────────────── */
+/* Respect the OS reduced-motion setting: page turns become instant. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* 44px touch minimums on coarse pointers only — desktop keeps its density. */
+@media (pointer: coarse) {
+  .controls-bottom button { min-height: 44px; }
+  .sel-color, .sel-eraser { width: 32px !important; height: 32px !important; margin: 5px !important; }
+}
+
+/* Font-size stepper (replaces the range slider; 44 px targets) */
+.sw-size-stepper { display: inline-flex; align-items: center; gap: 2px; }
+.sw-size-stepper .label-text { display: none; }
+.sw-size-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--sw-gold, var(--here-chrome));
+  font-family: 'David Libre', 'Georgia', serif;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sw-size-btn-up { font-size: 20px; }
+.sw-size-btn:hover { background: var(--surface-2); }
+.sw-size-btn:active { background: color-mix(in srgb, var(--here-chrome) 18%, transparent); }
+.sw-size-stepper input[hidden] { display: none; }
+
+/* Word units are keyboard-focusable (Enter / Space opens the word) */
+.word-unit:focus-visible { outline: 2px solid var(--sw-gold, var(--here-chrome)); outline-offset: 2px; border-radius: 4px; }
+
+
+/* ── Icons ────────────────────────────────────────────────────────────
+   Every UI icon is an inline SVG stroked with currentColor, so it takes
+   the colour of the text around it. Colour emoji cannot: they paint their
+   own hue and ignore `color:` completely, which is how the 🏠 in the bar
+   sat at 1.86:1 against paper while every rule claimed to have coloured it.
+   34 emoji were replaced. ✦ stays — it is a typographic ornament in the
+   chapter head, not an icon. */
+.sw-i {
+  width: 17px; height: 17px;
+  flex: 0 0 auto;
+  vertical-align: -3px;
+  display: inline-block;
+}
+.sw-i * { vector-effect: non-scaling-stroke; }

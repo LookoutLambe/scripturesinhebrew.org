@@ -1,0 +1,215 @@
+/* THE WEB SHELL'S OWN SURFACE (pwa_shell.js): the six-icon row, the panels,
+   the player, the launch logo. Every colour is the site's own token, so the
+   panels are cut from the same cloth as the reader in Light, Sepia and Dark.
+   Nothing here applies without html.sw-web-shell, which only a phone gets. */
+
+/* the shell's own surfaces read left to right, whatever the page's direction (the reader is a Hebrew, RTL document) */
+#sw-app-row, #sw-app-panel, #sw-app-player { direction: ltr; }
+
+html.sw-web-shell {
+  --sw-app-row-h: 54px;
+  /* things the reader floats above its footer clear the row too */
+  --sw-footer-h: var(--sw-app-row-h);   /* the mode row above it is gone (the Aa sheet holds the modes) */
+  /* the site's one face (the redesign, 2026-10-28): the panels were set in
+     the phone's system font, so Library, Search, Notes and Settings read as
+     another app's screens beside the reader */
+  --sw-app-font: 'David Libre', Georgia, serif;
+}
+/* the row takes real height below the page: room at the bottom of the scroll */
+html.sw-web-shell body { padding-bottom: calc(var(--sw-app-row-h) + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* THE PAGE'S FOOTER SITS ON THE ROW, and on the player while the page reads;
+   folded (sw-app-reading, from the shared stylesheet) it slides down behind the row. */
+html.sw-web-shell #sw-reader-footer {
+  bottom: calc(var(--sw-app-row-h) + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: 0 !important;
+}
+html.sw-web-shell.sw-app-listening #sw-reader-footer { bottom: calc(var(--sw-app-player-h, 58px) + env(safe-area-inset-bottom, 0px)) !important; }
+/* THE WAY BACK RIDES ABOVE THE ROW. The shared stylesheet (shell_start.js) sets
+   "← Back to …" over the page's footer alone, and here that footer is 0 high and
+   sits on the row, so the button was drawn behind the row: the JST page had its
+   way back to the verse, and nobody could see it (user, 2026-12-07: "right now
+   there is no back button from the verse to the JST"). Folded while reading, the
+   row slides away and the button drops to the edge with it. */
+html.sw-web-shell #sw-return { bottom: calc(var(--sw-reader-footer-h, 0px) + var(--sw-app-row-h) + env(safe-area-inset-bottom, 0px) + 10px) !important; }
+html.sw-web-shell.sw-app-reading #sw-return { bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important; }
+html.sw-web-shell.sw-app-listening #sw-return { bottom: calc(var(--sw-reader-footer-h, 0px) + var(--sw-app-player-h, 58px) + env(safe-area-inset-bottom, 0px) + 10px) !important; }
+/* the site's own book sidebar, when the header opens it, ends above the row too
+   (its list is a flex child; the apps do the same in shell_start.js) */
+html.sw-web-shell #nav-sidebar { padding-bottom: calc(var(--sw-app-row-h) + env(safe-area-inset-bottom, 0px)) !important; box-sizing: border-box !important; }
+html.sw-web-shell .controls-bottom { padding-bottom: 7px !important; }
+
+/* THE LOGO BEFORE ANYTHING: painted with the first frame, lifted when the page is up. */
+html.sw-web-shell.sw-app-booting::before {
+  content: ''; position: fixed; inset: 0; z-index: 2147483600;
+  background: #1B2A41 url(../icons/launch-logo.webp) center / 512px auto no-repeat;
+}
+
+/* THE ROW: six icons on the chrome, each with its name under it (design
+   audit, 2026-10-27: bare icons left a first-time visitor guessing); the
+   selected one in the "here" gold. On a wide screen the six keep a phone's
+   spacing in the middle instead of spreading across the whole edge. */
+#sw-app-row {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483000;
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  height: calc(var(--sw-app-row-h) + env(safe-area-inset-bottom, 0px));
+  padding: 0 12px env(safe-area-inset-bottom, 0px);
+  background: var(--chrome, #1B2A41); font-family: var(--sw-app-font);
+}
+#sw-app-row button {
+  flex: 1 1 0; max-width: 112px; min-height: 52px; margin: 0; padding: 4px 0 2px; background: none; border: 0; border-radius: 12px;
+  color: var(--on-chrome, #F3EDE2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  -webkit-tap-highlight-color: transparent; cursor: pointer;
+}
+#sw-app-row .sw-app-lab { font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: 0.01em; white-space: nowrap; }
+#sw-app-row button[aria-current="page"] .sw-app-lab { font-weight: 600; }
+#sw-app-row button[aria-current="page"] { color: var(--here-chrome, #DDB768); }
+#sw-app-row button[aria-current="page"] svg { stroke-width: 2.2; }
+html.sw-app-listening #sw-app-row { display: none; }
+/* reading: the row slides down with the top bar going up (site_chrome.css),
+   and returns on a scroll up. The redesign (2026-10-28) retires the
+   2026-09-19 "sticky" row: "its a redesign". */
+#sw-app-row { transition: transform .22s ease; }
+html.sw-web-shell.sw-app-reading #sw-app-row { transform: translateY(100%); }
+/* a word card is up: the row steps aside and the card has the bottom edge
+   (body.sw-card-open, nav_engine.js; user, 2026-10-29: "it should go in
+   front of the bar") */
+html.sw-web-shell body.sw-card-open #sw-app-row { transform: translateY(100%); }
+@media (prefers-reduced-motion: reduce) { #sw-app-row { transition: none; } }
+
+/* THE PANEL: a native page on the reader's paper, between the bar and the row. */
+#sw-app-panel {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 2147482900;
+  bottom: calc(var(--sw-app-row-h) + env(safe-area-inset-bottom, 0px));
+  display: none; flex-direction: column; background: var(--panel, #F0ECE5); color: var(--ink, #191713);
+  font-family: var(--sw-app-font); font-size: 17px; line-height: 1.3;
+}
+#sw-app-panel.open { display: flex; }
+.sw-app-bar {
+  position: relative; flex: none; background: var(--chrome, #1B2A41); color: var(--on-chrome, #F3EDE2);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.sw-app-title { min-height: 56px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 17px; padding: 0 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-app-back {
+  position: absolute; left: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px); width: 44px; height: 44px;
+  background: none; border: 0; border-radius: 50%; color: var(--on-chrome, #F3EDE2); padding: 0;
+  display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent;
+}
+.sw-app-scroll { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; overscroll-behavior: contain; }
+.sw-app-h { color: var(--ink-2, #554E45); font-weight: 600; font-size: 15px; margin: 0 0 8px 4px; }
+.sw-app-gap { height: 20px; }
+.sw-app-gap.sw-app-gap-s { height: 10px; }   /* between the groups of one section (the Library's Study) */
+.sw-app-hint { color: var(--ink-2, #554E45); padding: 16px; font-size: 15px; }
+.sw-app-card { background: var(--card, #FBF6EC); border-radius: 12px; overflow: hidden; }
+.sw-app-r {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; box-sizing: border-box;
+  padding: 10px 16px; margin: 0; background: none; border: 0; border-top: 1px solid var(--rule, #E2DCD2);
+  color: inherit; font: inherit; text-align: left; -webkit-tap-highlight-color: transparent;
+}
+.sw-app-card > .sw-app-r:first-child { border-top: 0; }
+button.sw-app-r:active { background: color-mix(in srgb, var(--ink, #191713) 6%, transparent); }
+.sw-app-grow { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.sw-app-t { color: var(--ink, #191713); }
+.sw-app-med { font-weight: 500; }
+.sw-app-bold { font-weight: 700; font-size: 20px; }
+.sw-app-sub { color: var(--ink-2, #554E45); font-size: 15px; }
+.sw-app-sub2 { color: var(--ink-2, #554E45); font-size: 16px; }
+.sw-app-n { color: var(--ink-3, #6D655B); font-size: 13px; }
+.sw-app-right { float: right; }
+.sw-app-ref { color: var(--here, #8E6215); font-size: 13px; font-weight: 600; display: block; }
+.sw-app-here { color: var(--here, #8E6215); }
+.sw-app-ic { display: flex; align-items: center; flex: none; }
+.sw-app-chev { color: var(--ink-3, #6D655B); display: flex; flex: none; }
+.sw-app-heb { font-family: 'David Libre', 'Frank Ruhl Libre', serif; }
+/* a step of the Learn Hebrew path: its number in a ring */
+.sw-app-step { flex: none; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--here, #8E6215); color: var(--here, #8E6215); font-weight: 700; font-size: 15px; font-variant-numeric: lining-nums; }
+.sw-app-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sw-app-clamp4 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.sw-app-tile {
+  flex: none; width: 44px; height: 56px; border-radius: 6px; background: var(--chrome, #1B2A41);
+  color: var(--here-chrome, #DDB768); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px;
+}
+.sw-app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 10px; }
+.sw-app-ch {
+  min-height: 44px; border: 0; border-radius: 8px; background: var(--card, #FBF6EC); color: var(--ink, #191713);
+  font: inherit; font-variant-numeric: tabular-nums; padding: 12px 0; -webkit-tap-highlight-color: transparent;
+}
+.sw-app-empty { text-align: center; padding: 40px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--ink-3, #6D655B); }
+.sw-app-empty .sw-app-sub { max-width: 30em; }
+.sw-app-sizebtn {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 16px; border-radius: 10px;
+  background: color-mix(in srgb, var(--here, #8E6215) 16%, transparent); border: 1px solid color-mix(in srgb, var(--here, #8E6215) 30%, transparent);
+  color: var(--ink, #191713); font: inherit; -webkit-tap-highlight-color: transparent;
+}
+
+/* SEARCH: the field and the scopes live in the navy bar. */
+.sw-app-bar-tall .sw-app-title { min-height: 56px; }
+.sw-app-searchbox {
+  display: flex; align-items: center; gap: 8px; margin: 0 16px 8px; height: 40px; border-radius: 10px; padding: 0 10px;
+  background: color-mix(in srgb, var(--on-chrome, #F3EDE2) 14%, transparent); color: var(--on-chrome, #F3EDE2);
+}
+.sw-app-searchbox input {
+  flex: 1 1 auto; min-width: 0; background: none; border: 0; outline: 0; color: inherit; font: inherit; font-size: 17px;
+  -webkit-appearance: none; appearance: none;
+}
+.sw-app-searchbox input::placeholder { color: color-mix(in srgb, var(--on-chrome, #F3EDE2) 60%, transparent); }
+.sw-app-searchbox input::-webkit-search-cancel-button { display: none; }
+.sw-app-sic { display: flex; opacity: .7; }
+.sw-app-clear { background: none; border: 0; color: inherit; padding: 0; display: flex; opacity: .8; }
+.sw-app-scopes { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 10px; scrollbar-width: none; }
+.sw-app-scopes::-webkit-scrollbar { display: none; }
+.sw-app-chip {
+  flex: none; min-height: 32px; padding: 6px 12px; border-radius: 8px; font: inherit; font-size: 14px; color: var(--on-chrome, #F3EDE2);
+  background: color-mix(in srgb, var(--on-chrome, #F3EDE2) 8%, transparent); border: 1px solid color-mix(in srgb, var(--on-chrome, #F3EDE2) 12%, transparent);
+  -webkit-tap-highlight-color: transparent;
+}
+.sw-app-chip.on { background: color-mix(in srgb, var(--on-chrome, #F3EDE2) 22%, transparent); border-color: color-mix(in srgb, var(--on-chrome, #F3EDE2) 35%, transparent); font-weight: 600; }
+
+/* THE NOW-PLAYING BAR, in the row's place while the page reads. */
+#sw-app-player {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483000; display: none; align-items: center; gap: 4px;
+  box-sizing: border-box; min-height: calc(var(--sw-app-player-h, 58px) + env(safe-area-inset-bottom, 0px));
+  padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px)); background: var(--chrome, #1B2A41); color: var(--on-chrome, #F3EDE2);
+  font-family: var(--sw-app-font);
+}
+html.sw-app-listening #sw-app-player { display: flex; }
+.sw-app-pb { width: 44px; height: 44px; flex: none; background: none; border: 0; border-radius: 50%; color: inherit; padding: 0; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+.sw-app-ptile { flex: none; width: 36px; height: 36px; box-sizing: border-box; border: 1px solid var(--here-chrome, #DDB768); border-radius: 6px; color: var(--here-chrome, #DDB768); font-size: 10px; line-height: 1.1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; margin: 0 6px 0 2px; }
+.sw-app-pinfo { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.sw-app-ptitle { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-app-psub { font-size: 12px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-app-rate { background: none; border: 0; padding: 0; color: var(--here-chrome, #DDB768); font: inherit; font-weight: 600; }
+
+/* THE HEBREW INTERFACE (app-shell/ui_lang.js; his word 2026-12-04): for a Hebrew browser the shell reads right to
+   left, as a Hebrew phone's own screens do. The row starts at the right; a row of a page has its name on the right
+   and its arrow on the left, pointing on; the back arrow sits at the right and points right. */
+html.sw-ui-he #sw-app-row, html.sw-ui-he #sw-app-panel, html.sw-ui-he #sw-app-player { direction: rtl; }
+html.sw-ui-he .sw-app-r { text-align: right; }
+html.sw-ui-he .sw-app-chev svg, html.sw-ui-he .sw-app-back svg { transform: scaleX(-1); }
+html.sw-ui-he .sw-app-back { left: auto; right: 8px; }
+html.sw-ui-he .sw-app-h { margin: 0 4px 8px 0; }
+html.sw-ui-he .sw-app-right { float: left; }
+html.sw-ui-he .sw-app-ptile { margin: 0 2px 0 6px; }
+/* the English name beside a Hebrew one stays English, set apart and in its own direction */
+html.sw-ui-he .sw-app-en { direction: ltr; unicode-bidi: isolate; }
+html.sw-ui-he .sw-app-heb.sw-app-t { font-size: 19px; }
+html.sw-ui-he .sw-app-ch { font-family: 'David Libre', Georgia, serif; font-size: 19px; }
+/* the chapter head already says פרק ג over the text: the English "Chapter 3" beside it is the English interface's */
+html.sw-ui-he .chapter-heading > .chapter-label-en { display: none !important; }
+/* a switch in the Aa sheet is on toward the line's end: in Hebrew, to the left, as a Hebrew phone's switches are */
+html.sw-ui-he .sw-size-pop .sw-pop-track { transform: scaleX(-1); }
+/* the bar's own pieces that site_chrome.css sets left to right (the reader is an RTL document and they are
+   English): in the Hebrew interface they read right to left, the first tab, view and button at the right */
+html.sw-ui-he .sw-study, html.sw-ui-he .sw-study-menu, html.sw-ui-he .sw-size-pop, html.sw-ui-he #sw-rights { direction: rtl; }
+html.sw-ui-he .sw-study a.sw-study-apart { margin-left: 0; padding-left: 12px; margin-right: 14px; padding-right: 20px; }
+html.sw-ui-he .sw-study a.sw-study-apart::before { left: auto; right: 0; }
+/* On a phone the row is sized to the screen (site_chrome.css, "A PHONE HOLDS THE WHOLE ROW"). The Hebrew names are
+   shorter than the English, so the Hebrew row keeps its full size down to a 360 px screen and gives up less under it. */
+@media (max-width: 480px) {
+  html.sw-ui-he .sw-study a, html.sw-ui-he .sw-study-more { font-size: clamp(13px, 4.25vw, 0.95rem); }
+  html.sw-ui-he .sw-study a.sw-study-apart { margin-right: 2px; padding-right: 14px; padding-left: 7px; }
+}
+html.sw-ui-he .sw-size-pop .sw-size-btn { direction: ltr; }   /* "A+" stays "A+", not "+A" */
+/* the drawer's search button and the reader's search field: Hebrew words start at the right, so a narrow box cuts their end, not their first word */
+html.sw-ui-he #nav-sidebar .nav-search-launch, html.sw-ui-he #search-input { direction: rtl; }

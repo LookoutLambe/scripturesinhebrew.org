@@ -1,0 +1,832 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SEFER haKODESH — THE DESIGN SYSTEM
+   Approved 2026-09-03. Everything below descends from one rule:
+
+        PAPER IS FOR READING.  NAVY IS THE FRAME AROUND IT.
+
+   The text lives on paper and owns the screen. Navy is the frame: the
+   chrome bars, and the header of every panel. What a panel CONTAINS is
+   paper too — the drawer's book list, the Study panel's reference cards,
+   the Root Glossary's entries, the word card. A tool that swallows the
+   screen in navy competes with the reading; a navy header over a paper
+   body says "this is an instrument" without taking the page away.
+
+   (This rule read "NAVY IS FOR TOOLS — every instrument is navy" until
+   2026-09-07. The panels had been paper-bodied for some time by then;
+   the sentence had simply not caught up, and a design rule that no
+   longer describes the thing is worse than none, because it is quoted
+   in good faith. What is written here now is what is on screen.)
+
+   ── THE SURFACE LADDER ────────────────────────────────────────────
+   Four surfaces, in this order, and nothing else. Adjacent surfaces sit
+   close in value on purpose — a hairline --rule separates them, not a
+   contrast step — because a page of scripture should not look like a
+   dashboard of boxes.
+
+        page    --paper     the reading ground
+        panel   --paper-2   recessed: drawers, panels, sheets
+        card    --card      raised:   cards, the word card, entries
+        chrome  --chrome    the frame: bars and panel headers
+
+   The trap this ladder exists to prevent: in sepia the card and the page
+   were L 94.4 and 93.3 — a difference real in the numbers and invisible
+   to the eye, so the card read as the same colour as the page it sat on.
+   Light separates a card by WARMTH because its paper is near-white;
+   sepia's paper is already warm, so only lightness can do it there. A new
+   theme must be checked the same way: pick the axis its ground leaves free.
+
+   ── WHAT GOLD MEANS ───────────────────────────────────────────────
+   Two things, and no others:  the Hebrew headword,  and the way through
+   (a reference you can follow). Labels, chips, secondary links and body
+   text are ink. Gold applied to everything at once is what made nothing
+   stand out, because everything did.
+
+   On paper gold is --here (deep, #8E6215). On navy it is --here-chrome
+   (bright, #DDB768). A bright accent is a MARK colour on dark, never a
+   FILL: a full-width slab of #DDB768 glares, and white on it measures
+   1.97:1. Outline it instead — the same gold, used as a mark, reads 8.4:1.
+
+   ── ONE MORE THING WORTH KNOWING ──────────────────────────────────
+   56 colour token names resolve to 14 actual colours: nine names for the
+   deep gold alone, six for the cream on navy, four for the navy. Several
+   lie outright — --gold-bright is #F3EDE2, a near-white, and --tap-blue
+   is the gold. They are aliases kept so nothing breaks, not choices. When
+   you add a rule, reach for the four surface names, --ink / --ink-2 /
+   --ink-3, --on-chrome / --on-chrome-2, and the two golds. Everything
+   else is history.
+   ══════════════════════════════════════════════════════════════════════ */
+
+
+/* The alias layer lives on BODY, not :root — deliberately.
+   body.dark-mode overrides the primitives ON BODY, and an alias declared
+   on :root would resolve against :root's light primitive and never flip.
+   Declared here, every alias sees the theme that is actually in force. */
+
+
+/* Native controls, scrollbars and form fields render dark with the theme */
+html:has(body.dark-mode) { color-scheme: dark; }
+
+body.dark-mode {
+  /* Designed alongside light, never inferred from it. Paper inverts to
+     the chrome family; the tools stay exactly where they were.       */
+  /* Two reading-comfort corrections, 2026-09-03.
+
+     1. The page was #0b0f0d — lightness 5.1%, near-black. Material's dark
+        spec and every dark-mode guide land on ~#121212 instead, because a
+        near-black ground maximises halation: bright glyphs smear into the
+        background on OLED, and the eye has to work harder, not less. Lifted
+        to 7.8% lightness, keeping the faint green cast.
+
+     2. --ink was #f4f6f4, which put the Hebrew at 17.77:1 on that ground. A
+        very high ratio is not a virtue in a book you read for an hour at a
+        time — it is glare. Softened to an off-white at 14.71:1, still far
+        above the 4.5:1 floor. The two muted tiers move with it so the
+        gloss/transliteration tier stays at 6.65:1.
+
+     The bars keep their saturated brand green. That is identity, not
+     accessibility, and it is not a thing to restyle on generic advice. */
+  --paper:   #14120F;
+  --paper-2: #1C1916;
+  --panel:   #1C1916;
+  --card:    #221E19;
+  --ink:     #EDE6DA;
+  --ink-2:   #B5A896;
+  --ink-3:   #9A8D7C;
+  /* THE BINDING DEEPENS IN DARK. In the emerald system the bars were the
+     same colour in all three themes — the book bound alike, only the paper
+     changing. Indigo & Gold keeps that for light and sepia and makes one
+     exception here: #1B2A41 against a #14120F page reads as a lit slab
+     rather than a bar, because the chrome is LIGHTER than the paper it
+     frames. Deepened to #101823, which restores the order of the two
+     materials. --on-chrome cools with it; the gold brightens, as an accent
+     on a dark ground has to. */
+  --chrome:      #101823;
+  --chrome-2:    #0A0F17;
+  --chrome-line: #24334A;
+  --on-chrome:   #E7E0D4;
+  --on-chrome-2: #A79C8C;
+  --here-chrome: #E6C87E;
+  --surface-1: #1B2536;
+  --surface-2: #22304A;
+  --surface-3: #2A3B58;
+  /* the accent as a MARK on the dark page — verse numerals, titles,
+     ornaments. Filled surfaces use --accent-fill, never this. */
+  --here:    #D9B45F;
+  /* --here brightens on dark — a dark surface needs a punchier accent than
+     the deep stop paper takes. Anything FILLED with --accent/--here must pair
+     it with a text colour that ALSO flips, or a button that was white-on-deep
+     in light mode becomes white-on-bright here: 1.92:1, unreadable. Same
+     near-black already proven for .rsc-chip-here. */
+  --on-accent: var(--chrome-2);
+  /* THE FILL/MARK SPLIT.
+     --here is the bright gold in dark mode, and as a MARK — verse numerals,
+     links, icons, a 3px progress bar, text on the dark page — that is right.
+     As a SURFACE it is wrong: every solid button was `background:
+     var(--accent)`, so in dark mode each became a slab of the bright accent
+     with near-black text, loud and nothing like the light theme. Worse,
+     --here and --here-chrome were the SAME value in dark, so the
+     paper-vs-chrome rule that governs every accent decision stopped existing
+     exactly where it was needed most.
+
+     So --accent-fill is the accent as a SURFACE: deep in every theme, with
+     near-white text, so a filled button looks like the same button in all
+     three. Marks keep --accent.
+
+     (The reasoning was worked out on the emerald palette this file used to
+     carry; the values are Indigo & Gold now and the rule is unchanged.) */
+  --accent-fill: #7A5412;
+  /* the highlighter, dark. A 42% yellow that reads on paper glares on a dark
+     ground, and the Hebrew on top is near-white rather than near-black — so
+     the wash drops and the edge carries more of the work. */
+  --studied-wash: rgba(255, 209, 71, 0.20);
+  --studied-edge: rgba(255, 209, 71, 0.45);
+  --on-fill: #F5EFE3;
+  --signal:  var(--signal-chrome);
+  --e1: 0 1px 2px rgba(0,0,0,.28), 0 4px 14px rgba(0,0,0,.30);
+  --e2: 0 2px 4px rgba(0,0,0,.32), 0 10px 26px rgba(0,0,0,.40);
+  --e3: 0 6px 18px rgba(0,0,0,.40), 0 20px 54px rgba(0,0,0,.55);
+  --tap: var(--here-chrome);
+  /* only the values that do NOT follow --paper / --ink need restating */
+  --rule: #342E26;
+  --rule-light: #24201B;
+  /* these two were once a raw literal of the then-accent, so the selection
+     and hover washes kept the old hue after the token changed. Derived now,
+     so they follow the accent instead of pinning a colour. */
+  --highlight: color-mix(in srgb, var(--here) 16%, transparent);
+  --hover-wash: color-mix(in srgb, var(--here) 10%, transparent);
+  --sw-navy: #0A0F17;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SEPIA — the third theme, and the one built for actually reading.
+
+   Not a warm dark mode. The research is one-sided on this: positive polarity
+   (dark text on a light ground) beats negative for both visual acuity and
+   proofreading, at every age, and the advantage GROWS as type gets smaller —
+   which decides it here, because the gloss tier is 12px. Meanwhile dark mode
+   causes halation for readers with astigmatism, roughly half the population:
+   the pupil dilates, light enters through more of an irregular cornea, and
+   bright glyphs bleed and halo. Tinting a dark ground brown keeps the light
+   text and therefore keeps the halation; it just makes it brown.
+
+   Sepia works by flipping the polarity back, not by being warm. Dark text on
+   an aged-paper ground: the legibility of light mode without white's glare.
+   It is what Kindle, Apple Books and Instapaper all ship, and it is the
+   standing recommendation for astigmatic readers.
+
+   The bars keep the brand green, so the book is bound the same in all three
+   themes and only the paper changes.
+   ══════════════════════════════════════════════════════════════════════ */
+body.sepia-mode {
+  --paper:   #F4EAD8;
+  --paper-2: #E8DAC2;
+  --panel:   #E8DAC2;
+  /* Sepia had the same defect in reverse: the card measured chroma 7.70
+     against a page of 9.94, so the card was LESS warm than the paper and
+     read as the white thing on a tan page. Warmth was fixed by going to
+     #F9EED7 — but that left the LIFT at L 94.4 against a 93.3 ground, a
+     difference of 1.1 that is real in the numbers and invisible to the eye:
+     on sepia the card read as exactly the same colour as the page it sat on.
+     Light mode can separate a card by warmth because its paper is near-white;
+     sepia's paper is ALREADY warm, so here only lightness can do it. This
+     lifts to L 97.6, +4.3 over the ground, and keeps a real warmth — R−B of
+     20 against the paper's 28, so it is still a cream and not the pale white
+     thing, but nobody has to be told which surface is the card. Ink 16.2:1. */
+  --card:    #FEF8EA;
+  /* warm near-black, never pure: 10.49:1 on the ground above */
+  --ink:     #2A2318;
+  --ink-2:   #5C503C;
+  /* The gloss + transliteration tier. Measured against --paper it read
+     4.90:1 and looked settled — but every PANEL in sepia sits on --paper-2
+     (#E8DAC2), which is far darker here than in light or dark, and against
+     that ground the same value was 4.24:1. That is the navigation drawer:
+     its book names, its division headings and its chapter counts all take
+     this tier, and all three were under the floor in sepia only.
+     #665840 clears every sepia surface — 5.80 on paper, 5.02 on the panel,
+     6.01 on a card — which also puts sepia back in line with light
+     (5.50 / 4.87) and dark (5.40) instead of being the odd theme out. */
+  --ink-3:   #665840;
+  /* the accent goes one step deeper than light's: the sepia ground is
+     itself warm, so #8E6215 loses separation against it. 5.67:1 here. */
+  --here:       #7A5412;
+  --rule:       #DCCDB2;
+  --rule-light: #E8DCC6;
+  --row-alt:    #EFE3CD;
+  --highlight:  color-mix(in srgb, var(--here) 14%, transparent);
+  --hover-wash: color-mix(in srgb, var(--here) 9%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   THE READING PALETTE — the one home for every colour in the reader.
+   Consolidated 2026-09-02. Before this, all six volume pages carried
+   their own copy of these blocks; they had already drifted (the Book of
+   Mormon rendered --accent as #dbb958 while the other five used #c8a84e,
+   and .hw / .sof::after had split into three variants). The pages now
+   hold no colour at all — change it here and it changes everywhere.
+   ══════════════════════════════════════════════════════════════════════ */
+/* ── The interlinear word, in both themes ── */
+
+.word-unit.sof .hw::after { color: var(--hw); }
+
+   /* was #1a2744 in pgp/jst/bom */
+/* No bold in the verses. The verse numeral was 700 and the Hebrew 500;
+   both sit at 400 now, like the gloss and the transliteration. */
+
+
+/* ── Surfaces that are ALWAYS navy ───────────────────────────────────────
+   The chrome, the footer, the slide-outs and the popovers are navy in
+   BOTH themes. In light mode they were still inheriting the paper tokens
+   from :root, so anything using --ink-light landed at #5a5647 on navy —
+   2.15:1, effectively invisible (the study panel's "(בָּרָא) to create"
+   gloss). Re-declaring the on-navy set here fixes the whole class at
+   once instead of one element at a time. */
+/* #word-popup is NOT here any more: it is dense reference text, so it
+   sits on paper. Leaving it in this scope re-pointed --ink to near-white
+   and the headword rendered accent-on-white at 1.05:1. */
+#sel-toolbar,
+#hl-pop,
+#share-popup,
+.controls-bottom,
+.sw-top-bar {
+  --bg: var(--surface-0);
+  --bg-deep: var(--surface-2);
+  --ink: var(--on-surface);
+  --ink-light: var(--on-surface-muted);
+  --gloss: var(--on-surface-muted);
+  --accent: var(--on-surface-accent);
+  --accent-deep: var(--on-surface-accent);
+  --accent-light: var(--gold-pale);
+  --rule: var(--surface-line);
+  --rule-light: var(--surface-1);
+  --verse-num: var(--on-surface-accent);
+  --hw: var(--on-surface);
+  --xref: var(--tap-bright);
+  --tap-blue: var(--tap-bright);
+  --row-alt: var(--surface-1);
+  --highlight: color-mix(in srgb, var(--here-chrome) 14%, transparent);
+  --hover-wash: color-mix(in srgb, var(--here-chrome) 10%, transparent);
+}
+
+/* Hover wash on the WORD only. The whole-verse wash (.verse:hover) is
+   deliberately gone — landing on a verse darkened the entire row, which
+   is what the lighter reading ground was fighting. bom.html had also
+   drifted to a different wash (219,185,88) than the other five. */
+@media (hover: hover) and (pointer: fine) {
+  .word-unit:hover { background: var(--hover-wash); }
+}
+.hw .qq { color: var(--qq); }
+body.dark-mode .hw .qq { color: var(--qq-bright); }
+
+.word-unit.xref-linked .hw,
+.word-unit.xref-linked .gl { color: var(--xref) !important; }
+.word-unit.xref-linked:hover .hw,
+.word-unit.xref-linked:hover .gl { filter: brightness(0.85); }
+
+/* ── Annotation highlights ───────────────────────────────────────────────
+   The hex in data-hlc / data-color is a STORED KEY, not a colour: saved
+   highlights carry it. Never change those values — repaint them here.
+   Light mode was the raw Material Design 100/200 swatches; these are the
+   same hues warmed and desaturated to sit on beige. */
+.ann-hl[data-hlc="#fff9c4"], .sel-color[data-color="#fff9c4"] { background-color: #f2e6ae; }
+.ann-hl[data-hlc="#ffecb3"], .sel-color[data-color="#ffecb3"] { background-color: #f0dfa6; }
+.ann-hl[data-hlc="#ffe0b2"], .sel-color[data-color="#ffe0b2"] { background-color: #eed5ab; }
+.ann-hl[data-hlc="#ef9a9a"], .sel-color[data-color="#ef9a9a"] { background-color: #e3b3a4; }
+.ann-hl[data-hlc="#f8bbd0"], .sel-color[data-color="#f8bbd0"] { background-color: #e0bcc0; }
+.ann-hl[data-hlc="#e1bee7"], .sel-color[data-color="#e1bee7"] { background-color: #d3bfd2; }
+.ann-hl[data-hlc="#bbdefb"], .sel-color[data-color="#bbdefb"] { background-color: #bccbdc; }
+.ann-hl[data-hlc="#b2dfdb"], .sel-color[data-color="#b2dfdb"] { background-color: #b7ccc6; }
+.ann-hl[data-hlc="#c8e6c9"], .sel-color[data-color="#c8e6c9"] { background-color: #c6d3b4; }
+.ann-hl[data-hlc="#cfd8dc"], .sel-color[data-color="#cfd8dc"] { background-color: #ccd0cf; }
+
+body.dark-mode .ann-hl[data-hlc="#fff9c4"] { background-color: rgba(255,235,59,0.25) !important; }
+body.dark-mode .ann-hl[data-hlc="#ffecb3"] { background-color: rgba(255,202,40,0.25) !important; }
+body.dark-mode .ann-hl[data-hlc="#ffe0b2"] { background-color: rgba(255,167,38,0.28) !important; }
+body.dark-mode .ann-hl[data-hlc="#ef9a9a"] { background-color: rgba(239,83,80,0.28) !important; }
+body.dark-mode .ann-hl[data-hlc="#f8bbd0"] { background-color: rgba(236,64,122,0.25) !important; }
+body.dark-mode .ann-hl[data-hlc="#e1bee7"] { background-color: rgba(186,104,200,0.28) !important; }
+body.dark-mode .ann-hl[data-hlc="#bbdefb"] { background-color: rgba(100,181,246,0.28) !important; }
+body.dark-mode .ann-hl[data-hlc="#b2dfdb"] { background-color: rgba(38,166,154,0.28) !important; }
+body.dark-mode .ann-hl[data-hlc="#c8e6c9"] { background-color: rgba(102,187,106,0.28) !important; }
+body.dark-mode .ann-hl[data-hlc="#cfd8dc"] { background-color: rgba(120,144,156,0.30) !important; }
+
+/* ── Hub volume cards ── */
+.card-cover.ot,
+.card-cover.nt,
+.card-cover.bom,
+.card-cover.dc,
+.card-cover.pgp,
+.card-cover.jst,
+.card-cover.conc {
+  background: var(--sw-navy) !important;
+  border: 1px solid var(--sw-gold-border) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22) !important;
+}
+.card-cover-title,
+.card-cover-hebrew {
+  color: var(--sw-gold) !important;
+}
+.card-cover .rule-top,
+.card-cover .rule-bottom {
+  background: var(--sw-gold-muted) !important;
+}
+.scripture-card:hover .card-cover {
+  background: var(--sw-navy-hover) !important;
+  border-color: var(--sw-gold) !important;
+}
+
+/* ── Hub continue + study strip + search hits ── */
+#continue-reading {
+  background: var(--sw-gold) !important;
+  color: var(--sw-navy) !important;
+  border: 2px solid var(--sw-navy) !important;
+  box-shadow: 0 4px 14px rgba(30, 34, 51, 0.2);
+}
+#continue-reading .cr-ref,
+#continue-reading .cr-heb {
+  color: var(--sw-navy) !important;
+}
+/* The resting fill is --sw-gold and the hover fill was --sw-gold-bright;
+   both resolve to --on-chrome, so the primary "continue reading" button
+   had no hover at all. The accent fill keeps the dark --sw-navy label
+   readable on it (dark-on-mint), unlike a white label would. */
+#continue-reading:hover {
+  background: var(--here-chrome) !important;
+  filter: none;
+}
+
+.study-tools-strip {
+  background: var(--sw-navy) !important;
+  color: var(--sw-gold) !important;
+  border: 1px solid var(--sw-gold-border) !important;
+}
+.study-tools-strip a,
+.study-tools-strip .sts-dot {
+  color: var(--sw-gold) !important;
+}
+/* accent, not --sw-gold-bright — that token equals --sw-gold (both are
+   --on-chrome), so this hover repainted the link its own resting colour */
+.study-tools-strip a:hover {
+  color: var(--here-chrome) !important;
+}
+
+.gs-result-link {
+  background: var(--sw-navy) !important;
+  color: var(--sw-gold) !important;
+  border: 1px solid var(--sw-gold-border) !important;
+}
+.gs-result-link:hover {
+  background: var(--sw-navy-hover) !important;
+  transform: translateY(-1px);
+}
+
+.landing-interlinear-kicker {
+  background: var(--sw-navy) !important;
+  border: 1px solid var(--sw-gold-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18) !important;
+}
+.landing-interlinear-kicker .lie-he,
+.landing-interlinear-kicker .lie-en {
+  color: var(--sw-gold) !important;
+}
+
+/* ══ CARDS & TILES — e-ink paper ground + bento depth ═══════════════════
+   The two styles the UI guidance returns for this product: e-ink/paper
+   ("best for: reading apps") and bento-box-grid (16-24px radius, soft
+   shadow, 16px gap, 200-250ms hover).
+
+   The governing move: NAVY LEAVES THE CONTENT AREA — it stays on the
+   chrome bars. Hundreds of filled navy boxes on cream paper read as a
+   database, not a book, which is why adjusting the navy never helped.
+   Hierarchy comes from air, weight and soft depth, not from borders.
+   Nothing is bold: weight 400 throughout.
+
+   Two grids share .landing-section-grid. A front-matter card carries a
+   transliteration line and a chapter tile does not, so :has(.sec-tl)
+   tells them apart without touching any markup.                      */
+.page { background: var(--bg) !important; }
+/* mailto links in the hub footer had no dark variant — 1.68:1 there */
+.hub-footer-copy a, .hub-footer a[href^="mailto:"] { color: var(--tap) !important; }
+body.dark-mode .hub-footer-copy a,
+body.dark-mode .hub-footer a[href^="mailto:"] { color: var(--tap-bright) !important; }
+
+/* ══ DRAWERS & PANELS — the same paper language ═════════════════════════
+   nav_engine.js and root_scorecard.js paint these from injected sheets
+   with !important, so CSS cannot reach them directly. Both now read the
+   surface tokens, which means re-pointing those tokens inside these
+   scopes converts the whole drawer at once. Navy stays on the chrome
+   bars and on the word popup, which has to lift off the page.        */
+body:not(.dark-mode) #nav-sidebar,
+body:not(.dark-mode) #xref-panel,
+body:not(.dark-mode) #glossary-panel,
+body:not(.dark-mode) #annotations-panel {
+  /* LIGHT MODE ONLY. Mapping these to the paper palette unconditionally
+     put near-black ink on a dark ground in dark mode — 1.7:1. In dark
+     mode the drawers simply use the surface scale, which is already the
+     right answer there. */
+  /* --surface-sunken is NOT re-pointed: the injected sheet paints the
+     drawer's search bar, results and footer from it, and those are
+     chrome — they must stay navy like every other bar in the app. */
+  --surface-0:      var(--panel-ground);
+  --surface-1:      var(--card-bg);
+  --surface-2:      var(--card-bg);
+  --surface-3:      var(--card-bg);
+  --surface-line:   rgba(26,26,26,.10);
+  --on-surface:       var(--on-paper);
+  --on-surface-muted: var(--on-paper-muted);
+  /* THIS BLOCK IS THE PAPER-PANEL SCOPE, and these two tokens are re-pointed
+     ON PURPOSE. --gold-bright means "the emphatic text colour for the
+     surface you are on". On the dark bars that is near-white --on-chrome;
+     in here, where the panel ground is paper, near-white is 1.04:1 and the
+     emphatic colour has to be the deep stop instead.
+
+     I flattened these to --on-chrome once, reasoning that a token must mean
+     one thing everywhere. That is right for a PRIMITIVE and wrong for a
+     surface alias: 16 drawer labels went near-white on light paper —
+     "Topical Guide", "Glossary", "My Annotations", every library card.
+     A scoped alias re-pointed per surface is the mechanism working, not a
+     collision. The real collisions were tokens re-pointed on the SAME
+     surface, and those are gone.
+
+     (--on-paper-muted, which the old value chained through, was never
+     defined at this layer, so --gold-pale silently fell back. Both now
+     name a real token.) */
+  --gold-bright:    var(--here);      /* emphatic ON PAPER = the deep stop */
+  --gold-pale:      var(--ink-3);     /* muted ON PAPER                     */
+  --tap-bright:     var(--tap);
+  --navy:           var(--panel-ground);
+  background: var(--panel-ground) !important;
+  color: var(--on-paper) !important;
+  border-right-color: rgba(26,26,26,.10) !important;
+  border-left-color:  rgba(26,26,26,.10) !important;
+}
+/* the cards inside them get the card treatment.
+   .nav-ch-cell is NOT one of them: a chapter numeral is not a card, and
+   giving it card styling here is what forced reader.css to strip it again. */
+#nav-sidebar .nav-book-row,
+#xref-panel .xref-ref-card, #xref-panel .xf-bookmark-item,
+#glossary-panel .glossary-entry {
+  background: var(--card-bg) !important;
+  color: var(--card-title) !important;   /* token flips with the theme */
+  border: 0 !important;
+  border-radius: var(--tile-radius) !important;
+  box-shadow: var(--card-shadow) !important;
+  transition: transform var(--card-motion), box-shadow var(--card-motion) !important;
+}
+/* the text inside a drawer card is ink, not gold on navy */
+#nav-sidebar .nav-book-row .nb-en {
+  color: var(--card-title) !important;
+}
+#nav-sidebar .nav-book-row .nb-heb {
+  color: var(--gold-deep) !important;
+}
+#nav-sidebar .nav-book-row .nb-ch,
+#nav-sidebar .nav-book-row .nb-arrow { color: var(--card-tl) !important; }
+
+
+/* Section titles, split BY SURFACE — which is what the old rule got wrong.
+   It was one gold-era selector list painting all of these --gold-bright,
+   and --gold-bright means CHROME TEXT (near-white). That is right for the
+   drawer's dividers, which sit on the dark bar, and catastrophic for the
+   landing page's section headings, which sit on paper: "Front Matter"
+   rendered near-white on white at 1.05:1 — invisible, in both themes,
+   for as long as the rule existed.
+
+   Two surfaces are two rules. A single selector list spanning both is the
+   bug, not the formatting. (The same list also forced every book name to
+   the accent colour via .lsg-s-en; that selector is gone — a book name is
+   content and the page's own `color: var(--ink)` now applies.) */
+#nav-sidebar .nav-division,
+
+.landing-section-group :is(h2, h3) { color: var(--ink-2) !important; }
+
+
+/* ── Panel tabs and close controls ───────────────────────────────────────
+   The tabs went white with the rest of the panel but kept gold text —
+   1.57:1. On a card the text is ink; the selected tab carries the accent
+   as a fill, which is the same rule the current chapter follows. */
+
+
+body.dark-mode #xref-panel .xref-study-tab.active,
+body.dark-mode #glossary-panel .glossary-tab.active,
+body.dark-mode #annotations-panel .ann-tab.active {
+  background: var(--gold-bright) !important;
+  color: var(--surface-0) !important;
+}
+/* close glyphs were a flat #888: 3.54:1 on white, 4.45:1 on navy */
+.popup-close, .glossary-close, .ann-panel-close, .share-close,
+#search-close, .xref-panel-close, .nav-close-btn {
+  color: var(--card-tl) !important;
+}
+#xref-panel .xref-panel-header, #xref-panel .xref-panel-header *,
+#glossary-panel .glossary-header, #glossary-panel .glossary-header *,
+#annotations-panel .ann-header, #annotations-panel .ann-header * { color: var(--chrome-gold) !important; }
+/* The close glyphs that sit on a CHROME surface. The group rule above gives
+   every close glyph --card-tl, which is a PAPER ink tier, so each one hosted
+   in a chrome header has to be named here instead. #share-popup was the one
+   never added: its ✕ sat on the popup's navy at 2.52:1 in light and 2.09 in
+   sepia, while every other glyph in this list measured 12.39–14.64. */
+#xref-panel .xref-panel-header .xref-panel-close,
+#glossary-panel .glossary-header .glossary-close,
+#annotations-panel .ann-header .ann-panel-close,
+#share-popup .share-close,
+#nav-sidebar .nav-search-wrap .nav-close-btn { color: var(--chrome-gold) !important; }
+#nav-sidebar .nav-book-row:hover,
+#xref-panel .xref-ref-card:hover, #xref-panel .xf-bookmark-item:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: var(--card-shadow-hover) !important;
+}
+
+
+/* ── A slide-out's header and footer are chrome, same as the page's ──
+   Getting this wrong is what made the drawer stop matching the site:
+   its top bar went paper while every other bar in the app stayed navy. */
+#nav-sidebar .nav-search-wrap,
+#nav-sidebar .nav-vol-tabs,
+#nav-sidebar .nav-footer,
+#nav-sidebar .nav-search-results,
+#xref-panel .xref-panel-header,
+#xref-panel .xref-study-tabs,
+#glossary-panel .glossary-header,
+#annotations-panel .ann-header {
+  background: var(--chrome-bg) !important;
+  color: var(--chrome-ink) !important;
+  border-color: var(--chrome-line) !important;
+}
+#nav-sidebar .nav-search-wrap *,
+#nav-sidebar .nav-vol-tabs *,
+#nav-sidebar .nav-footer *,
+#xref-panel .xref-panel-header *,
+#xref-panel .xref-study-tabs *,
+#glossary-panel .glossary-header *,
+#annotations-panel .ann-header * {
+  color: var(--chrome-gold) !important;
+  border-color: var(--chrome-line) !important;
+}
+
+
+/* controls that live IN the drawer's chrome bar take the chrome gold —
+   the drawer scope maps gold to a paper-safe stop, which is 2.69:1 on navy */
+#nav-sidebar .nav-close-btn, #nav-sidebar .nav-close-btn *,
+#nav-sidebar .nav-home-btn,  #nav-sidebar .nav-home-btn *,
+#nav-sidebar .nav-icon-btn,  #nav-sidebar .nav-icon-btn *,
+#nav-sidebar .nav-search-wrap .nav-close-btn {
+  color: var(--chrome-gold) !important;
+  stroke: var(--chrome-gold) !important;
+}
+
+
+/* The chapter tiles (.landing-sec-btn) are styled in reader.css, the one
+   home of the landing contents (2026-10-28). */
+.landing-book-card,
+.landing-book-btn {
+  background: var(--card-bg) !important;
+  border: 0 !important;
+  border-radius: var(--tile-radius) !important;
+  box-shadow: var(--card-shadow) !important;
+  transition: transform var(--card-motion), box-shadow var(--card-motion) !important;
+  cursor: pointer;
+}
+.landing-book-card:hover,
+.landing-book-btn:hover {
+  background: var(--card-bg) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--card-shadow-hover) !important;
+}
+.landing-book-card .card-title {
+  color: var(--card-tl) !important; font-size: .8em !important;
+  font-weight: 400 !important; line-height: 1.25;
+}
+.landing-book-card .card-subtitle,
+.landing-book-card .card-chapters {
+  color: var(--card-title) !important; font-size: 1.05em !important;
+  font-weight: 400 !important; line-height: 1.3; direction: ltr;
+}
+
+.landing-book-list { display: flex; flex-direction: column; gap: 10px !important; }
+.landing-book-btn { display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px !important; border-radius: var(--card-radius) !important;
+  color: var(--card-title) !important; direction: ltr; }
+.landing-book-btn .book-ch-count { color: var(--card-tl) !important; opacity: 1 !important; }
+
+/* ── Touch targets ────────────────────────────────────────────────────
+   The checklist minimum is 44pt. The drawer's home and close buttons
+   were 36x32 and 36x34, the search field 34 tall, the volume tiles 43. */
+.nav-icon-btn, .nav-home-btn, .nav-close-btn,
+.sw-chrome-btn, .sw-chrome-home, .sw-size-btn,
+.popup-close, .glossary-close, .ann-panel-close, .share-close, #search-close {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.nav-search-wrap input, #nav-sidebar .nav-search-input { min-height: 44px !important; }
+#nav-sidebar .nav-book-row { min-height: 44px !important; }
+/* an icon button must announce itself and its glyph must not be read out */
+.nav-icon-btn svg, .sw-chrome-btn svg { pointer-events: none; }
+
+
+/* ── Hamburger panel shell (cream like hub + navy/gold cards) ── */
+
+.nav-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--sw-gold-border) !important;
+  background: var(--sw-navy) !important;
+  flex-shrink: 0;
+}
+.nav-search-wrap input {
+  /* typed Hebrew still renders RTL */
+  flex: 1;
+  background: var(--sw-navy-hover) !important;
+  border: 1px solid var(--sw-gold-border) !important;
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: var(--sw-gold-bright) !important;
+  /* 16px, not 0.95em (15.2px). Safari on iPhone zooms the whole page in
+     when a focused input is under 16px, so tapping the search box threw
+     the reader into a zoomed viewport they then had to pinch back out of.
+     16px is the threshold, not a preference. */
+  font-size: 16px;
+  font-family: 'David Libre', serif;
+  transition: border-color 0.2s;
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-overflow: ellipsis;
+}
+.nav-search-wrap input:focus-visible { outline: 2px solid var(--here-chrome); outline-offset: 2px; }
+.nav-search-wrap input:focus {
+  border-color: var(--sw-gold) !important;
+}
+.nav-search-wrap input::placeholder {
+  color: var(--sw-gold-muted) !important;
+  opacity: 0.85;
+}
+.nav-icon-btn,
+.nav-close-btn {
+  color: var(--sw-gold) !important;
+}
+.nav-search-results {
+  display: none;
+  background: var(--sw-hub-bg-deep) !important;
+  border-bottom: 1px solid var(--sw-gold-border) !important;
+  max-height: 280px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+.nav-search-result {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--rule-light, var(--rule-light));
+  transition: background 0.15s;
+  border-bottom-color: color-mix(in srgb, var(--here) 12%, transparent) !important;
+}
+.nav-search-result:hover, .nav-search-result.active {
+  background: rgba(30, 34, 51, 0.07) !important;
+}
+.nav-search-result .sr-name {
+  font-size: 0.95em;
+  color: var(--panel) !important;
+}
+.nav-search-result .sr-heb {
+  font-family: 'David Libre',serif;
+  font-size: 1em;
+  color: var(--sw-gold) !important;
+}
+.nav-vol-tabs {
+  display: flex;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--sw-gold-border) !important;
+  background: var(--sw-navy) !important;
+}
+.nav-vol-tab:hover {
+  background: var(--sw-navy-hover) !important;
+}
+.nav-vol-tab.active {
+  border-bottom-color: var(--sw-gold) !important;
+  background: var(--sw-navy-hover) !important;
+}
+.nav-vol-tab .vt-heb {
+  direction: rtl;
+  unicode-bidi: isolate;
+  display: block;
+  font-family: 'David Libre',serif;
+  font-size: 0.85em;
+  color: var(--sw-gold) !important;
+  line-height: 1.2;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nav-vol-tab .vt-en {
+  display: block;
+  font-size: 0.65em;
+  color: var(--sw-gold-muted) !important;
+  margin-top: 2px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nav-vol-tab.active .vt-en {
+  color: var(--sw-gold-bright) !important;
+}
+.nav-library {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px 16px;
+  background: var(--sw-hub-bg) !important;
+}
+.nav-division {
+  padding: 12px 16px 4px;
+  font-size: 0.72em;
+  color: var(--sw-navy) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  border-top: 1px solid var(--rule-light, var(--rule-light));
+  margin-top: 4px;
+  border-top-color: var(--sw-gold-border) !important;
+}
+.nav-footer {
+  padding: 6px 12px 10px;
+  border-top: 1px solid var(--rule, var(--rule));
+  background: var(--sw-hub-bg-deep) !important;
+  flex-shrink: 0;
+  max-height: 42vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-top-color: var(--sw-gold-border) !important;
+}
+
+body.dark-mode .nav-search-wrap,
+body.dark-mode .nav-search-results,
+body.dark-mode .nav-vol-tabs,
+body.dark-mode .nav-footer {
+  background: var(--chrome) !important;
+  border-color: color-mix(in srgb, var(--here-chrome) 25%, transparent) !important;
+}
+body.dark-mode .nav-search-wrap input {
+  background: var(--chrome-2) !important;
+  border-color: var(--chrome-line);
+  color: var(--on-chrome) !important;
+}
+body.dark-mode .nav-library {
+  background: var(--panel) !important;
+}
+body.dark-mode .nav-division {
+  color: rgba(232, 226, 212, 0.92) !important;
+}
+
+/* The "Hamburger library cards" block that stood here is gone; the library's
+   one home is nav_engine.css. */
+
+#nav-sidebar .nav-book-row {
+  background: var(--sw-navy);
+  color: var(--sw-gold);
+  margin: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+#nav-sidebar .nav-book-row:hover, #nav-sidebar .nav-book-row.expanded, #nav-sidebar .nav-book-row.nav-focus-row {
+  background: var(--sw-navy-hover, var(--surface-2)) !important;
+  border-color: var(--sw-gold-border);
+}
+
+#nav-sidebar .nav-book-row .nb-en,
+#nav-sidebar .nav-book-row .nb-ch,
+#nav-sidebar .nav-book-row .nb-arrow {
+  color: var(--sw-gold-muted);
+}
+
+
+/* the .current white-on-gold-fill rule died with the gold fill */
+
+/* ── Footer mode bar (inactive = outline, active = gold fill) ── */
+#sw-reader-footer .controls-bottom button {
+  min-height: 44px;
+  padding: 4px 5px;
+  font-size: 12px;
+  line-height: 1.25;
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  color: var(--sw-gold);
+  border-color: var(--sw-gold-border);
+}
+/* one row always now — the arrows and the short labels under 430px are
+   in nav_engine.css */
+#sw-reader-footer .controls-bottom button.active,
+#sw-reader-footer .controls-bottom button#btn-translit.active {
+  background: var(--sw-gold);
+  color: var(--sw-navy);
+  border-color: var(--sw-gold);
+}

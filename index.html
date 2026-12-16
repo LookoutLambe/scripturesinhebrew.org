@@ -2,25 +2,89 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>location.replace('https://scripturesinhebrew.com'+location.pathname+location.search+location.hash)</script>
-<noscript><meta http-equiv="refresh" content="0; url=https://scripturesinhebrew.com/"></noscript>
-<link rel="canonical" href="https://scripturesinhebrew.com/">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scriptures in Hebrew: the Book of Mormon and the Bible</title>
-<meta name="description" content="The Hebrew Book of Mormon, Chris Lambe’s Hebrew translation, beside the Hebrew Bible. Every word with its English meaning, read aloud. Free online and in the apps.">
-<meta property="og:title" content="Scriptures in Hebrew: the Book of Mormon and the Bible">
-<meta property="og:description" content="The Hebrew Book of Mormon, Chris Lambe’s Hebrew translation, beside the Hebrew Bible. Every word with its English meaning, read aloud. Free online and in the apps.">
-<meta property="og:image" content="https://scripturesinhebrew.com/images/share-card.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Scriptures in Hebrew home page: the scroll-book mark above כתבי הקודש and the name Scriptures in Hebrew, with the Start reading button">
-<meta property="og:type" content="book">
-<meta property="og:site_name" content="Scriptures in Hebrew">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://scripturesinhebrew.com/images/share-card.png">
+<script>window.SW_EDITION={"key":"bible","name":"Hebrew Interlinear Bible","short":"Hebrew Bible","volumes":["ot","nt"],"home":"index.html","summaries":true,"crossrefs":false,"sold":false,"web":true};</script>
+<script src="app-shell/pwa_shell.js?v=mxqj5x0q"></script>
+<link rel="stylesheet" href="fonts/david_libre.css?v=3">
+<link rel="manifest" href="manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#1B2A41">
+<meta property="og:site_name" content="Hebrew Interlinear Bible">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://scripturesinhebrew.org/icons/icon-512.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="nav_engine.css?v=mxqj5x0q">
+<link rel="stylesheet" href="site_chrome.css?v=mxqj5x0q">
+<link rel="stylesheet" href="reader.css?v=mxqj5x0q">
+<title>Hebrew Interlinear Bible: the Old and New Testaments, word by word</title>
+<meta name="description" content="The Old and New Testaments in Hebrew, free: the meaning of every word beneath it, how it is said, and the King James Version beside it.">
+<meta property="og:title" content="Hebrew Interlinear Bible">
+<meta property="og:description" content="The Old and New Testaments in Hebrew, with the meaning of every word beneath it. Free to read.">
+<link rel="stylesheet" href="landing.css?v=mxqj5x0q">
+<style>
+  .page { max-width: none; }
+  .b-mark { display: block; width: clamp(104px, 22vw, 148px); height: auto; margin: 6px auto 14px; border-radius: 22%; }
+  .b-plate { text-align: center; direction: ltr; padding: 18px 8px 0; }
+  .b-app { text-align: center; direction: ltr; padding: 2px 8px 0; }
+  .b-app p { margin: 0 auto 8px; font-size: var(--hub-small); color: var(--ink); text-wrap: balance; }
+  .b-app img { display: inline-block; width: 135px; height: auto; vertical-align: middle; }
+  .card-grid.b-two { grid-template-columns: repeat(2, minmax(0, 190px)); justify-content: center; gap: 22px; margin: 22px auto 30px; }
+  .card-grid.b-two .scripture-card { grid-column: auto; }
+  .b-verse { text-align: center; padding: 30px 8px 26px; border-top: 1px solid color-mix(in srgb, var(--accent-deep) 28%, transparent); }
+  .b-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 20px; direction: rtl; margin: 0 0 12px; }
+  .b-line span { display: inline-flex; flex-direction: column; align-items: center; }
+  .b-line b { font: 500 clamp(1.7rem, 5vw, 2.4rem)/1.35 'David Libre', serif; color: var(--ink); }
+  .b-line u { text-decoration: none; direction: ltr; font-size: .95rem; color: var(--ink-light); }
+  .b-line u b { font: inherit; font-weight: 700; color: inherit; }
+  .b-line i { font-style: normal; direction: ltr; font-size: 1rem; color: var(--ink); }
+  .b-verse p { margin: 0 auto; direction: ltr; font-size: var(--hub-body); color: var(--ink); text-wrap: balance; }
+  .b-ref { color: var(--ink-light) !important; font-size: var(--hub-small) !important; margin-top: 4px !important; }
+  .b-foot { text-align: center; direction: ltr; padding: 22px 8px 30px; border-top: 1px solid color-mix(in srgb, var(--accent-deep) 28%, transparent); font-size: var(--hub-body); line-height: 1.7; }
+  .b-foot p { margin: 0 0 8px; }
+  .b-foot a { color: var(--accent-deep); text-underline-offset: 3px; padding: 8px 4px; }
+</style>
 </head>
-<body style="font: 18px/1.6 Georgia, serif; margin: 3em 1.5em; text-align: center">
-<p>This page is now at <a href="https://scripturesinhebrew.com/">scripturesinhebrew.com</a>.</p>
+<body>
+<div class="page" id="main">
+  <div class="panel active" id="panel-landing">
+    <header class="b-plate">
+      <img class="b-mark" src="icons/mark.png" width="296" height="296" alt="">
+      <p class="landing-name" lang="he" dir="rtl">כתבי הקודש</p>
+      <h1 class="landing-headline">Hebrew Interlinear Bible</h1>
+      <p class="landing-purpose">The Old and New Testaments in Hebrew, with the meaning of every word beneath it.</p>
+      <p class="landing-lede">Tap a word for its root. Press Listen to hear a chapter. Free to read, no account needed.</p>
+    </header>
+    <!-- the app's download button stands right before the covers, as on scripturesinhebrew.com (his word 2026-12-14 there, 2026-12-16 here) -->
+    <div class="b-app">
+      <p>The app: <b>Hebrew Interlinear Bible</b>, for iPhone and iPad. Works offline, $1.99.</p>
+      <a class="store-badge" href="https://apps.apple.com/us/app/hebrew-interlinear-bible/id6827218054" rel="noopener" aria-label="Hebrew Interlinear Bible on the App Store"><img src="images/badges/app-store-en.svg" alt="" width="120" height="40"></a>
+    </div>
+    <div class="card-grid b-two" id="volumes">
+      <div class="scripture-card" data-vol="ot">
+        <a class="card-cover ot" href="ot.html" aria-label="Old Testament"><div class="card-cover-hebrew">תנ״ך</div><div class="rule-bottom"></div><div class="card-cover-title">Old Testament</div></a>
+        <div class="card-label"></div>
+      </div>
+      <div class="scripture-card" data-vol="nt">
+        <a class="card-cover nt" href="nt.html" aria-label="New Testament"><div class="card-cover-hebrew">הברית<br>החדשה</div><div class="rule-bottom"></div><div class="card-cover-title">New Testament</div></a>
+        <div class="card-label"></div>
+      </div>
+    </div>
+    <figure class="b-verse" style="margin:0" aria-label="Genesis 1:1, interlinear">
+      <div class="b-line" lang="he"><span><b>בְּרֵאשִׁית</b><u>bere<b>shit</b></u><i>in the beginning</i></span><span><b>בָּרָא</b><u>ba<b>ra</b></u><i>created</i></span><span><b>אֱלֹהִים</b><u>elo<b>him</b></u><i>God</i></span><span><b>אֵת</b><u>et</u><i></i></span><span><b>הַשָּׁמַיִם</b><u>hashsha<b>ma</b>yim</u><i>the heavens</i></span><span><b>וְאֵת</b><u>ve<b>et</b></u><i>and</i></span><span><b>הָאָרֶץ׃</b><u>ha<b>a</b>rets</u><i>the earth</i></span></div>
+      <p>In the beginning God created the heaven and the earth.</p>
+      <p class="b-ref">Genesis 1:1</p>
+    </figure>
+    <footer class="b-foot" data-sw-rights>
+      <p><a href="about.html">About this Bible</a> · <a href="privacy.html">Privacy</a></p>
+      <p>Part of <a href="https://scripturesinhebrew.com/">Scriptures in Hebrew</a></p>   <!-- the parent site (his word 2026-12-16) -->
+      <p>© 2026 Chris Lambe · <a href="mailto:chris@scripturesinhebrew.com">chris@scripturesinhebrew.com</a></p>
+    </footer>
+  </div>
+</div>
+<script src="site_chrome.js?v=mxqj5x0q"></script>
+<script src="notes_engine.js?v=mxqj5x0q"></script>
+<script src="nav_engine.js?v=mxqj5x0q"></script>
+<script src="landing_shelf.js?v=mxqj5x0q"></script>
 </body>
 </html>
