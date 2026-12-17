@@ -1084,7 +1084,7 @@
     'נְדַמֶּה': 'H1819',                                  // "we will compare" — a one-word family with no card
     'חֲזֵכֶם': 'H2373',                                   // "your breasts"
     'לִתְפֹּחַ': 'תפח', 'תּוֹפֵחַ': 'תפח', 'תָפַח': 'תפח', 'יִתְפַּח': 'תפח', 'הַתְּפִיחוֹת': 'תפח',   // "swell" — the lexicon hands תָפַח to תַּפּוּחַ "apple"; the plural sat in פִּיחַ "ashes"
-    'תְּטַפְּחוּהוּ': 'טפח', 'לְטִפּוּחוֹ': 'טפח',            // "nourish it" — orphaned suffix forms
+    'תְּטַפְּחוּהוּ': 'טפח', 'לְטִפּוּחוֹ': 'טפח', 'וַיְטַפְּחוּהוּ': 'טפח', 'וַתְּעוֹרֵרְנָה': 'עור',            // "nourish it" — orphaned suffix forms
     'הֲבְטוּחִים': 'H0982', 'הַבְטוּחִים': 'H0982',                               // "are sure" — בָּטוּחַ, not טוּחַ "plaster"
     'בְּקַוּוֹתְכֶם': 'H6960',                             // "looking forward" (קָוָה)
     'בְּחַכּוֹתְכֶם': 'H2442',                             // "waiting" (חָכָה)
@@ -1805,7 +1805,7 @@
     'לִמְהוּמוֹת': 'הום',                                       // "to riotings" (מְהוּמָה, not מוּת die)
     'הֲתַעֲנֶה': 'ענה',                                         // "will you answer"
     'בְּצוּרָתָם': 'צור',                                       // "in their form" (צוּרָה, not בָּצַר fortify)
-    'וְכָאִלּוּ': 'כְּאִלּוּ',                                     // "as though" (כְּאִלּוּ)
+    'וְכָאִלּוּ': 'כְּאִלּוּ', 'כָּאִלּוּ': 'כְּאִלּוּ',                                     // "as though" (כְּאִלּוּ)
     // Alma 12 audit (2026-09-13)
     'וּבְמִרְמָתוֹ': 'רמה', 'עֲרוּמָה': 'ערם', 'כַּקֶּשֶׁב': 'קשב', 'יִשָּׁבוּ': 'שבה', 'כַּבְלֵי': 'כבל', 'וּבָרָעָה': 'רעע', 'נָעֵז': 'עזז', 'נַכְעִיס': 'כעס', 'לְבָשְׁתֵּנוּ': 'בוש', 'לְבׇשְׁתֵּנוּ': 'בוש', 'לֶהָבָתוֹ': 'להב',
     'וְהַמִּרְמוֹת': 'רמה', 'בְּמִרְמָתוֹ': 'רמה', 'בְּמִרְמַת': 'רמה', 'מִרְמָתָם': 'רמה',   // the deceits (מִרְמָה, not Meremoth)
@@ -2275,7 +2275,7 @@
     'אֲנַקֵּם': 'נקם',   // the piel "I will avenge" (2 Kgs 9:7); it fell to אנק "groan"
     'אוֹשְׁרְכֶם': 'H0833', 'וּלְאוֹשְׁרָם': 'H0833', 'אוֹשְׁרֵנוּ': 'H0833', 'אֶת־כׇּל־אוֹשְׁרֵנוּ': 'H0833',   // happiness spelled with the vav: families of one
     'גֵרַשְׁנוּם': 'גרש',   // 3 Nephi 8:25 "cast them out": a family of one
-    'לִמְעֹנוֹת': 'מעון', 'לִמְעוֹנַת': 'מעון',   // "into dens" (4 Nephi 1:33, 3 Nephi 28:22): not לְמַעַן, not עָוֹן
+    'לִמְעֹנוֹת': 'מעון', 'לִמְעוֹנוֹת': 'מעון', 'לִמְעוֹנַת': 'מעון',   // "into dens" (4 Nephi 1:33, 3 Nephi 28:22): not לְמַעַן, not עָוֹן
     'לַמַּשִּׁיא': 'נשא',   // 2 Nephi 9:9 "that being who beguiled", with הִשִּׁיא: a family of one
     'הִנְחָה': 'נחה',   // Alma 30:59 "led them": נחה to lead, not נוח to rest
     // list A of the fluency read (וַיְהִי כִּי + qatal -> the narrative verb), 2026-12-14
@@ -2474,7 +2474,9 @@
     'הַמְּיֻעָד': 'יעד',
     // Abraham 4 audit (2026-09-13)
     'עֲצוֹתֵיהֶם': 'יעץ',   // "their plans" (עֵצָה) was H6086 עֵץ, a tree
-    'עֲצוֹתָיו': 'יעץ', 'לַעֲצוֹת': 'יעץ', 'לָעֵצָה': 'יעץ',   // the rest of the counsel forms; עצה keeps the backbone and 'one who shuts'
+    'עֲצוֹתָיו': 'יעץ', 'לַעֲצוֹת': 'יעץ', 'לָעֵצָה': 'יעץ', 'עֵצָה': 'יעץ',   // the rest of the counsel forms; עצה keeps the backbone and 'one who shuts'
+    'אוֹרוּ': 'אור',   // "are enlightened" (Helaman 15:10; 1 Samuel 14:29), was H779 ארר, to curse
+    'רֵעֵינוּ': 'H7453',   // "our friends" (Ether 1:36)
     // Abraham 5 audit (2026-09-13)
     'תִּכְנוּן': 'תכנן',   // "their planning" was נָכָה, to smite
     'יְצוּר': 'יצר',   // "a being, a creature" (16 uses) was צוּר, a rock

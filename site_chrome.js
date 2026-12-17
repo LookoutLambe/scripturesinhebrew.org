@@ -33,13 +33,14 @@
     return long ? 'Scriptures in Hebrew' : 'Standard Works';
   }
   /* THE ONE NAME (user, 2026-10-27: "pick whats best for the brand"):
-     Scriptures in Hebrew, כתבי הקודש in Hebrew (2026-12-11; until then Sefer Mormon: Standard Works). It is the name on
+     Scriptures in Hebrew, and in Hebrew the whole of it, כתבי הקודש בעברית (the user, 2026-12-17: "the top bar should
+     say כתבי הקודש בעברית not just כתבי הקודש"; until 2026-12-11 Sefer Mormon: Standard Works). It is the name on
      both app stores and the Facebook Page, and "Standard Works" is what
      tells this site apart from the other Hebrew Book of Mormon, whose app is
      called "Sefer Mormon" alone. An edition keeps the neutral כתבי הקודש
      over its own English name: the Bible app is not Sefer Mormon. */
   function shelfNameHe() {
-    return 'כתבי הקודש';
+    return window.SW_EDITION ? 'כתבי הקודש' : 'כתבי הקודש בעברית';
   }
   /* the shared verse picture's band names the shelf too (reader_surface.js) */
   window.swShelfName = shelfName;

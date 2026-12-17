@@ -1063,10 +1063,23 @@
 
      THE SAME TEST IS IN tools/build_phrase_breaks.py, because the break
      positions count speakable words: if one side skips a word and the other
-     does not, every break after it in that verse lands one word out. */
-  var KETIV = /^\(.*\)$/;
+     does not, every break after it in that verse lands one word out.
+
+     A KETIV OF TWO WORDS is "(לם" and "רבה)", each with one of its two
+     parentheses (Isaiah 9:6, 44:24, Judges 16:25 ... a dozen): neither half
+     is read (2026-12-17; until then both were, "lam rabah lemarbeh"). One
+     INSIDE a maqqef chain, עַד־(יעבור)־[יַעֲבׇר־]זָעַם, goes out of the chain
+     (readForm), and the words it stood between are read. */
+  var KETIV = /^\([^()]*\)?$|^[^()]*\)$/;
   function ketiv(heb) {
     return KETIV.test(heb || '') && !/[\u05B0-\u05BB\u05BD\u05BF\u05C1\u05C2\u05C7]/.test(heb);
+  }
+
+  /** the word as it is read: an unpointed ketiv goes out of its chain */
+  function readForm(heb) {
+    return String(heb || '').replace(/\(([^()]*)\)\u05BE?/g, function (all, inside) {
+      return /[\u05B0-\u05BB\u05BD\u05BF\u05C1\u05C2\u05C7]/.test(inside) ? all : '';
+    }).replace(/\u05BE$/, '');
   }
 
   /** true for anything with nothing to say: punctuation, and the ketiv */
@@ -1635,8 +1648,8 @@
       /* alma 37:34 — לַמֶ דֵם לְבִלְתִּי */
     '\u05D3\u05B6\u0020\u05D1\u05B7\u05E8\u0020\u05D4\u05B8\u05D0\u05B1\u05DE\u05B6\u05EA',
       /* alma 38:9 — דֶ בַר הָאֱמֶת */
-    '\u05E2\u05B7\u05DC\u05BE\u05D3\u05B6\u0020\u05D1\u05B7\u05E8\u0020\u05D4\u05B8\u05E8\u05B6\u05D5\u05B7\u05D7',
-      /* alma 40:9 — עַל־דֶ בַר הָרֶוַח */
+    '\u05E2\u05B7\u05DC\u05BE\u05D3\u05B6\u0020\u05D1\u05B7\u05E8\u0020\u05D4\u05B8\u05E2\u05B5\u05EA',
+      /* alma 40:9 — עַל־דֶ בַר הָעֵת */
     '\u05E2\u05B7\u05DC\u05BE\u05D3\u05B6\u0020\u05D1\u05B7\u05E8\u0020\u05DE\u05B0\u05D6\u05B4\u05DE\u05B8\u05EA\u05B8\u05DD',
       /* alma 50:31 — עַל־דֶ בַר מְזִמָתָם */
     '\u05D1\u05B9\u05D0\u0020\u05DC\u05B0\u05D4\u05B4\u05DC\u05B8\u05D7\u05B5\u05DD',
@@ -1820,7 +1833,7 @@
     return new Promise(function (resolve) {
       var text = '', spans = [], prev = '';
       els.forEach(function (el, i) {
-        var w = spoken(el.getAttribute('data-h') || '');
+        var w = spoken(readForm(el.getAttribute('data-h')));
         if (i) text += sayJoin(prev, w);
         spans.push({ start: text.length, end: text.length + w.length, el: el });
         text += w;
@@ -2117,7 +2130,6 @@
     p = p.replace(/([aeiou])h(?=ˈ?[aeiou])/g, '$1hh');
     return p.replace(/aj(?=[^aeiouˈʰ ])/g, 'aɪ');
   }
-  var KETIV_RE = /^\(.*\)$/;
   var IPA_MEMO = {};
   /* the IPA of one token of the page (its data-h): '' for anything unsaid.
      `at` is the token's data-wid: a word is stressed where its own accent
@@ -2132,7 +2144,8 @@
     var w = h.split('\n')[0] || '';
     /* read_aloud's own treatment: an unpointed (ketiv) is silent, a qere's
        brackets are not said, accents and sof pasuq are not letters */
-    if (KETIV_RE.test(w) && !/[ְ-ׇֻֽֿׁׂ]/.test(w)) return (IPA_MEMO[h] = '');
+    if (ketiv(w)) return (IPA_MEMO[h] = '');
+    if (w.indexOf('(') >= 0) w = readForm(w);
     w = w.replace(/[\[\]()]/g, '').normalize('NFC').replace(/[֑-ֽ֯׀׃]/g, '').replace(/\s+/g, ' ').trim();
     if (!/[א-ת]/.test(w) || !window.SWTranslit) return (IPA_MEMO[h] = '');
     var out = '';
@@ -2398,6 +2411,13 @@
                    nt: 'https://lookoutlambe.github.io/sw-audio-nt/',
                    ot: 'https://lookoutlambe.github.io/sw-audio-ot/',      /* Genesis to 2 Kings */
                    ot2: 'https://lookoutlambe.github.io/sw-audio-ot2/' };  /* Isaiah to 2 Chronicles (recHome) */
+  /* WHICH VOLUMES PLAY THEIR RECORDING. The Book of Mormon, since 2026-12-17: the whole book read again, with the
+     finished text, in a new voice (the user: "lets get the full BOM in this"); the same day the Pearl of Great Price
+     and the Doctrine and Covenants ("sounds amazing. go"), the New Testament ("NT now") and, of the Old Testament,
+     Genesis, Isaiah and Psalms ("psalms", then "sure"). A volume recorded in part names its chapters by their ids (a pattern); Michael reads the rest
+     of it (the user, 2026-12-16: "use michaels on all of it"). The whole of it recorded: ot: true, ot2: true. */
+  var REC_ON = { bom: true, pgp: true, dc: true, nt: true, ot: /^gen-/, ot2: /^(isa|psa)-/ };
+  function recOn(home, id) { var on = REC_ON[home]; return on === true || !!(on && id && on.test(id)); }
   try {                            /* a developer's own copy: localStorage['sw-voice-audio'] = 'http://localhost:8765/' */
     var recDev = localStorage.getItem('sw-voice-audio');
   } catch (e) {}
@@ -2414,12 +2434,14 @@
     var vol = (window.READER && window.READER.vol) || '';
     return vol === 'ot' && id && !/^(gen|exo|lev|num|deu|jos|jdg|1sa|2sa|1ki|2ki)-/.test(id) ? 'ot2' : vol;
   }
-  /* where a chapter's files are; with no chapter named, the volume's (is
-     there a recording of this volume at all: useRecorded) */
+  /* where a chapter's files are ('' = it has no recording, and recLoad gives
+     the live voice the chapter); with no chapter named, the volume's (is
+     there a recording of any of this volume: useRecorded) */
   function recBase(id) {
     var home = recHome(id);
     if (recDev) return recDev + home + '/';
-    return REC_HOME[home] || '';
+    if (!id && home === 'ot' && !REC_ON.ot && REC_ON.ot2) home = 'ot2';
+    return (id ? recOn(home, id) : REC_ON[home]) ? REC_HOME[home] || '' : '';
   }
   function useRecorded() {
     /* THE IPHONE APP PLAYS THEM TOO (the user, 2026-11-27, of Eilai's Book of Mormon: "will go into the apple
@@ -3056,15 +3078,9 @@
     el.textContent = m ? T(name) : T('Device voice');
     el.setAttribute('aria-label', m ? T('Voice: {0}. Switch to this device’s voice', T(name))
                                     : T('Voice: this device’s. Switch to {0}', T(name)));
-    /* WHOSE VOICE IT IS (2026-12-02). The whole Book of Mormon is in the translator's own voice, an ElevenLabs
-       clone made from his own recording: 1 Nephi to Ether 8 read by ElevenLabs (tools/voice/render_eleven.py),
-       Ether 9 to Moroni 10 read by the open narrator and converted into his voice (tools/voice/revoice.py, pool
-       "hd", made from his ElevenLabs chapters). His words: "lets use my voice entire book", then "so where it
-       stops continue on to the end of the BOM with my voice". The other volumes are the narrator's. The
-       narrator's licence binds whatever it read, the converted chapters too. (Before this, Eilai, 2026-11-28.) */
-    el.title = rec ? 'Voice: a recorded reading. The Book of Mormon is read in the translator’s own voice: 1 Nephi to Ether 8 ' +
-                     'by ElevenLabs from a clone of his voice, Ether 9 to Moroni 10 converted into his voice from an open Hebrew voice, which also reads the other volumes ' +
-                     '(Kokoro Hebrew, built on SASPEECH, non-commercial licence; not affiliated with or endorsed by its makers). ' +
+    /* WHOSE VOICE IT IS (2026-12-17). Every recorded volume (REC_ON) is read in one ElevenLabs voice the user chose
+       (tools/voice/render_eleven.py). It is not called the translator's own voice: the reading of 2026-12-02 was. */
+    el.title = rec ? 'Voice: a recorded reading in an ElevenLabs voice. ' +
                      (neuralCapable() ? 'Michael (Phonikud TTS) reads a chapter that has no recording yet. '
                                       : 'This device’s voice reads a chapter that has no recording yet. ') +
                      'Tap for this device’s voice.'
@@ -3181,7 +3197,7 @@
                                       gap: typeof g.gap === 'number' ? g.gap : PHRASE_GAP,
                                       words: vt.words.map(function (w) {
                                         var el = w.el, f = function (c) { var e = el.querySelector(c); return e ? e.textContent : ''; };
-                                        return { h: el.getAttribute('data-h'), wid: el.getAttribute('data-wid'), shown: f('.hw'), tl: window.SWTranslit ? SWTranslit.lineOf(el.querySelector('.tl')) : f('.tl'), gl: f('.gl'), ipa: w.p, mark: w.mark };
+                                        return { h: readForm(el.getAttribute('data-h')), wid: el.getAttribute('data-wid'), shown: f('.hw'), tl: window.SWTranslit ? SWTranslit.lineOf(el.querySelector('.tl')) : f('.tl'), gl: f('.gl'), ipa: w.p, mark: w.mark };
                                       }) };
                            });
                          },

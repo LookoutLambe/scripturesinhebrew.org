@@ -585,7 +585,8 @@ body.has-sw-chrome .dict-wrap {
     padding-top: 1px;
   }
   .sw-top-bar-brand-he {
-    font-size: 1.05em;
+    /* כתבי הקודש בעברית is 8.4 times its own size wide, in the same 100vw - 200px as the English under it */
+    font-size: clamp(12px, calc((100vw - 208px) / 8.5), 1.05em);
   }
   .sw-top-bar-brand-en {
     /* As large as the room between the buttons allows, 11px at most. The

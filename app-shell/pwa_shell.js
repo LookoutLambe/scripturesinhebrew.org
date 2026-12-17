@@ -65,7 +65,7 @@
   /* ── 2. DOCUMENT START: the interface's language, the shared stylesheet and boot redirect, and this shell's styles. ── */
   /* THE INTERFACE LANGUAGE before anything is drawn (app-shell/ui_lang.js, his word 2026-12-04): this file, the bar,
      the drawer and the reader ask it for their words, so a Hebrew browser gets the house in Hebrew. */
-  if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=4"><\/script>');
+  if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=5"><\/script>');
   document.write('<script src="' + BASE + 'app-shell/shell_start.js"><\/script>');
   document.write('<link rel="stylesheet" href="' + BASE + 'app-shell/pwa_shell.css?v=11">');
 

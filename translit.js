@@ -576,7 +576,10 @@
   function _tlClean(heb) {
     var w = String(heb == null ? '' : heb).replace(/\*/g, '');
     if (w.normalize) w = w.normalize('NFC');       /* the stress table's keys are NFC, as the chevron already looks them up */
-    return w;
+    /* THE PERPETUAL QERE (2026-12-17): two words the Torah writes one way and everyone reads another, with no note.
+       הִוא, "she", is read hi, not hiv (190 times, with its prefixes); יִשָּׂשכָר is yissakhar, its second shin silent. */
+    return w.replace(/\u05D4\u05B4\u05D5\u05D0(?![\u05B0-\u05BC\u05C7\u05D0-\u05EA])/g, '\u05D4\u05B4\u05D9\u05D0')
+            .replace(/(\u05E9[\u05B8\u05BC\u05C2]{3})\u05E9(?=\u05DB)/g, '$1');
   }
   /* `at`: the word's data-wid where it is a word of a verse (occurrence above) */
   function _occ(at) { var m = occurrence(at); return m ? { map: m, i: 0 } : null; }
