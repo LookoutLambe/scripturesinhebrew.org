@@ -54,8 +54,12 @@ function closeShortcuts() { document.getElementById('shortcuts-overlay').classLi
 
 // Keyboard shortcuts
 document.addEventListener('keydown', function(e) {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'f') { e.preventDefault(); openSearch(); return; }
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  /* Ctrl/Cmd+F IS THE BROWSER'S OWN FIND again (his word 2026-12-18, "fix it"): taking it hid the one way to
+     find a word on the page you are reading. The site's search is Ctrl/Cmd+K, the slash, or S. */
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); openSearch(); return; }
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '/') { e.preventDefault(); openSearch(); return; }
   if (e.key === 'Escape') { closeAllPanels(); e.preventDefault(); return; }
   if (e.key === 'ArrowLeft') { goNext(); e.preventDefault(); }
   else if (e.key === 'ArrowRight') { goPrev(); e.preventDefault(); }

@@ -65,9 +65,9 @@
   /* ── 2. DOCUMENT START: the interface's language, the shared stylesheet and boot redirect, and this shell's styles. ── */
   /* THE INTERFACE LANGUAGE before anything is drawn (app-shell/ui_lang.js, his word 2026-12-04): this file, the bar,
      the drawer and the reader ask it for their words, so a Hebrew browser gets the house in Hebrew. */
-  if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=5"><\/script>');
+  if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=6"><\/script>');
   document.write('<script src="' + BASE + 'app-shell/shell_start.js"><\/script>');
-  document.write('<link rel="stylesheet" href="' + BASE + 'app-shell/pwa_shell.css?v=11">');
+  document.write('<link rel="stylesheet" href="' + BASE + 'app-shell/pwa_shell.css?v=12">');
 
   /* ── 3. DOCUMENT END: the shared bar scripts, then the shell's own surface. ── */
   function loadScript(src, done) {
@@ -140,6 +140,9 @@
     back:    '<path d="M15 5l-7 7 7 7"/>',
     replay:  '<path d="M12 5a7 7 0 1 1-6.3 4"/><path d="M5 3v5h5"/><text x="12" y="15.5" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor" stroke="none">10</text>',
     pause:   '<path d="M8 5v14M16 5v14" stroke-width="2.6"/>',
+    fwd10:   '<path d="M12 5a7 7 0 1 0 6.3 4"/><path d="M19 3v5h-5"/><text x="12" y="15.5" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor" stroke="none">10</text>',
+    prevch:  '<path d="M6 5.5v13" stroke-width="2.2"/><path fill="currentColor" stroke="none" d="M18.5 5.5v13L8.5 12z"/>',
+    nextch:  '<path d="M18 5.5v13" stroke-width="2.2"/><path fill="currentColor" stroke="none" d="M5.5 5.5v13l10-6.5z"/>',
     play:    '<path fill="currentColor" stroke="none" d="M7 4.5v15l12-7.5z"/>',
     chevron: '<path d="M9 6l6 6-6 6"/>',
     check:   '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -538,28 +541,116 @@
   function press(id) { var b = document.getElementById(id); if (b) b.click(); setTimeout(refreshListen, 300); }
   function refreshListen() {
     var r = ra(), on = !!(r && r.playing);
-    if (on !== listening) { listening = on; html.classList.toggle('sw-app-listening', on); }
+    if (on !== listening) { listening = on; html.classList.toggle('sw-app-listening', on); if (!on) unsetMedia(); }
     if (on) renderPlayer(r);
     clearTimeout(listenTimer);
     if (on) listenTimer = setTimeout(refreshListen, 1000);
   }
   document.addEventListener('sw-read-paused', refreshListen);   /* the space bar paused it: the icon follows at once */
-  function renderPlayer(r) {
-    var pb = document.getElementById('ra-pause'), paused = !!(pb && pb.getAttribute('aria-pressed') === 'true');
-    var vol = currentVolume(), rate = Number(r.rate) || 0;
-    player.innerHTML = '<button type="button" class="sw-app-pb" aria-label="' + esc(T('Stop listening')) + '">' + svg('close', 22) + '</button>' +
-      '<span class="sw-app-ptile sw-app-heb">' + esc(vol ? vol.heb : 'כתבי הקדש') + '</span>' +
-      '<span class="sw-app-pinfo"><span class="sw-app-ptitle">' + esc(whereLabel() || T('Reading')) + '</span><span class="sw-app-psub">' + esc(vol ? (HE() ? vol.heb : vol.name) : T('Hebrew')) + ' | ' + esc(T('Hebrew')) + ' · <button type="button" class="sw-app-rate" aria-label="' + esc(T('Reading speed')) + '">' + esc(String(rate).replace(/0+$/, '')) + '×</button></span></span>' +
-      '<button type="button" class="sw-app-pb" aria-label="' + esc(T('Back ten seconds')) + '">' + svg('replay', 22) + '</button>' +
-      '<button type="button" class="sw-app-pb" aria-label="' + esc(T(paused ? 'Resume' : 'Pause')) + '">' + svg(paused ? 'play' : 'pause', 22) + '</button>';
-    var bs = player.querySelectorAll('.sw-app-pb');
-    bs[0].addEventListener('click', function () { r.stop(); setTimeout(refreshListen, 300); });
-    bs[1].addEventListener('click', function () { press('ra-back'); });
-    bs[2].addEventListener('click', function () { press('ra-pause'); });
-    player.querySelector('.sw-app-rate').addEventListener('click', function () {
-      var sp = (r.speeds || []).map(Number); if (!sp.length) return;
-      var i = sp.indexOf(rate); r.setRate(sp[(i + 1) % sp.length]); refreshListen();
+  document.addEventListener('sw-read-chapter', function () { setTimeout(refreshListen, 50); });   /* a new chapter: its name at once */
+
+  /* THE PLAYER IS BUILT ONCE AND ONLY ITS WORDS CHANGE (his word 2026-12-18, "fix it"). It was drawn again
+     from nothing every second while the page read, so a finger on Stop or Pause could land on a button
+     that was gone by the time it lifted (in testing, Stop missed twice running). Now the buttons stay
+     put: the title, the speed, the pause icon and the progress line are set in place, and only when they
+     change. It carries what a listener reaches for: the chapter before and after, ten seconds back and
+     on, pause, and a line that shows how far through the chapter the voice is and moves it when tapped. */
+  var P = null;
+  function buildPlayer(r) {
+    player.innerHTML =
+      '<div class="sw-app-prog" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-label="' + esc(T('Place in the chapter')) + '"><div class="sw-app-progfill"></div></div>' +
+      '<button type="button" class="sw-app-pb sw-app-pstop" aria-label="' + esc(T('Stop listening')) + '">' + svg('close', 22) + '</button>' +
+      '<span class="sw-app-ptile sw-app-heb"></span>' +
+      '<span class="sw-app-pinfo"><span class="sw-app-ptitle"></span><span class="sw-app-psub"><span class="sw-app-pvol"></span> · <button type="button" class="sw-app-rate" aria-label="' + esc(T('Reading speed')) + '"></button></span></span>' +
+      '<button type="button" class="sw-app-pb sw-app-pdir" data-act="prev" aria-label="' + esc(T('Previous chapter')) + '">' + svg('prevch', 22) + '</button>' +
+      '<button type="button" class="sw-app-pb sw-app-pdir" data-act="back" aria-label="' + esc(T('Back ten seconds')) + '">' + svg('replay', 24) + '</button>' +
+      '<button type="button" class="sw-app-pb sw-app-pplay" data-act="pause"></button>' +
+      '<button type="button" class="sw-app-pb sw-app-pdir" data-act="fwd" aria-label="' + esc(T('Forward ten seconds')) + '">' + svg('fwd10', 24) + '</button>' +
+      '<button type="button" class="sw-app-pb sw-app-pdir" data-act="next" aria-label="' + esc(T('Next chapter')) + '">' + svg('nextch', 22) + '</button>' +
+      '<span class="sw-app-pend" aria-hidden="true"></span>';
+    P = { title: player.querySelector('.sw-app-ptitle'), vol: player.querySelector('.sw-app-pvol'), tile: player.querySelector('.sw-app-ptile'),
+          rate: player.querySelector('.sw-app-rate'), play: player.querySelector('.sw-app-pplay'),
+          prog: player.querySelector('.sw-app-prog'), fill: player.querySelector('.sw-app-progfill'), paused: null, text: {} };
+    player.querySelector('.sw-app-pstop').addEventListener('click', function () { var x = ra(); if (x) x.stop(); setTimeout(refreshListen, 300); });
+    Array.prototype.forEach.call(player.querySelectorAll('[data-act]'), function (b) {
+      b.addEventListener('click', function () { act(b.getAttribute('data-act')); });
     });
+    P.rate.addEventListener('click', function () {
+      var x = ra(); if (!x) return;
+      var sp = (x.speeds || []).map(Number); if (!sp.length) return;
+      var i = sp.indexOf(Number(x.rate)); x.setRate(sp[(i + 1) % sp.length]); refreshListen();
+    });
+    function seekAt(clientX) {
+      var x = ra(), b = P.prog.getBoundingClientRect(); if (!x || !x.seekTo || !b.width) return;
+      var f = (clientX - b.left) / b.width; if (getComputedStyle(player).direction === 'rtl') f = 1 - f;
+      x.seekTo(Math.max(0, Math.min(1, f))); setTimeout(refreshListen, 200);
+    }
+    P.prog.addEventListener('click', function (e) { seekAt(e.clientX); });
+    P.prog.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); act((e.key === 'ArrowRight') !== (getComputedStyle(player).direction === 'rtl') ? 'fwd' : 'back'); }
+    });
+  }
+  /* one place for every way in: the bar's buttons and the phone's lock screen, earbuds and car */
+  function act(what) {
+    var r = ra(); if (!r) return;
+    if (what === 'pause') { if (r.pause) r.pause(); else press('ra-pause'); }
+    else if (what === 'play') { if (r.pause) r.pause(false); }
+    else if (what === 'hold') { if (r.pause) r.pause(true); }
+    else if (what === 'back') { if (r.skip) r.skip(-10); else press('ra-back'); }
+    else if (what === 'fwd') { if (r.skip) r.skip(10); else press('ra-fwd'); }
+    else if (what === 'prev' || what === 'next') { if (r.turn) r.turn(what === 'prev' ? -1 : 1); }
+    setTimeout(refreshListen, 250);
+  }
+  function setText(node, key, text) { if (P.text[key] !== text) { P.text[key] = text; node.textContent = text; } }
+  function renderPlayer(r) {
+    if (!P || !player.contains(P.play)) buildPlayer(r);
+    var pb = document.getElementById('ra-pause');
+    var paused = typeof r.paused === 'boolean' ? r.paused : !!(pb && pb.getAttribute('aria-pressed') === 'true');
+    var vol = currentVolume(), title = whereLabel() || T('Reading');
+    setText(P.title, 'title', title);
+    setText(P.vol, 'vol', vol ? (HE() ? vol.heb : vol.name) : T('Hebrew'));
+    setText(P.tile, 'tile', vol ? vol.heb : 'כתבי הקדש');
+    setText(P.rate, 'rate', r.speedText ? r.speedText() : String(Number(r.rate) || '').replace(/0+$/, '') + '×');
+    if (P.paused !== paused) {
+      P.paused = paused;
+      P.play.innerHTML = svg(paused ? 'play' : 'pause', 24);
+      P.play.setAttribute('aria-label', T(paused ? 'Resume' : 'Pause'));
+    }
+    var pr = r.progress, pc = pr && pr.of ? Math.round(1000 * pr.at / pr.of) / 10 : 0;
+    if (P.text.pc !== pc) { P.text.pc = pc; P.fill.style.width = pc + '%'; P.prog.setAttribute('aria-valuenow', String(Math.round(pc))); }
+    setMedia(r, title, vol, paused);
+  }
+
+  /* THE LOCK SCREEN, EARBUDS AND THE CAR (his word 2026-12-18, "fix it"). A phone shows a player on its
+     lock screen, and earbuds and a car send play, pause and skip, only for a page that says what it is
+     playing: the Media Session. The site said nothing, so a locked phone showed no title and no controls.
+     Only the website does this: the apps have their own players (this file is not loaded in them). */
+  var mediaOn = false, mediaKey = '';
+  function setMedia(r, title, vol, paused) {
+    var ms = navigator.mediaSession; if (!ms) return;
+    try {
+      if (!mediaOn) {
+        mediaOn = true;
+        [['play', 'play'], ['pause', 'hold'], ['seekbackward', 'back'], ['seekforward', 'fwd'],
+         ['previoustrack', 'prev'], ['nexttrack', 'next']].forEach(function (a) {
+          try { ms.setActionHandler(a[0], function () { act(a[1]); }); } catch (e) {}
+        });
+        try { ms.setActionHandler('stop', function () { var x = ra(); if (x) x.stop(); setTimeout(refreshListen, 300); }); } catch (e) {}
+      }
+      var album = vol ? vol.name : 'Scriptures in Hebrew', key = title + '|' + album;
+      if (key !== mediaKey && typeof MediaMetadata === 'function') {
+        mediaKey = key;
+        ms.metadata = new MediaMetadata({ title: title, artist: 'Scriptures in Hebrew', album: album,
+          artwork: [{ src: BASE + 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+                    { src: BASE + 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
+      }
+      ms.playbackState = paused ? 'paused' : 'playing';
+    } catch (e) {}
+  }
+  function unsetMedia() {
+    var ms = navigator.mediaSession; if (!ms || !mediaOn) return;
+    try { ms.playbackState = 'none'; ms.metadata = null; } catch (e) {}
+    mediaKey = '';
   }
 
   /* ── READING FOLDS THE MODE ROW: a finger's scroll down, and up brings it back. ── */

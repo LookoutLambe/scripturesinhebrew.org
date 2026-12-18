@@ -2758,7 +2758,7 @@ window.swInEdition = function (vol) {
     return label;
   }
 
-  function setDockNavButtonLabels(btn, hebDefault, enDefault, destLabel) {
+  function setDockNavButtonLabels(btn, hebDefault, enDefault, destLabel, hereLabel) {
     if (!btn) return;
     /* icon-only arrows: the destination chapter is the tooltip and the
        accessible name, so "Next chapter: 1 Nephi 2" is still announced */
@@ -2771,7 +2771,16 @@ window.swInEdition = function (vol) {
     if (n) {
       var m = /(\d+(?:[-\u2013]\d+)?)\s*$/.exec(destLabel || '');
       /* the Hebrew interface numbers it as the chapter heads do (פרק ג): 3 is ג */
-      n.textContent = (m && !btn.disabled) ? (uiHe() && /^\d+$/.test(m[1]) ? window.SW_UI.num(m[1]) : m[1]) : '';
+      var txt = (m && !btn.disabled) ? (uiHe() && /^\d+$/.test(m[1]) ? window.SW_UI.num(m[1]) : m[1]) : '';
+      /* INTO ANOTHER BOOK, THE ARROW SAYS WHICH (his word 2026-12-18, "fix it"): on Psalms 1 the back arrow
+         read "3", which is Malachi 3, and looked like Psalms 3. Where the arrow leaves the book it carries
+         the book's first letters, "Mal 3"; inside a book the number alone, as before. */
+      if (txt && !uiHe()) {
+        var book = String(destLabel || '').slice(0, m.index).trim();
+        var here = String(hereLabel || '').replace(/\s*\d+(?:[-\u2013]\d+)?\s*$/, '').trim();
+        if (book && here && book !== here) txt = (/^\d\s/.test(book) ? book.slice(0, 4) : book.slice(0, 3)).trim() + '\u00a0' + txt;
+      }
+      n.textContent = txt;
     }
   }
 
@@ -2979,9 +2988,10 @@ window.swInEdition = function (vol) {
     }
     var prevLabel = dockChapterDisplayLabel(peers.prev);
     var nextLabel = dockChapterDisplayLabel(peers.next);
-    setDockNavButtonLabels(dockPrev, '\u05D4\u05E7\u05D5\u05D3\u05DD', 'Prev', prevLabel);
-    setDockNavButtonLabels(dockNext, '\u05D4\u05D1\u05D0', 'Next', nextLabel);
-    syncChapterCenterBtn(dockChapterDisplayLabel(getCurrentChapterId()));
+    var hereLabel = dockChapterDisplayLabel(getCurrentChapterId());
+    setDockNavButtonLabels(dockPrev, '\u05D4\u05E7\u05D5\u05D3\u05DD', 'Prev', prevLabel, hereLabel);
+    setDockNavButtonLabels(dockNext, '\u05D4\u05D1\u05D0', 'Next', nextLabel, hereLabel);
+    syncChapterCenterBtn(hereLabel);
     try { syncChapterEnd(prevLabel, nextLabel, dockPrev.disabled, dockNext.disabled); } catch (eEnd) {}
   }
 

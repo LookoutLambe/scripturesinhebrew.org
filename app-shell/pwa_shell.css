@@ -180,6 +180,28 @@ html.sw-app-listening #sw-app-player { display: flex; }
 .sw-app-ptitle { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sw-app-psub { font-size: 12px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sw-app-rate { background: none; border: 0; padding: 0; color: var(--here-chrome, #DDB768); font: inherit; font-weight: 600; }
+/* the player's whole transport (2026-12-18): chapter back, ten back, pause, ten on, chapter on, and the line
+   across its top that shows the place in the chapter. 44 px stays the floor for every button; on a phone the
+   volume tile gives up its room so the title keeps some. */
+#sw-app-player { padding-top: 7px; }
+.sw-app-pplay { width: 46px; height: 46px; }
+.sw-app-pdir { width: 42px; }
+.sw-app-prog { position: absolute; left: 0; right: 0; top: -7px; height: 18px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sw-app-prog::before { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 4px; background: color-mix(in srgb, var(--on-chrome, #F3EDE2) 22%, transparent); }
+.sw-app-progfill { position: absolute; left: 0; top: 7px; height: 4px; width: 0; background: var(--here-chrome, #DDB768); transition: width .9s linear; }
+.sw-app-prog:focus-visible { outline: 2px solid var(--here-chrome, #DDB768); outline-offset: -2px; }
+html.sw-ui-he .sw-app-progfill { left: auto; right: 0; }
+html.sw-ui-he .sw-app-pdir[data-act="prev"] svg, html.sw-ui-he .sw-app-pdir[data-act="next"] svg { transform: scaleX(-1); }
+@media (max-width: 480px) {
+  .sw-app-ptile { display: none; }
+  #sw-app-player { gap: 0; padding-left: 2px; padding-right: 2px; }
+  .sw-app-pdir { width: 40px; }
+  .sw-app-pinfo { padding: 0 2px; }
+}
+/* on a wide screen the transport stands in the middle, as a desktop player's does, not off at the far edge */
+.sw-app-pend { display: none; }
+@media (min-width: 768px) { .sw-app-pinfo, .sw-app-pend { display: flex; flex: 1 1 0; } }
+@media (max-width: 360px) { .sw-app-pdir[data-act="prev"], .sw-app-pdir[data-act="next"] { display: none; } }
 
 /* THE HEBREW INTERFACE (app-shell/ui_lang.js; his word 2026-12-04): for a Hebrew browser the shell reads right to
    left, as a Hebrew phone's own screens do. The row starts at the right; a row of a page has its name on the right

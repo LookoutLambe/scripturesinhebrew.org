@@ -53,7 +53,7 @@
   /* Slowest first, so the default is the head of the cycle and tapping only
      ever speeds up. 0.3 is where this was tuned by ear against the rendered
      file, and the default is the setting almost every reader will keep. */
-  var SPEEDS = [0.3, 0.4, 0.5, 0.6, 0.75];
+  var SPEEDS = [0.3, 0.4, 0.5, 0.6, 0.75, 1.0];   /* heard as 0.75×, 0.9×, 1×, 1.1×, 1.25×, 1.5× (speedText) */
   var RATE = 0.3;           // the default; overridden by the stored choice
   var PHRASE_GAP = 420;     // ms of silence at a full stop
   /* A COMMA IS NOT A FULL STOP. The Book of Mormon's breaks are carried
@@ -1374,7 +1374,8 @@
   /* ---- playback ------------------------------------------------------- */
 
   var state = { on: false, paused: false, token: 0, btn: null, mark: null, touched: 0,
-                list: [], at: 0, seek: null, inSentence: 0, panel: null, rec: null, live: false };
+                list: [], at: 0, seek: null, inSentence: 0, panel: null, rec: null, live: false,
+                advancing: false };
   /* state.live: a chapter of a recorded volume is being read in a live voice (no recording of it, or no
      connection). Where that voice is the device's own (Android), the page plays no sound of its own, and the
      app is told at once (shell_end.js 15) so its player takes the audio focus back for the device's speech. */
@@ -1559,8 +1560,11 @@
   }
 
   function setButton(on) {
+    var was = state.on;
     state.on = on;
     ensureFloat().classList.toggle('on', on);
+    /* the web shell's player shows and hides with the reading: tell it now, not at its next tick */
+    if (was !== on) { try { document.dispatchEvent(new Event('sw-read-paused')); } catch (e) {} }
     if (!state.btn) return;
     state.btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     state.btn.querySelector('.ra-label').textContent = on ? T('Stop') : T('Read aloud');
@@ -2824,7 +2828,10 @@
     state.list = (useNeural() || useRecorded()) ? joinShort(all) : all;
     state.at = 0;
     state.panel = panel;
+    state.advancing = false;
     state.rec = null;
+    watchChapter();
+    try { document.dispatchEvent(new Event('sw-read-chapter')); } catch (e) {}
     if (!useRecorded()) { step(token); return; }
     setLive(false);
     recLoad(panel).then(function (rec) {
@@ -2965,6 +2972,13 @@
     if (typeof window.goNext !== 'function') { stop(); return; }
     var wasId = window.currentChapterId, wasBook = bookOf(wasId);
     paintBtn(from.querySelector('.ra-btn'), false);
+    /* THE NEXT CHAPTER IS THE ONE AFTER THE CHAPTER BEING READ, not after the one on screen.
+       followChapter() moves the reading to whatever the reader turns to, so by the time a chapter
+       ends here the two are the same; if they are not (a turn this very moment), read the one on
+       screen rather than step past it (2026-12-18: Psalms 2 was read on after a jump to Psalms 3,
+       then the reading went to Psalms 4 and Psalms 3 was never heard). */
+    if (from && from.id && wasId && from.id !== 'panel-' + wasId) { followChapter(true); return; }
+    state.advancing = true;
     window.goNext();
     var t0 = Date.now();
     (function wait() {
@@ -2991,6 +3005,8 @@
 
   function stop() {
     state.token++;
+    state.advancing = false;
+    clearTimeout(chapterTimer);
     /* A PAUSED SYNTHESISER CAN IGNORE cancel() — the queue is suspended, so
        the utterance sits there and starts speaking again the next time
        anything resumes it. Let it go first, then cancel. */
@@ -3001,6 +3017,70 @@
     setPauseLabel();
     clearMarks();
     setButton(false);
+  }
+
+  /* THE READING FOLLOWS THE PAGE (his word 2026-12-18, "fix it", on the review's first finding).
+     Turning to another chapter while the voice reads, by the arrows, the picker, a search or a link,
+     used to leave the voice reading the old chapter off screen; at its end the reading stepped on
+     from the chapter on screen, so the one turned to was skipped. Now a turn moves the reading:
+     the voice stops where it is and starts the chapter on screen at its first verse, as a music
+     player starts the track picked. Paused, the reading is let go instead (a reader who paused and
+     then turned the page is reading, not listening). The page's own turn at a chapter's end
+     (advance) is not a reader's turn, and is left to finish its own way.
+     Watched rather than hooked: there are two navTo()s (reader_core.js and bom.html's own), and
+     currentChapterId, which both set, is the one thing every way of turning shares. */
+  var chapterTimer = 0;
+  function watchChapter() {
+    clearTimeout(chapterTimer);
+    if (!state.on) return;
+    chapterTimer = setTimeout(function () {
+      if (!state.on) return;
+      var id = window.currentChapterId;
+      if (id === undefined) return;      /* a page that does not say which chapter it shows: nothing to follow */
+      if (!state.advancing && state.panel && state.panel.id !== 'panel-' + id) followChapter(false);
+      else watchChapter();
+    }, 300);
+  }
+  function followChapter(fromEnd) {
+    var id = window.currentChapterId;
+    if (!id || (state.paused && !fromEnd)) { stop(); return; }
+    var token = ++state.token;
+    try { speechSynthesis.resume(); speechSynthesis.cancel(); } catch (e) {}
+    stopNeural();
+    clearMarks();
+    state.seek = null; state.inSentence = 0;
+    state.advancing = true;            /* the watcher leaves the wait below alone */
+    if (state.panel) paintBtn(state.panel.querySelector('.ra-btn'), false);
+    var t0 = Date.now();
+    (function wait() {
+      if (token !== state.token) return;
+      if (window.currentChapterId !== id) { followChapter(fromEnd); return; }   /* turned again */
+      var p = document.getElementById('panel-' + id);
+      if (p && p.querySelector('.verse[data-verse-key]')) {
+        state.btn = p.querySelector('.ra-btn') || state.btn;
+        paintBtn(state.btn, true);
+        readPanel(p, token);
+        return;
+      }
+      if (Date.now() - t0 > 20000) { stop(); return; }   /* the chapter never came */
+      setTimeout(wait, 180);
+    })();
+  }
+  /* the chapter before or after the one being read, from the player (and the lock screen) */
+  function turn(dir) {
+    if (dir < 0 ? typeof window.goPrev !== 'function' : typeof window.goNext !== 'function') return;
+    if (state.paused) pause(false);
+    if (dir < 0) window.goPrev(); else window.goNext();
+    if (state.on) followChapter(false);
+  }
+  /* jump to a share of the chapter, 0..1, in whole phrases (the player's progress line) */
+  function seekTo(f) {
+    if (!state.on || !state.list.length) return;
+    var i = Math.max(0, Math.min(state.list.length - 1, Math.floor(f * state.list.length)));
+    state.seek = i;
+    state.paused = false; setPauseLabel();
+    try { speechSynthesis.resume(); speechSynthesis.cancel(); } catch (e) {}
+    stopNeural();
   }
 
   /* ---- the control ---------------------------------------------------- */
@@ -3053,7 +3133,16 @@
     return bar;
   }
 
-  function speedText() { return RATE.toFixed(2).replace(/0$/, '') + '\u00d7'; }
+  /* THE SPEED AS IT IS HEARD (his word 2026-12-18, "fix it": the button read 0.3× while the voice
+     played at three quarters of its own pace). RATE keeps its old values, so a stored choice and every
+     rule tuned against it stand; only the label changes, through the same power law the recording
+     plays by: 0.3 is 0.75×, 0.5 the voice's normal pace, 1.0 one and a half. */
+  function speedOf(r) { return Math.pow(r / 0.5, Math.log(0.75) / Math.log(0.6)); }
+  function speedText(r) {
+    var x = speedOf(r === undefined ? RATE : r);
+    x = Math.round(x * 20) / 20;                       /* to the nearest 0.05 */
+    return String(+x.toFixed(2)) + '\u00d7';
+  }
 
   /* The next speed, kept, and shown on every speed control there is: the
      chip above each chapter and the one in the floating bar. */
@@ -3155,7 +3244,13 @@
   var mo = new MutationObserver(function () { mount(); });
   if (document.body) mo.observe(document.body, { childList: true, subtree: true });
 
-  window.SWReadAloud = { play: play, stop: stop, phrases: phrases, spoken: spoken, recorded: recorded, audioHome: recHome,
+  window.SWReadAloud = { play: play, stop: stop, phrases: phrases,
+                         skip: skip, turn: turn, seekTo: seekTo,
+                         pause: function (on) { pause(on === undefined ? !state.paused : !!on); },
+                         get paused() { return state.paused; },
+                         /* where the reading is in its chapter: { at, of } in phrases, and the chapter's id */
+                         get progress() { return state.on && state.list.length ? { at: state.at, of: state.list.length } : null; },
+                         get chapter() { return state.panel ? String(state.panel.id).replace(/^panel-/, '') : null; }, spoken: spoken, recorded: recorded, audioHome: recHome,
                          sayJoin: sayJoin, ktivMale: ktivMale,
                          mount: mount, speeds: SPEEDS,
                          setRate: function (r) {
@@ -3164,6 +3259,7 @@
                            showSpeed();     /* the phone player's button sets it from outside */
                          },
                          get rate() { return RATE; },
+                         speedText: speedText,
                          get voice() { return (useNeural() || useRecorded()) ? 'michael' : 'device'; },
                          /* THE PAGE'S OWN SOUND: the reading plays through the page's <audio> (a recording, or
                             Michael), not the device's speech engine. The Android app asks (WebShell.refreshListen):

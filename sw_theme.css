@@ -369,13 +369,16 @@ body.dark-mode .ann-hl[data-hlc="#cfd8dc"] { background-color: rgba(120,144,156,
   color: var(--here-chrome) !important;
 }
 
+/* the search results are the paper's own cards since 2026-12-17 (a navy slab for every hit made them a wall of
+   chrome): the card, the rule for an edge, the ink, the reference in the accent's deep tone (index.html) */
 .gs-result-link {
-  background: var(--sw-navy) !important;
-  color: var(--sw-gold) !important;
-  border: 1px solid var(--sw-gold-border) !important;
+  background: var(--card, var(--card-bg)) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--rule) !important;
 }
 .gs-result-link:hover {
-  background: var(--sw-navy-hover) !important;
+  background: color-mix(in srgb, var(--here) 7%, var(--card, var(--card-bg))) !important;
+  border-color: color-mix(in srgb, var(--accent-deep, var(--here)) 45%, var(--rule)) !important;
   transform: translateY(-1px);
 }
 
@@ -404,6 +407,10 @@ body.dark-mode .ann-hl[data-hlc="#cfd8dc"] { background-color: rgba(120,144,156,
    transliteration line and a chapter tile does not, so :has(.sec-tl)
    tells them apart without touching any markup.                      */
 .page { background: var(--bg) !important; }
+/* A READING PAGE IN THE LIGHT THEME stands clear, so the Jerusalem stone on its body shows under the words
+   (reader.css, body.sw-chrome-reader; his word 2026-12-17). Here, beside the rule that paints the page, because
+   that rule's !important outweighs anything said elsewhere: the first try, in reader.css, changed nothing. */
+body.sw-chrome-reader:not(.dark-mode):not(.sepia-mode) .page { background: transparent !important; }
 /* mailto links in the hub footer had no dark variant — 1.68:1 there */
 .hub-footer-copy a, .hub-footer a[href^="mailto:"] { color: var(--tap) !important; }
 body.dark-mode .hub-footer-copy a,
