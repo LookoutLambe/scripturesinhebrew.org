@@ -292,7 +292,9 @@
     pop.setAttribute('role', 'group');
     pop.setAttribute('aria-label', T('Text size'));
     pop.hidden = true;
-    pop.innerHTML = '<div class="sw-pop-size">' +
+    /* every row of the menu says what it is (2026-12-17): Text size, then View, as the letters' row already did */
+    pop.innerHTML = '<div class="sw-pop-caption sw-pop-caption-first">' + T('Text size') + '</div>' +
+      '<div class="sw-pop-size">' +
       '<button type="button" class="sw-size-btn" aria-label="' + T('Smaller text') + '">A<span aria-hidden="true">\u2212</span></button>' +
       '<span class="sw-size-pct" aria-live="polite"></span>' +
       '<button type="button" class="sw-size-btn sw-size-btn-up" aria-label="' + T('Larger text') + '">A<span aria-hidden="true">+</span></button>' +
@@ -319,6 +321,10 @@
       views.className = 'sw-pop-views';
       views.setAttribute('role', 'radiogroup');
       views.setAttribute('aria-label', T('View'));
+      var vcap = document.createElement('div');
+      vcap.className = 'sw-pop-caption';
+      vcap.textContent = T('View');
+      pop.appendChild(vcap);
       [['btn-inter', 'Interlinear'], ['btn-heb', 'Hebrew'], ['btn-dual', 'Dual']].forEach(function (v) {
         var b = document.createElement('button');
         b.type = 'button';

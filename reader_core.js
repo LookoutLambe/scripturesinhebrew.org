@@ -115,9 +115,18 @@ function findBook(prefix) {
     try { var d = JSON.parse(localStorage.getItem('sw-last-read-' + vol) || 'null'); return d && d.path && (d.vlabel || d.label) ? d : null; }
     catch (e) { return null; }
   }
+  // the site's root as this page reaches it: the prefix of its own reader.css link ('' or '../'); null if none
+  var COVER_BASE = (function () {
+    var l = document.querySelector('link[href*="reader.css"]');
+    return l ? l.getAttribute('href').replace(/reader\.css.*$/, '') : null;
+  })();
   function volumeHead(v, isOwn) {
     var first = v.books[0] ? v.books[0].en + ' 1' : '';
     var html = '<div class="landing-head' + (isOwn ? '' : ' landing-shelf-head') + '"' + (isOwn ? '' : ' id="shelf-' + v.vol + '"') + '>' +
+      // THE BOOK'S OWN COVER over its title (2026-12-17): the same leather book the home page's shelf shows, so the
+      // page a cover's "All chapters" opens is plainly that book's title page. images/covers/, beside reader.css.
+      // Not in an edition (SW_EDITION: the Bible app and scripturesinhebrew.org), whose name and mark are its own.
+      (COVER_BASE !== null && !window.SW_EDITION && /^(ot|nt|bom|dc|pgp|jst)$/.test(v.vol) ? '<img class="vol-cover" src="' + COVER_BASE + 'images/covers/cover-' + v.vol + '.webp?v=1" width="560" height="840" alt="" decoding="async">' : '') +
       '<div class="hero-lis">' +
       '<div class="hero-lis-row hero-lis-title">' +
       v.heroHtml +

@@ -505,3 +505,81 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
 [dir="rtl"] .lh-plate,
 [dir="rtl"] .landing-headline,
 [dir="rtl"] .landing-lede { direction: rtl; }
+
+
+/* ═══ THE SHELF IS A SHELF OF BOOKS (2026-12-17) ═══════════════════════════
+   His word: "i want the website to look spectacular", then yes to the design: each volume is its own leather
+   book (images/covers/, drawn by Local BOM Masters/generator/leather_cover, books w_*), its English name under it.
+   A Hebrew book's spine is on its right, so the light catches that edge. Three across on a phone (two made the
+   shelf five screens long), six across on a computer as before; the three concordances a step smaller. */
+.card-cover.cov {
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  background: #182540;
+  border: 0;
+  border-radius: 3px 7px 7px 3px;
+  box-shadow: 0 12px 26px rgba(15, 24, 40, 0.30), 0 3px 8px rgba(15, 24, 40, 0.20);
+}
+.card-cover.cov img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card-cover.cov::after {
+  content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 7%;
+  background: linear-gradient(90deg, rgba(0,0,0,0), rgba(255,255,255,0.10) 45%, rgba(0,0,0,0.30));
+  pointer-events: none;
+}
+.scripture-card:hover .card-cover.cov { box-shadow: 0 20px 38px rgba(15, 24, 40, 0.34), 0 4px 10px rgba(15, 24, 40, 0.20); }
+.card-name {
+  margin: 14px 0 0;
+  font-family: 'David Libre', serif;
+  font-size: var(--hub-body);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: balance;
+}
+.scripture-card.conc .card-cover.cov { width: 72%; }
+.card-label .card-continue { margin-top: 2px; padding-top: 6px; }
+@media (max-width: 600px) {
+  .card-grid { grid-template-columns: repeat(3, 1fr); gap: 24px 12px; padding: 0 4px; }
+  .scripture-card.conc:last-child { grid-column: auto; width: auto; }
+  .card-name { font-size: var(--hub-small); margin-top: 10px; }
+  .card-continue { font-size: var(--hub-micro); padding: 8px 2px; }
+}
+
+/* ═══ THE HOME PAGE IN BANDS (2026-12-17) ════════════════════════════════
+   Under the shelf the page had thirteen areas, each the same weight and each under the same hairline. Now
+   they stand in five bands, paper and a deeper paper in turn, each the window's full width: try it (search,
+   read a verse); how it reads and works, and the way in; readers' words; about this edition (To the Reader and
+   the English edition, the Questions beside them on a wide screen); and more (the other apps, Facebook, the
+   Egyptian). Inside a band the areas keep their order and lose their lines; the band's colour does that work. */
+.hub-band { position: relative; isolation: isolate; padding: clamp(44px, 6vw, 84px) 0; }
+.hub-band::before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+  border-top: 1px solid color-mix(in srgb, var(--accent-deep, var(--here)) 16%, transparent);
+}
+.hub-band.tint::before { background: var(--bg-deep); }
+:is(#panel-landing, .page) .hub-band .hub-area { border-top: 0; padding-top: 0; padding-bottom: 0; }
+:is(#panel-landing, .page) .hub-band .hub-area + .hub-area,
+.hub-band > * + *, .hub-band .landing-after + *, .hub-band * + .landing-after { margin-top: clamp(32px, 4.5vw, 56px); }
+.hub-band .landing-intro { margin-top: clamp(28px, 4vw, 44px); }
+:root { --hub-section: clamp(1.55rem, 3.8vw, 2.2rem); }
+@media (min-width: 1100px) {
+  .hub-band.about { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0 clamp(40px, 5vw, 80px); align-items: start; }
+  .hub-band.about > .about-side { margin-top: 0; position: sticky; top: calc(var(--sw-chrome-h, 56px) + 24px); }
+  .hub-band.about .about-main > * + * { margin-top: 48px; }
+}
+/* the specimen opens its band at display size: the one verse that shows what every page of the site looks like */
+.hub-band .landing-lis .lis-hw { font-size: clamp(2.2rem, 5.5vw, 3.6rem); }
+.hub-band .landing-lis .lis-tl { font-size: var(--hub-small); }
+.hub-band .landing-lis .lis-gl { font-size: var(--hub-body); }
+/* he.html's words about the site, in their band: two columns on a wide screen (wide = columns, not long lines),
+   the headings at the hub's heading step */
+.hub-band .he-page h2 { font-size: var(--hub-heading); break-after: avoid; }
+@media (min-width: 1100px) {
+  .hub-band .he-page { columns: 2; column-gap: clamp(40px, 5vw, 80px); }
+  .hub-band .he-page > p, .hub-band .he-page > h2 { break-inside: avoid; }
+  .hub-band .he-page > .he-only { column-span: all; margin-bottom: 18px; }
+}
+/* the second link under a volume's cover: its title page and chapter list (2026-12-17), quieter than the first */
+.card-continue.card-chapters { margin-top: 0; padding-top: 2px; font-weight: 400; color: var(--ink-light); }
+.card-continue.card-chapters:hover { color: var(--accent-deep, var(--here)); }

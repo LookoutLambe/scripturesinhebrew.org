@@ -13,8 +13,8 @@
 (function showVolumeBookmarks() {
   var HE = (document.documentElement.getAttribute('lang') || '').slice(0, 2) === 'he';
   var WORDS = HE
-    ? { start: 'התחלת קריאה', cont: 'המשך קריאה', arrow: ' ← ' }
-    : { start: 'Start reading', cont: 'Continue reading', arrow: ' → ' };
+    ? { start: 'התחלת קריאה', cont: 'המשך קריאה', arrow: ' ← ', chapters: 'כל הפרקים' }
+    : { start: 'Start reading', cont: 'Continue reading', arrow: ' → ', chapters: 'All chapters' };
   function place(label) {
     if (!HE) return label;
     try { if (window.SW_UI && SW_UI.ref) return SW_UI.ref(label); } catch (e) {}
@@ -72,5 +72,22 @@
     a.querySelector('.cc-ref').textContent = place(data.vlabel || data.label);
     a.addEventListener('click', function(e) { e.stopPropagation(); });
     lab.appendChild(a);
+    /* THE COVER OPENS THE BOOK (his ask 2026-12-17: "clicking on the books themselves shouldnt they go directly to
+       reading", then "yes somehow we need to keep everything"). The cover goes where its link goes, the place this
+       reader left off or the book's first chapter, like a book on a shelf; the volume's title page and chapter list,
+       where the cover used to go, keeps a link of its own under it. Without this script the cover still opens that
+       page, as the markup says. */
+    var cover = card.querySelector('a.card-cover');
+    if (cover) {
+      var home = cover.getAttribute('href');
+      var name = cover.getAttribute('aria-label') || '';
+      cover.href = a.href;
+      cover.setAttribute('aria-label', name + ': ' + (fresh ? WORDS.start : WORDS.cont) + ' ' + place(data.vlabel || data.label));
+      var ch = document.createElement('a');
+      ch.className = 'card-continue card-chapters';
+      ch.href = home;
+      ch.textContent = WORDS.chapters;
+      lab.appendChild(ch);
+    }
   });
 })();

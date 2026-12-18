@@ -273,6 +273,12 @@ body.sw-chrome-reader #sw-chrome-dark     { grid-column: 4; justify-self: end; }
   gap: 4px;
 }
 .sw-chrome-nav .sw-chrome-pill { flex: 1 1 auto; }
+/* On a wider screen the group stands in the bar's middle at its own size, the pill a button and not a
+   window-wide empty box (the redesign, 2026-12-17); on a phone the pill still takes the slack. */
+@media (min-width: 700px) {
+  .sw-chrome-nav { justify-content: center; }
+  .sw-chrome-nav .sw-chrome-pill { flex: 0 1 17em; font-size: 1.02em; }
+}
 .sw-chrome-nav .nqd-nav-btn {
   flex: 0 0 auto;
   min-width: 44px;
@@ -383,6 +389,7 @@ html.sw-app-reading:is(:not(.sw-app-clear), .sw-app-fullscreen) .sw-size-pop { d
   color: var(--sw-gold, var(--here-chrome)); opacity: 0.9;
   margin: 4px 2px -6px; display: flex; justify-content: space-between; align-items: baseline;
 }
+.sw-size-pop .sw-pop-caption-first { margin-top: 0; }
 /* a display layer's on/off switch, under the size control (site_chrome.js) */
 .sw-size-pop .sw-pop-switch {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -403,8 +410,10 @@ html.sw-app-reading:is(:not(.sw-app-clear), .sw-app-fullscreen) .sw-size-pop { d
   width: 14px; height: 14px; border-radius: 50%;
   background: currentColor; opacity: 0.5; transition: transform 0.15s ease;
 }
-.sw-size-pop .sw-pop-switch[aria-pressed="true"] .sw-pop-track { background: color-mix(in srgb, var(--here-chrome) 30%, transparent); }
-.sw-size-pop .sw-pop-switch[aria-pressed="true"] .sw-pop-track::after { transform: translateX(14px); opacity: 1; }
+/* ON is the selected view's own fill (gold, the knob in the bar's navy), so a switch that is on cannot be read as
+   off (2026-12-17; the half-tint "on" looked like the "off" beside it) */
+.sw-size-pop .sw-pop-switch[aria-pressed="true"] .sw-pop-track { background: var(--here-chrome); border-color: var(--here-chrome); }
+.sw-size-pop .sw-pop-switch[aria-pressed="true"] .sw-pop-track::after { transform: translateX(14px); opacity: 1; background: var(--header-bg); }
 @media (prefers-reduced-motion: reduce) { .sw-size-pop .sw-pop-track::after { transition: none; } }
 .sw-size-pop .sw-size-pct { min-width: 3.2em; text-align: center; color: var(--sw-gold, var(--here-chrome)); font-size: 0.85em; font-variant-numeric: tabular-nums; }
 .sw-size-pop .sw-size-btn {

@@ -73,10 +73,26 @@ body.dark-mode *:focus-visible { outline-color: var(--here-chrome); }
    bar's pill; the full title opens chapter 1. */
 body.sw-later-chapter #book-header,
 body.sw-later-chapter #main-ornament { display: none !important; }
-body.sw-later-chapter .chapter-heading { padding-top: 10px; }
+/* Since 2026-12-17 the name AND its two buttons (Marks, Chapter summary) stand on that one line, so verse 1
+   is on the first screen; whatever the fold opens (the key, the summary) takes a line of its own under it. On a
+   phone the English label gives way, the top bar's pill already saying "1 Nephi 3". */
+body.sw-later-chapter:not(.dual-mode) .chapter-heading {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px;
+  padding: 8px 0 12px; margin-bottom: 16px;
+}
+body.sw-later-chapter:not(.dual-mode) .chapter-heading > * { flex: 0 0 100%; }
 body.sw-later-chapter .chapter-heading > h2,
 body.sw-later-chapter .chapter-heading > .chapter-label-en { display: inline-block; vertical-align: baseline; margin: 0 0.35em; }
+body.sw-later-chapter:not(.dual-mode) .chapter-heading > h2,
+body.sw-later-chapter:not(.dual-mode) .chapter-heading > .chapter-label-en { flex: 0 0 auto; margin: 0; }
+body.sw-later-chapter:not(.dual-mode) .chapter-heading > .sw-head-tools { flex: 0 0 auto; margin: 0; }
 body.sw-later-chapter .chapter-heading > h2 { font-size: 1.35em; }
+body.sw-later-chapter .sw-sum-toggle { min-height: 40px; padding: 0 12px; }
+@media (max-width: 600px) {
+  body.sw-later-chapter:not(.dual-mode) .chapter-heading > .chapter-label-en { display: none; }
+  body.sw-later-chapter:not(.dual-mode) .chapter-heading { gap: 6px 10px; }
+  body.sw-later-chapter .sw-sum-toggle { min-height: 44px; padding: 0 11px; font-size: 0.8em; }
+}
 /* THE FOLD: the chapter summary folds under its toggle at every width, the
    website as well as the apps (phone-only until 2026-10-29). nav_engine.js
    markChapterHead makes the toggle, puts sw-summary-open on <html>, and
@@ -3946,14 +3962,17 @@ body.dark-mode .ab-bh-img { filter: invert(1); }
 /* a phone: the page and the front matter already pad the edges; a third
    gutter here left a 247px column on a 375px screen */
 @media (max-width: 600px) { .pv-wrap { padding: 16px 0; } }
-.pv-wrap h1 { font-family: 'David Libre', Georgia, serif; font-size: 1.9em;
-  color: var(--ink); margin: 18px 0 2px; text-align: center; }
-.pv-he { font-size: 1.25em; color: var(--accent); margin-bottom: 14px;
+/* The title speaks the home page's type (2026-12-17, the redesign): the page's name at the display step, its
+   Hebrew under it a step down in the accent's deep tone, so every page of the site opens the same way. */
+.pv-wrap h1 { font-family: 'David Libre', Georgia, serif; font-size: clamp(1.85rem, 4.2vw, 2.75rem); font-weight: 700;
+  line-height: 1.15; letter-spacing: 0.005em; text-wrap: balance;
+  color: var(--ink); margin: clamp(18px, 3vw, 36px) 0 6px; text-align: center; }
+.pv-he { font-size: clamp(1.25rem, 2.4vw, 1.6rem); color: var(--accent-deep, var(--accent)); margin-bottom: 14px;
   text-align: center; }
 .pv-wrap h2 { font-family: 'David Libre', Georgia, serif; font-size: 1.12em;
   color: var(--ink); margin: 30px 0 8px; }
 .pv-wrap p, .pv-wrap li { color: var(--ink-light); line-height: 1.7;
-  font-size: 0.95em; }
+  font-size: 1em; }
 .pv-wrap ul { padding-left: 1.2em; }
 .pv-wrap li { margin-bottom: 6px; }
 .pv-lead { font-size: 1.02em; }
@@ -4026,3 +4045,11 @@ body.dark-mode .ab-bh-img { filter: invert(1); }
 .sw-ce-btn:focus-visible { outline: 2px solid var(--here); outline-offset: 2px; }
 @media (max-width: 520px) { .sw-chapter-end { gap: 8px; } .sw-ce-btn { flex-basis: 50%; padding: 10px 10px; gap: 6px; } }
 @media print { .sw-chapter-end { display: none; } }
+
+/* THE BOOK'S COVER on its title page (reader_core.js volumeHead, 2026-12-17): the leather book, the size of a book
+   held at arm's length, its spine on the right like every Hebrew book's. */
+.landing-head .vol-cover {
+  display: block; width: clamp(108px, 14vw, 168px); height: auto; margin: 6px auto 18px;
+  border-radius: 2px 6px 6px 2px;
+  box-shadow: 0 12px 26px rgba(15, 24, 40, 0.28), 0 3px 8px rgba(15, 24, 40, 0.18);
+}
