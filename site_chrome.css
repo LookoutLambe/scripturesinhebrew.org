@@ -1,4 +1,4 @@
-@import url('sw_theme.css?v=59');
+@import url('sw_theme.css?v=60');
 
 
 /* Hide body until chrome + footer are wired (prevents legacy bar flash) */
@@ -554,7 +554,18 @@ body.has-sw-chrome.sw-chrome-reader .page #main-content {
 
 body.has-sw-chrome #reading-progress {
   top: calc(var(--sw-chrome-h) + env(safe-area-inset-top, 0px));
+  /* one list, since a transition declared here replaces the page's own: its width as it fills, the side
+     panels' margin (reader.css), and the slide below */
+  transition: width .1s, margin var(--m-move, 220ms ease), transform .22s ease;
 }
+/* THE LINE LEAVES WITH THE BAR (his word 2026-12-19, of the phone's home-screen app: "there's the stray bar
+   when it hides the top and bottom border"). The line is pinned under the bar; when a scroll slid the bar away
+   (THE BARS MAKE WAY FOR THE TEXT), it stayed behind as a gold stroke across the verse. It now goes up with the
+   bar, at the bar's pace, by the bar's height and its own, and comes back with it. */
+html.sw-app-reading:is(:not(.sw-app-clear), .sw-app-fullscreen) body.has-sw-chrome #reading-progress {
+  transform: translateY(calc(-100% - var(--sw-chrome-h) - env(safe-area-inset-top, 0px)));
+}
+@media (prefers-reduced-motion: reduce) { body.has-sw-chrome #reading-progress { transition: none; } }
 
 body.has-sw-chrome .dict-legacy-topbar {
   display: none !important;

@@ -112,6 +112,9 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
 #nav-sidebar .nav-search-wrap .nav-search-launch svg { flex: none; }
 #nav-sidebar .nav-search-wrap .nav-search-launch span { min-width: 0; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #nav-sidebar .nav-search-wrap .nav-search-launch:focus-visible { outline: 2px solid var(--here-chrome); outline-offset: 2px; }
+/* the picker's rows and numbers are buttons to the keyboard (nav_engine.js PRESS, 2026-12-18): a ring only a keyboard sees */
+#nav-sidebar .nav-vol-tab:focus-visible, #nav-sidebar .nav-book-row:focus-visible, #nav-sidebar .nav-ch-cell:focus-visible,
+#nav-sidebar .nav-search-result:focus-visible, #nav-sidebar .nav-close-btn:focus-visible { outline: 2px solid var(--here-chrome, var(--here)); outline-offset: -2px; border-radius: 6px; }
 
 
 .nav-vol-tab {

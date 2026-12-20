@@ -407,10 +407,10 @@ body.dark-mode .ann-hl[data-hlc="#cfd8dc"] { background-color: rgba(120,144,156,
    transliteration line and a chapter tile does not, so :has(.sec-tl)
    tells them apart without touching any markup.                      */
 .page { background: var(--bg) !important; }
-/* A READING PAGE IN THE LIGHT THEME stands clear, so the Jerusalem stone on its body shows under the words
-   (reader.css, body.sw-chrome-reader; his word 2026-12-17). Here, beside the rule that paints the page, because
-   that rule's !important outweighs anything said elsewhere: the first try, in reader.css, changed nothing. */
-body.sw-chrome-reader:not(.dark-mode):not(.sepia-mode) .page { background: transparent !important; }
+/* A READING PAGE stands clear in every theme: its paper is the sheet drawn behind it (reader.css, THE PRINTED PAGE,
+   2026-12-18). Here, beside the rule that paints the page, because that rule's !important outweighs anything said
+   elsewhere. */
+body.has-sw-chrome .page:not(:has(.landing-header)):not(.shop-page) { background: transparent !important; }
 /* mailto links in the hub footer had no dark variant — 1.68:1 there */
 .hub-footer-copy a, .hub-footer a[href^="mailto:"] { color: var(--tap) !important; }
 body.dark-mode .hub-footer-copy a,

@@ -81,11 +81,11 @@ html.sw-partner-note { --note-h: 46px; }
    theme keeps its own night: the stone is a daylight thing. */
 .landing-header::before {
   content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
-  background-color: #EFE5D2;
-  background-image:
-    radial-gradient(50% 60% at 50% 25%, rgba(255, 249, 236, 0.95), rgba(255, 249, 236, 0) 75%),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .30  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>"),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .32  0 0 0 0 .2  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  /* 2026-12-18: the stone gave way to the site's one ground, the cool grey of the reading page (his word: "that cool
+     grey needs to go to the landing page too you cant have two separate kinds of color schemes"); a soft light
+     still stands behind the mark */
+  background-color: var(--paper);
+  background-image: radial-gradient(50% 60% at 50% 25%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 75%);
 }
 body.dark-mode .landing-header::before { background: none; }
 /* the stone's edge is the divide: the area right under it draws no line of its own */
@@ -103,33 +103,23 @@ body.dark-mode .landing-header::before { background: none; }
    icons/page-mark.webp and puts an <img> of it between the MARK-SVG markers
    (since 2026-12-12; it was a data: URI inside the page, downloaded again
    with every visit). Never edit that markup by hand. */
-/* THE MARK GIVES WAY TO THE BOOKS ON A SHORT SCREEN (2026-12-12). Measured that day: on the iPhones most
-   people carry (390 by 664 in Safari, its bars showing) and on a 1366 by 768 laptop the first screen ended
-   above the way in; the mark alone took 134 to 206 of its pixels. So the mark is as wide as it ever was
-   (150 to 230px) wherever there is room, and no wider than leaves the first row of covers on the first
-   screen: the screen's height (svh: the height with the browser's bars showing, which does not change as
-   they fold, so nothing jumps while the page scrolls) less everything else that stands there (--hero-rest:
-   the bars, the name, the headline, the three sentences that say what this is, the app row, and 12px to
-   spare) less one cover (--shelf-cover, a cover of .card-grid: six across from 1200px, three from 601,
-   two on a phone). Never below --mark-min.
-   --hero-rest was MEASURED with the three sentences back in the plate (his word the same day: "i do [want]
-   this above the cards"): 432px from 1200 wide, where each sentence is one line; 461 from 601, where the
-   second takes two; 515 on a phone and 544 on the narrowest, where they take seven and eight lines. On a
-   phone that is more than the screen has, so the mark is at its least there and the first covers begin at
-   the foot of the first screen (measured: 149 of 183px of them show at 430 by 739, 74 of 163 at 390 by 664,
-   none at 375 by 553). The links under the covers are no longer counted: every cover is itself the way in. */
+/* THE MARK FOLLOWS THE WINDOW'S WIDTH (2026-12-18, his word: "i want it to shrink when the pane is skinner but
+   bigger when its wider"). It is 126px on a 390px phone, 170 at 768, 230 at 1280, 305 at 1920 and 360 at the
+   most, and it only ever grows as the window widens.
+   The rule this replaces (2026-12-12) sized the mark to leave the first row of covers on the first screen: the
+   screen's height less the rest of the plate less one cover. A cover grows with the window, so the mark SHRANK
+   as the window widened (230px at 1280, 176 at 1700, 120 at 2000, measured at 900 high). And since the verse
+   band went in between the plate and the covers (2026-12-17) the covers are not on the first screen at any
+   size, so that rule kept nothing. What is kept of it: on a short window the mark is no taller than about a
+   third of the screen (svh: the height with the browser's bars showing, so nothing jumps as they fold). */
 .landing-mark {
-  --shelf-cover: calc((100vw - 184px) / 6);
-  --hero-rest: 444px;
   --mark-min: 120px;
-  width: clamp(150px, 30vw, 230px);
-  width: min(clamp(150px, 30vw, 230px), max(var(--mark-min), calc((100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--hero-rest) - var(--note-h, 0px) - var(--shelf-cover)) * 1.117)));
+  width: clamp(120px, calc(80px + 11.7vw), 360px);
+  width: min(clamp(120px, calc(80px + 11.7vw), 360px), max(var(--mark-min), 34svh));
   margin: 0 auto 10px;
   color: var(--ink);
 }
-@media (max-width: 1199px) { .landing-mark { --shelf-cover: calc((100vw - 112px) / 3); --hero-rest: 473px; } }
-@media (max-width: 600px)  { .landing-mark { --shelf-cover: calc((100vw - 80px) / 2); --hero-rest: 527px; --mark-min: 84px; } }
-@media (max-width: 380px)  { .landing-mark { --shelf-cover: calc((100vw - 76px) / 2); --hero-rest: 556px; } }
+@media (max-width: 600px) { .landing-mark { --mark-min: 84px; } }
 .landing-mark svg, .landing-mark img { display: block; width: 100%; height: auto; }
 /* THE NAME, THE CLAIM, THE WAY IN (design audit, 2026-10-27). The first
    screen used to carry the name in Hebrew, "The Holy Scriptures" and
@@ -195,6 +185,12 @@ body.dark-mode .landing-header::before { background: none; }
 /* The covers are not an area (they stand under the title plate with no line between), so they leave the
    same gap over the first line themselves. */
 :is(#panel-landing, .page) #volumes.card-grid { margin-bottom: var(--area-gap); }
+/* THE DOWNLOADS UNDER THE PLATE stand close to it and to the covers (2026-12-19). With today's verse under the
+   books again (index.html), the plate, the two buttons and the top of the first covers share the first screen of
+   a laptop and a phone: 57% of a visit's attention is on that screen (the layout research, reports/ in his
+   folder). The area keeps its line; only its gaps are smaller (the one-divider rule's --area-top/--area-bottom). */
+.landing-header + .landing-apps { --area-top: 16px; --area-bottom: 14px; }
+.landing-header + .landing-apps .landing-app-store { margin-top: 4px; margin-bottom: 0; }
 [dir="rtl"] .landing-intro { direction: rtl; }
 .landing-purpose { font-size: calc(var(--hub-body) * 1.15); line-height: 1.5; color: var(--ink); margin: 0 auto 10px; text-wrap: balance; }
 .landing-lede.landing-books { margin-bottom: 10px; text-wrap: balance; }
@@ -211,13 +207,15 @@ body.dark-mode .landing-header::before { background: none; }
 /* The primary button (.landing-start) is styled in reader.css, the one
    home it shares with every volume's Start/Continue reading button. */
 
-.landing-app-store {
+.landing-app-store, .landing-app-more {
   /* Under the button and above the books, where a reader arriving on a
      phone sees it without scrolling (user, 2026-10-02: "I need the download
      the app towards the top"). The App Store, and Google Play since Google
      granted production access (2026-10-03). Since the design audit of
      2026-10-27 they are the second action, not the first: the website's
-     own door is the button above, and these say where else it can be read. */
+     own door is the button above, and these say where else it can be read.
+     .landing-app-more is the other apps (the Bible, Spanish and Samoan apps) under the covers: the same layout, its own
+     class, because .landing-app-store is hidden inside the apps and these show in the iPhone app (2026-12-19). */
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -425,7 +423,7 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
 /* iPhone touch polish: no gray tap flash on the hub's tappable chrome,
    pressed states instead (hover does not exist on touch) */
 .scripture-card, .card-continue, .gs-result-link, #gs-filter,
-.global-search-input, .landing-app-store a {
+.global-search-input, .landing-app-store a, .landing-app-more a {
   -webkit-tap-highlight-color: transparent;
 }
 .scripture-card, .card-continue { user-select: none; -webkit-user-select: none; }
@@ -438,10 +436,7 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
   padding: 8px 10px;
   font-family: 'David Libre', serif;
   font-size: var(--hub-body);
-  color: var(--ink);
-  background: var(--bg-deep);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: 6px;  /* its colours: index.html, GLOBAL SEARCH, with the field's */
 }
 
 /* Per-volume Continue-reading button under each card — same yellow as the

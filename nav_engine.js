@@ -430,6 +430,38 @@ window.swInEdition = function (vol) {
     _sidebarEl.id = 'nav-sidebar';
     // Prevent clicks inside sidebar from propagating to overlay or page handlers
     _sidebarEl.addEventListener('click', function(e) { e.stopPropagation(); });
+    /* THE PICKER FROM THE KEYBOARD (2026-12-18). The volume tabs, the book rows, the chapter numbers and the search
+       results are drawn as plain boxes with a click on them, in a dozen places: Tab went past every one, and a screen
+       reader never said they could be pressed. ONE rule for all of them, whenever the drawer draws them: each is a
+       button to the keyboard (role, a place in the Tab order, a name that says where it goes), and Enter or Space
+       presses it. Nothing about how they look or what a click does changes. */
+    var PRESS = '.nav-vol-tab, .nav-book-row, .nav-ch-cell, .nav-search-result';
+    var dressPressable = function () {
+      Array.prototype.forEach.call(_sidebarEl.querySelectorAll(PRESS), function (el) {
+        if (el.getAttribute('role') !== 'button') { el.setAttribute('role', 'button'); el.tabIndex = 0; }
+        if (el.classList.contains('nav-ch-cell')) {
+          var grid = el.parentNode, row = grid && grid.previousElementSibling;
+          var book = row && row.querySelector ? row.querySelector('.nb-en') : null, num = el.querySelector('.ch-num');
+          var name = ((book ? book.textContent + ' ' : '') + (num ? num.textContent : el.textContent)).replace(/\s+/g, ' ').trim();
+          if (el.getAttribute('aria-label') !== name) el.setAttribute('aria-label', name);
+          if (el.classList.contains('current')) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+        } else if (el.classList.contains('nav-book-row')) {
+          var g = el.nextElementSibling;
+          if (g && g.classList && g.classList.contains('nav-ch-grid')) {
+            var open = g.classList.contains('open') ? 'true' : 'false';
+            if (el.getAttribute('aria-expanded') !== open) el.setAttribute('aria-expanded', open);
+          }
+        } else if (el.classList.contains('nav-vol-tab')) {
+          var on = el.classList.contains('active') ? 'true' : 'false';
+          if (el.getAttribute('aria-pressed') !== on) el.setAttribute('aria-pressed', on);
+          if (el.title && el.getAttribute('aria-label') !== el.title) el.setAttribute('aria-label', el.title);
+        }
+      });
+    };
+    if (window.MutationObserver) new MutationObserver(dressPressable).observe(_sidebarEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    _sidebarEl.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches(PRESS)) { e.preventDefault(); e.target.click(); }
+    });
 
     // Search bar
     var searchWrap = document.createElement('div');
@@ -460,6 +492,8 @@ window.swInEdition = function (vol) {
     var closeBtn = document.createElement('button');
     closeBtn.className = 'nav-close-btn';
     closeBtn.innerHTML = '\u2715';
+    closeBtn.title = T('Close');
+    closeBtn.setAttribute('aria-label', T('Close'));
     closeBtn.onclick = closeSidebar;
     searchWrap.appendChild(homeBtn);
     /* ONE SEARCH ON THE WEBSITE (his word 2026-12-02, "lets do 1-5"): the
@@ -525,11 +559,15 @@ window.swInEdition = function (vol) {
     offBanner.setAttribute('role', 'status');
     offBanner.setAttribute('aria-live', 'polite');
     offBanner.style.cssText = 'display:none;position:fixed;bottom:0;left:0;right:0;z-index:6000;padding:10px 16px;text-align:center;font-size:0.88em;line-height:1.35;background:#3d2914;color:#f5e6c8;border-top:1px solid var(--accent,var(--here-chrome));font-family:\'David Libre\',Georgia,serif;';
-    offBanner.textContent = T('You appear to be offline. Reconnect to load new pages, or open a volume you already saved for offline reading.');
+    // The sentence is in the page only while it is true: hidden text is still read as the page's own words by
+    // search engines and page readers, and this one stood on every page (2026-12-20).
+    var offText = T('You appear to be offline. Reconnect to load new pages, or open a volume you already saved for offline reading.');
     if (uiHe()) offBanner.setAttribute('dir', 'rtl');
     function syncOfflineBanner() {
       try {
-        offBanner.style.display = typeof navigator !== 'undefined' && navigator.onLine === false ? 'block' : 'none';
+        var off = typeof navigator !== 'undefined' && navigator.onLine === false;
+        offBanner.style.display = off ? 'block' : 'none';
+        offBanner.textContent = off ? offText : '';
       } catch (e) {}
     }
     window.addEventListener('online', syncOfflineBanner);
@@ -1022,6 +1060,8 @@ window.swInEdition = function (vol) {
     var cur = _bookListEl.querySelector('.nav-ch-cell.current');
     if (cur) {
       try { cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      /* the keyboard starts at the chapter being read (a ring shows only to a keyboard: :focus-visible) */
+      try { if (_sidebarEl.classList.contains('open')) cur.focus({ preventScroll: true }); } catch (e3) {}
       return;
     }
     var openGrid = _bookListEl.querySelector('.nav-ch-grid.open');
@@ -1382,6 +1422,7 @@ window.swInEdition = function (vol) {
     if (glossary) glossary.classList.remove('open');
     var annotations = document.getElementById('annotations-panel');
     if (annotations) annotations.classList.remove('open');
+    if (!_sidebarEl.classList.contains('open')) _openedFrom = document.activeElement;   /* focus goes back there when it closes */
     _sidebarEl.classList.add('open');
     _overlayEl.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -1399,8 +1440,12 @@ window.swInEdition = function (vol) {
     }
   }
 
+  var _openedFrom = null;
   function closeSidebar() {
     if (!_sidebarEl) return;
+    var hadFocus = _sidebarEl.contains(document.activeElement);
+    if (hadFocus && _openedFrom && _openedFrom.focus && document.contains(_openedFrom)) { try { _openedFrom.focus({ preventScroll: true }); } catch (e) {} }
+    _openedFrom = null;
     _sidebarEl.classList.remove('open');
     _overlayEl.classList.remove('open');
     document.body.style.overflow = '';

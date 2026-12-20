@@ -1,4 +1,4 @@
-/* THE WEB SHELL'S OWN SURFACE (pwa_shell.js): the six-icon row, the panels,
+/* THE WEB SHELL'S OWN SURFACE (pwa_shell.js): the five-icon row, the panels,
    the player, the launch logo. Every colour is the site's own token, so the
    panels are cut from the same cloth as the reader in Light, Sepia and Dark.
    Nothing here applies without html.sw-web-shell, which only a phone gets. */
@@ -45,9 +45,9 @@ html.sw-web-shell.sw-app-booting::before {
   background: #1B2A41 url(../icons/launch-logo.webp) center / 512px auto no-repeat;
 }
 
-/* THE ROW: six icons on the chrome, each with its name under it (design
+/* THE ROW: five icons on the chrome, each with its name under it (design
    audit, 2026-10-27: bare icons left a first-time visitor guessing); the
-   selected one in the "here" gold. On a wide screen the six keep a phone's
+   selected one in the "here" gold. On a wide screen the five keep a phone's
    spacing in the middle instead of spreading across the whole edge. */
 #sw-app-row {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483000;
@@ -235,3 +235,24 @@ html.sw-ui-he .sw-study a.sw-study-apart::before { left: auto; right: 0; }
 html.sw-ui-he .sw-size-pop .sw-size-btn { direction: ltr; }   /* "A+" stays "A+", not "+A" */
 /* the drawer's search button and the reader's search field: Hebrew words start at the right, so a narrow box cuts their end, not their first word */
 html.sw-ui-he #nav-sidebar .nav-search-launch, html.sw-ui-he #search-input { direction: rtl; }
+
+/* LISTEN IN THE READER'S BAR (2026-12-19), after Aa and the theme toggle, as the iPhone app has had it since
+   2026-09-19: it left the row because the row is for places and Listen is an action. A little narrower than the
+   bar's 44px so the chapter pill keeps its name (the tap area stays 44 tall); gold with the navy icon while the
+   voice reads, the bar's own gold reversed. */
+html.sw-web-shell body.sw-chrome-reader .sw-app-listen { grid-column: 5; }
+html.sw-web-shell .sw-app-listen { min-width: 38px; padding: 6px 3px; }
+html.sw-web-shell .sw-app-listen svg { width: 20px; height: 20px; display: block; }
+html.sw-web-shell.sw-app-listening .sw-app-listen { background: #C89B3C; color: #1B2A41 !important; }   /* the bar paints every child --on-chrome !important */
+/* ON A PHONE THE MOON GIVES ITS PLACE TO LISTEN (2026-12-19): five 44px controls and the chapter pill do not fit
+   390px with the pill's name whole ("Alma 32" became "Al..."). The reading theme is still one row tap away
+   (Settings, Appearance); a computer or tablet keeps both. Only on a page where Listen is in the bar. */
+@media (max-width: 520px) {
+  html.sw-web-shell body.sw-chrome-reader .sw-top-bar-inner:has(.sw-app-listen) #sw-chrome-dark { display: none !important; }   /* the 44px guard shows every .sw-chrome-btn !important */
+  html.sw-web-shell body.sw-chrome-reader .sw-app-listen { grid-column: 4; }
+}
+/* A LINK THAT CAME FOR THE VOICE (the plain chapter pages' "listen to it read aloud", #...&listen=1): a browser
+   lets no sound start without a tap, so the button the reader needs pulses three times (pwa_shell.js). */
+html.sw-web-shell .sw-app-listen.sw-arm { animation: sw-arm 1.1s ease-in-out 3; }
+@keyframes sw-arm { 50% { box-shadow: 0 0 0 3px #C89B3C; } }
+@media (prefers-reduced-motion: reduce) { html.sw-web-shell .sw-app-listen.sw-arm { animation: none; box-shadow: 0 0 0 2px #C89B3C; } }

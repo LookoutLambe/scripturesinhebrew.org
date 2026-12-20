@@ -4,7 +4,7 @@
  * scripts in this folder injected. This file gives a PHONE the same shell in
  * web form, whether the site is open in Safari or Chrome or installed to the
  * home screen: the same injected scripts (shell_start.js, shell_end.js,
- * shell_mark.js), then the six-icon row, the Library, Search, Notes and
+ * shell_mark.js), then the five-icon row, the Library, Search, Notes and
  * Settings panels, the player and the launch logo, built here in HTML on the
  * site's own hooks — NavEngine.VOLUMES, NotesEngine, SWReadAloud, stepSize,
  * swApplyTheme — so the page is never reimplemented, only framed.
@@ -26,6 +26,9 @@
   if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.swShell) return;  // the iPhone app
   if (window.AndroidShell) return;                                                                        // the Android app
   if (window.SMTTS) return;              // the Android build of 2026-09-15 (a WebView over the live site), in testing until 2026-10-01
+  /* the page was opened for the voice (a plain chapter page's "listen to it read aloud", #...&listen=1): read now,
+     because the reader tidies its address before the bar's Listen button exists */
+  var cameForVoice = /[#&]listen(=1)?(&|$)/.test(location.hash || '');
   var phone, force = /(^|[?&])shell=([01])(&|$)/.exec(location.search || '');
   try {
     if (force) { phone = force[2] === '1'; localStorage.setItem('sw-shell-force', force[2]); }
@@ -67,7 +70,7 @@
      the drawer and the reader ask it for their words, so a Hebrew browser gets the house in Hebrew. */
   if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=6"><\/script>');
   document.write('<script src="' + BASE + 'app-shell/shell_start.js"><\/script>');
-  document.write('<link rel="stylesheet" href="' + BASE + 'app-shell/pwa_shell.css?v=12">');
+  document.write('<link rel="stylesheet" href="' + BASE + 'app-shell/pwa_shell.css?v=13">');
 
   /* ── 3. DOCUMENT END: the shared bar scripts, then the shell's own surface. ── */
   function loadScript(src, done) {
@@ -128,7 +131,7 @@
     location.href = BASE + path;
   }
 
-  /* ── ICONS: one small set, stroked, so the six read as one family. ───── */
+  /* ── ICONS: one small set, stroked, so the row's five and the bar's Listen read as one family. ───── */
   var ICON = {
     library: '<path d="M4 3.5h4v17H4zM10 3.5h4v17h-4zM15.6 4.6l3.9-1 3.4 15.5-3.9 1z"/>',
     read:    '<path d="M12 6.5C10 5 7 4.6 3 5.2v13.3c4-.6 7 0 9 1.5 2-1.5 5-2.1 9-1.5V5.2c-4-.6-7-.2-9 1.3z"/><path d="M12 6.5v13.5"/>',
@@ -158,8 +161,12 @@
   var row, panel, player, current = null, listenTimer = null, listening = false;
   var ITEMS = [
     { id: 'library', name: 'Library' }, { id: 'read', name: 'Read' }, { id: 'search', name: 'Search' },
-    { id: 'notes', name: 'Notes' }, { id: 'settings', name: 'Settings' }, { id: 'listen', name: 'Listen' }
+    { id: 'notes', name: 'Notes' }, { id: 'settings', name: 'Settings' }
   ];
+  /* LISTEN LEFT THE ROW FOR THE READER'S BAR (2026-12-19, the layout research): the row is for places and Listen
+     is an action (Apple: a tab bar is for navigation, not for actions), and six items were one more than a
+     bottom row should hold (NN/g, Material: three to five). The iPhone app has had it in the bar since
+     2026-09-19 (AppShell.swift), so the website and the app now agree. mountBarListen() below puts it there. */
 
   function build() {
     if (document.getElementById('sw-app-row')) return;
@@ -167,7 +174,7 @@
     ITEMS.forEach(function (it) {
       var b = el('button'); b.type = 'button'; b.dataset.id = it.id;
       /* the name under the icon (design audit, 2026-10-27): a first-time
-         visitor cannot guess six bare icons, and the label is the button's
+         visitor cannot guess bare icons, and the label is the button's
          accessible name, so no aria-label repeats it */
       b.innerHTML = svg(it.id, 23) + '<span class="sw-app-lab">' + esc(T(it.name)) + '</span>';
       b.addEventListener('click', function () { tap(it.id); });
@@ -178,6 +185,7 @@
     document.body.appendChild(row); document.body.appendChild(panel); document.body.appendChild(player);
     markRow();
     watchScroll();
+    mountBarListen();
     refreshListen();
     /* the logo before anything: until the page has loaded, at least 0.9 s, never past 4.5 s */
     var done = false;
@@ -345,7 +353,7 @@
     if (window.SW_SEARCH_INDEX) { done(); return; }
     if (idxState === 1) return;
     idxState = 1;
-    var s = document.createElement('script'); s.src = BASE + 'search_index.js?v=si4';
+    var s = document.createElement('script'); s.src = BASE + 'search_index.js?v=si6';
     s.onload = function () { idxState = 2; done(); }; s.onerror = function () { idxState = 3; done(); };
     document.head.appendChild(s);
   }
@@ -538,10 +546,31 @@
     if (r.playing) r.stop(); else r.play();
     setTimeout(refreshListen, 400);
   }
+  /* LISTEN IN THE BAR, after the theme toggle, where it covers no word (a floating button sat on the last words of
+     a row in the app). Only on a page that can read aloud: SWReadAloud arrives with read_aloud.js, up to several
+     seconds after the bar. Gold while the voice reads (pwa_shell.css, html.sw-app-listening). */
+  function mountBarListen() {
+    var tries = 0;
+    var t = setInterval(function () {
+      if (++tries > 300) { clearInterval(t); return; }
+      var dark = document.getElementById('sw-chrome-dark');
+      if (!dark || !document.body.classList.contains('sw-chrome-reader') || !ra()) return;
+      clearInterval(t);
+      if (document.querySelector('.sw-app-listen')) return;
+      var b = el('button', 'sw-chrome-btn sw-app-listen'); b.type = 'button';
+      b.setAttribute('aria-label', T('Listen')); b.title = T('Listen'); b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = svg('listen', 20);
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggleListen(); });
+      dark.insertAdjacentElement('afterend', b);
+      if (cameForVoice) { b.classList.add('sw-arm'); setTimeout(function () { b.classList.remove('sw-arm'); }, 4000); }
+      refreshListen();
+    }, 100);
+  }
   function press(id) { var b = document.getElementById(id); if (b) b.click(); setTimeout(refreshListen, 300); }
   function refreshListen() {
     var r = ra(), on = !!(r && r.playing);
     if (on !== listening) { listening = on; html.classList.toggle('sw-app-listening', on); if (!on) unsetMedia(); }
+    var lb = document.querySelector('.sw-app-listen'); if (lb) lb.setAttribute('aria-pressed', on ? 'true' : 'false');
     if (on) renderPlayer(r);
     clearTimeout(listenTimer);
     if (on) listenTimer = setTimeout(refreshListen, 1000);

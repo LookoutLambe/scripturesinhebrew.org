@@ -3,7 +3,7 @@
 <head>
 <!-- THE WEB SHELL (app-shell/pwa_shell.js): in every browser the site wears the app; inside the native apps this line does nothing. -->
 <script>window.SW_EDITION={"key":"bible","name":"Hebrew Interlinear Bible","short":"Hebrew Bible","volumes":["ot","nt"],"home":"index.html","summaries":true,"crossrefs":false,"sold":false,"web":true};</script>
-<script src="app-shell/pwa_shell.js?v=17"></script>
+<script src="app-shell/pwa_shell.js?v=20"></script>
 <link rel="stylesheet" href="fonts/david_libre.css?v=3">
 
 <meta charset="UTF-8">
@@ -24,10 +24,10 @@
 <meta name="apple-itunes-app" content="app-id=6827218054">
 <link rel="icon" type="image/png" href="icons/icon-192.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
-<link rel="stylesheet" href="nav_engine.css?v=58">
-<link rel="stylesheet" href="site_chrome.css?v=99">
+<link rel="stylesheet" href="nav_engine.css?v=59">
+<link rel="stylesheet" href="site_chrome.css?v=101">
 <link rel="stylesheet" href="xref_study_panel.css?v=14">
-<link rel="stylesheet" href="reader.css?v=171">
+<link rel="stylesheet" href="reader.css?v=175">
 <style>
 *:focus-visible { outline: 2px solid var(--here); outline-offset: 2px; }
 .book-title { font-size: 2.4em; font-weight: 700; color: var(--header-bg); letter-spacing: 0.04em; margin-bottom: 2px; line-height: 1.2; }
@@ -625,17 +625,17 @@ window.READER = {
 <!-- ot_crossrefs.js is fetched on idle by crossrefs_engine.js (it was 1.24 MB of blocking critical path) -->
 <script src="crossrefs_engine.js?v=41"></script>
 
-<script src="reader_surface.js?v=72"></script>
+<script src="reader_surface.js?v=74"></script>
 <script src="paleo.js?v=1"></script>  <!-- the Paleo-Hebrew layer: off until the reader switches it on -->
 <script defer src="ot_stress.js?v=4"></script>  <!-- where the accent falls; deferred, applied on arrival -->  <!-- panels, selection tools, annotation marks: one copy for all six pages -->
 <script src="reader_ui.js?v=64"></script>
 <script src="notes_engine.js"></script>
-<script src="site_chrome.js?v=81" data-sw-volume="ot"></script>
+<script src="site_chrome.js?v=82" data-sw-volume="ot"></script>
 <script src="verse_search.js?v=3"></script>
-<script src="nav_engine.js?v=113"></script>
+<script src="nav_engine.js?v=115"></script>
 <script src="ot_phrase_breaks.js" defer></script>
 <script src="imperatives.js" defer></script>
-<script src="read_aloud.js?v=122"></script>
+<script src="read_aloud.js?v=124"></script>
 <script src="xref_study_panel.js?v=6"></script>
 <script>
 NavEngine.init({

@@ -73,24 +73,10 @@ body.dark-mode *:focus-visible { outline-color: var(--here-chrome); }
    bar's pill; the full title opens chapter 1. */
 body.sw-later-chapter #book-header,
 body.sw-later-chapter #main-ornament { display: none !important; }
-/* Since 2026-12-17 the name AND its two buttons (Marks, Chapter summary) stand on that one line, so verse 1
-   is on the first screen; whatever the fold opens (the key, the summary) takes a line of its own under it. On a
-   phone the English label gives way, the top bar's pill already saying "1 Nephi 3". */
-body.sw-later-chapter:not(.dual-mode) .chapter-heading {
-  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px;
-  padding: 8px 0 12px; margin-bottom: 16px;
-}
-body.sw-later-chapter:not(.dual-mode) .chapter-heading > * { flex: 0 0 100%; }
-body.sw-later-chapter .chapter-heading > h2,
-body.sw-later-chapter .chapter-heading > .chapter-label-en { display: inline-block; vertical-align: baseline; margin: 0 0.35em; }
-body.sw-later-chapter:not(.dual-mode) .chapter-heading > h2,
-body.sw-later-chapter:not(.dual-mode) .chapter-heading > .chapter-label-en { flex: 0 0 auto; margin: 0; }
-body.sw-later-chapter:not(.dual-mode) .chapter-heading > .sw-head-tools { flex: 0 0 auto; margin: 0; }
-body.sw-later-chapter .chapter-heading > h2 { font-size: 1.35em; }
+/* 2026-12-17 to 12-18 the name and its two buttons stood on one line. Since the printed page (below, THE PRINTED
+   PAGE) the name stands on its navy plate and the buttons under it; verse 1 is still on the first screen. */
 body.sw-later-chapter .sw-sum-toggle { min-height: 40px; padding: 0 12px; }
 @media (max-width: 600px) {
-  body.sw-later-chapter:not(.dual-mode) .chapter-heading > .chapter-label-en { display: none; }
-  body.sw-later-chapter:not(.dual-mode) .chapter-heading { gap: 6px 10px; }
   body.sw-later-chapter .sw-sum-toggle { min-height: 44px; padding: 0 11px; font-size: 0.8em; }
 }
 /* THE FOLD: the chapter summary folds under its toggle at every width, the
@@ -596,8 +582,9 @@ html:not(.sw-paleo) .pl, html:not(.sw-paleo) .arr-pl { display: none; }
 body.hide-gloss .verse-num .jst-mark, body.dual-mode .verse-num .jst-mark,
 body.hide-gloss .verse > .jst-mark,   body.dual-mode .verse > .jst-mark,
 body.hide-gloss .chapter-label-en .jst-mark, body.dual-mode .chapter-label-en .jst-mark { display: none; }
-.verse { padding: 1em 0 !important; gap: .9em !important; border-bottom: 0 !important; }
-.verse + .verse { border-top: 1px solid var(--rule-light) !important; }
+/* no hairline between verses since the printed page (2026-12-18): air separates them, as on paper */
+.verse { padding: 1.15em 0 !important; gap: .9em !important; border-bottom: 0 !important; }
+.verse + .verse { border-top: 0 !important; }
 /* The verses end here and the book's footnote begins (JS-History's note on 1:71):
    a dark rule, so the note does not read as more verses. */
 .verse.verse-note-start { border-top: 2px solid var(--ink) !important; margin-top: 1.25em; }
@@ -1199,7 +1186,10 @@ body {
   /* the accent as a SURFACE (see the fill/mark note in sw_theme.css).
      Light mode's accent is already deep, so the fill IS --here here; dark
      mode overrides both of these on body.dark-mode. */
-  --accent-fill: var(--here);
+  /* 2026-12-18, his word once the page was white on cool grey: "make the buttons navy". A solid button on paper is
+     the navy of the bars and of the chapter plate, its words white; the bronze stays the accent of words and marks.
+     Dark keeps its own fill (sw_theme.css): navy would not show on its ground. */
+  --accent-fill: var(--chrome);
   --on-fill: #fff;
   --accent-hover: color-mix(in srgb, var(--accent-fill) 85%, #fff);
   /* the highlighter. Marks the word a study card is about, inside the
@@ -1222,8 +1212,8 @@ body {
   --header-bg: var(--chrome);
   --header-text: var(--on-chrome);
   --row-alt: var(--paper);
-  --rule: #E2DCD2;
-  --rule-light: #EDE8E0;
+  --rule: #D3DAE3;
+  --rule-light: #E3E8EE;
   /* derived, never a literal: these were raw rgba of a past accent and stayed it
      through two palette changes because nothing pointed them at the accent */
   --highlight: color-mix(in srgb, var(--here) 14%, transparent);
@@ -2111,8 +2101,8 @@ body.dark-mode #xref-panel {
   white-space:nowrap;
 }
 .rsc-chip-here {
-  background:var(--here);
-  color:#fff;
+  background:var(--accent-fill);
+  color:var(--on-fill);
   border-color:transparent;
   font-weight:600;
 }
@@ -2242,8 +2232,8 @@ body.dark-mode .rsc-chip-here {
   font-size:0.85em;
 }
 #rsc-panel .rsc-bookcount.rsc-chip-here {
-  background:var(--here);
-  color:#fff;
+  background:var(--accent-fill);
+  color:var(--on-fill);
   border-color:transparent;
   font-weight:600;
 }
@@ -2350,8 +2340,8 @@ body.dark-mode #glossary-panel {
   color:var(--ink-2) !important;
 }
 #glossary-panel .glossary-highlight-btn {
-  background:var(--here) !important;
-  color:#fff !important;
+  background:var(--accent-fill) !important;
+  color:var(--on-fill) !important;
   border:none;
 }
 #glossary-panel .glossary-biblical-ref {
@@ -2412,7 +2402,7 @@ body.dark-mode #glossary-panel {
   cursor: pointer; font-size: 1.4em; color: var(--ink-3); padding: 4px 8px;
 }
 #annotations-panel .ann-export-btn {
-  background: var(--accent); color: var(--on-accent);
+  background: var(--accent-fill); color: var(--on-fill);
   border: none; padding: 6px 14px; border-radius: var(--r-control);
   cursor: pointer; font-family: 'David Libre', 'Georgia', serif;
   font-size: 0.85em; margin-top: 12px; min-height: 44px;
@@ -2644,9 +2634,13 @@ body.dark-mode #glossary-panel {
      beige" was about. The gold on paper here is #8E6215, 5.16:1, which
      reads as bronze; the bright #DDB768 exists only on the bars.
      Every pair below was measured, not eyeballed. */
-  --paper: #FCFAF7;
-  --paper-2: #F0ECE5;
-  --panel: #F0ECE5;
+  /* 2026-12-18, his word on choosing the reading page ("3 is better": the white page on cool grey) and then of the
+     home page: "that cool grey needs to go to the landing page too, you cant have two separate kinds of color
+     schemes". So the paper family is no longer warm cream: the GROUND is a cool grey, the SHEET laid on it is white
+     (--card), and the navy and the gold stay where they were. Sepia and dark keep their own papers. */
+  --paper: #E8ECF1;
+  --paper-2: #DCE2EA;
+  --panel: #EEF1F5;
   /* THE CARD IS PAPER TOO. #FFFFFF measured chroma 0.01 — the one
      achromatic surface in a palette whose whole paper family is warm, so
      a card laid on the page read as a cold hole in it rather than a sheet
@@ -2655,7 +2649,7 @@ body.dark-mode #glossary-panel {
      read as laid on top. Ink holds at 16.62:1 and the card still parts
      from the page at dE 3.96, so the surface-separation rule is intact
      without leaning on the border to do all the work. */
-  --card: #FBF6EC;
+  --card: #FFFFFF;                   /* the sheet: white on the cool ground (the warm card above was for warm paper) */
   --chrome: #1B2A41;
   --chrome-2: #142132;
   --chrome-line: #2E4260;
@@ -4054,17 +4048,101 @@ body.dark-mode .ab-bh-img { filter: invert(1); }
   box-shadow: 0 12px 26px rgba(15, 24, 40, 0.28), 0 3px 8px rgba(15, 24, 40, 0.18);
 }
 
-/* JERUSALEM STONE under the reading pages too (his word 2026-12-17: "i like that stone as the background for the
-   reading pages too"): the home page's limestone (landing.css .landing-header::before), its mottle a shade lighter
-   so the words keep their contrast, with the same grain. Light theme only: sepia and dark keep their own paper. */
-body.sw-chrome-reader:not(.dark-mode):not(.sepia-mode) {
-  --row-alt: transparent;      /* the verse rows and the page stand clear, so the stone is what is under the words */
-  /* the hairlines were drawn for white paper and are lost on stone: the same two lines, as much darker than the
-     stone as they were darker than the paper */
-  --rule: #D6CAB3;
-  --rule-light: #E0D5BF;
-  background-color: #F1E8D7;
-  background-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .30  0 0 0 .12 0'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>"),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .32  0 0 0 0 .2  0 0 0 .08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+/* THE PRINTED PAGE (his choice 2026-12-18, of pictures: "i do like the printed page look", "a mix of a and b", "3 is
+   better"; the Jerusalem stone of 2026-12-17 came off the reading pages the same day: "i hate all of them on that stone
+   color". The home page keeps its stone). A chapter is a SHEET OF PAPER lying on a quiet ground, its name on a navy plate
+   with a gold line, the dress of the covers. The sheet is .page's own ::before, drawn behind what the page holds, so
+   nothing about the page's box (the room it leaves the bars, its height, what sticks in it) is touched. Each theme
+   names its ground, its sheet and its plate once, here. */
+body.has-sw-chrome {
+  --ground: var(--paper);
+  --sheet: var(--card);
+  --sheet-edge: rgba(27, 42, 65, .12);
+  --sheet-shadow: 0 18px 40px -20px rgba(27, 42, 65, .35), 0 2px 6px rgba(27, 42, 65, .08);
+  --plate: radial-gradient(120% 160% at 50% 0%, #2A3F60 0%, #1B2A41 55%, #131F33 100%);
+  --plate-solid: #1B2A41;
+  --plate-name: #E6C87E;
+  --plate-label: #F3EDE2;
+  --plate-line: rgba(221, 183, 104, .6);
+  --sheet-pad: 64px;                 /* the paper's own margin, each side */
+  --sheet-top: 22px;                 /* the ground above the sheet, under the bar */
+  --sheet-gap: 28px;                 /* the ground beside the sheet, at the least */
+  --row-alt: transparent;            /* a verse row is the sheet's own white */
+  background: var(--ground);
+}
+body.has-sw-chrome.sepia-mode {
+  --ground: #DCCBAB; --sheet: var(--paper); --sheet-edge: rgba(92, 66, 28, .22);
+  --sheet-shadow: 0 18px 40px -20px rgba(70, 48, 16, .45), 0 2px 6px rgba(70, 48, 16, .12);
+}
+body.has-sw-chrome.dark-mode {
+  --ground: #080C13; --sheet: var(--chrome); --sheet-edge: var(--chrome-line);
+  --sheet-shadow: 0 18px 40px -20px rgba(0, 0, 0, .8), 0 2px 6px rgba(0, 0, 0, .4);
+  --plate: radial-gradient(120% 160% at 50% 0%, #1D2C44 0%, #131D2E 55%, #0C131F 100%); --plate-solid: #131D2E;
+}
+body.has-sw-chrome .page:not(:has(.landing-header)):not(.shop-page) {
+  /* THE PAPER ALWAYS HAS AN EDGE (2026-12-18, his word: "the wider the screen theres no formal paper end"). With a
+     plain max-width the sheet filled the window from 701 to about 1200px wide and the ground never showed. The
+     sheet is 1160px at most and stands --sheet-gap clear of the window's sides at every width. */
+  max-width: none;
+  margin-left: max(var(--sheet-gap), calc((100% - 1160px) / 2));
+  margin-right: max(var(--sheet-gap), calc((100% - 1160px) / 2));
+  background: transparent;           /* the page's paper is the sheet behind it; its own box shows the ground */
+  isolation: isolate;                /* so the sheet can lie behind the page's own content and above the ground */
+  padding-left: max(var(--sheet-pad), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--sheet-pad), env(safe-area-inset-right, 0px));
+  padding-top: calc(var(--sw-chrome-h, 56px) + var(--sheet-top) + 28px + env(safe-area-inset-top, 0px));
+  padding-bottom: 64px;
+}
+body.sw-chrome-reader #main-content { padding-top: 0; }       /* the page clears the bar; main does not clear it again */
+body.has-sw-chrome .page:not(:has(.landing-header)):not(.shop-page)::before {
+  content: ''; display: block; position: absolute; z-index: -1; pointer-events: none;
+  left: 0; right: 0; bottom: 18px;
+  top: calc(var(--sw-chrome-h, 56px) + var(--sheet-top) + env(safe-area-inset-top, 0px));
+  background: var(--sheet); border: 1px solid var(--sheet-edge); border-radius: 3px; box-shadow: var(--sheet-shadow);
+}
+/* THE CHAPTER'S NAME ON ITS PLATE. The plate is the h2's own box; the English label under the name is the next
+   element, so it is drawn up into the room the h2 leaves it. The two buttons stand under the plate, on the paper. */
+body.sw-chrome-reader .chapter-heading {
+  display: block; padding: 0; margin: 0 0 14px; border-bottom: 0; text-align: center;
+  /* THE LABEL'S ROOM ON THE PLATE (2026-12-19, his word: "the perek aleph bar chapter one jst its really too close
+     riding there"). The label was pulled up a fixed 27px into a 34px band, which left a plain "CHAPTER 1" 6 to 8px
+     above the plate's 6px frame, and a JST box 3px. Now its line is a fixed 20px, the JST box sits in the middle
+     of that line instead of growing it, and the band holds the line, 11px of clear navy and the frame. */
+  --plate-label-lh: 20px;
+  --plate-label-room: 37px;   /* the line + 11px clear + the 6px frame */
+  --plate-name-gap: 8px;      /* between the name's line and the label's */
+}
+body.sw-chrome-reader .chapter-heading > h2 {
+  display: block; margin: 0; padding: 18px 20px calc(var(--plate-label-room) + var(--plate-name-gap)); border-radius: 6px;
+  font-size: 2.2rem; line-height: 1.1; color: var(--plate-name); text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
+  background: var(--plate);
+  box-shadow: 0 0 0 1px var(--plate-line) inset, 0 0 0 5px var(--plate-solid) inset, 0 0 0 6px color-mix(in srgb, var(--plate-line) 62%, transparent) inset,
+              0 10px 22px -12px rgba(16, 24, 40, .6);
+}
+body.sw-chrome-reader .chapter-heading > .chapter-label-en {
+  display: block; position: relative; margin: calc(-1 * var(--plate-label-room)) 0 0;
+  padding-bottom: calc(var(--plate-label-room) - var(--plate-label-lh) + 3px);   /* the box ends 3px under the plate, as before */
+  line-height: var(--plate-label-lh);
+  color: var(--plate-label); opacity: .9; letter-spacing: .34em;
+}
+body.sw-chrome-reader .chapter-heading > .chapter-label-en .jst-mark { vertical-align: middle; }
+body.sw-chrome-reader .chapter-heading > h2:last-of-type:not(:has(+ .chapter-label-en)) { padding-bottom: 18px; }   /* a name with no label under it */
+body.sw-chrome-reader .chapter-heading > .sw-head-tools { justify-content: center; margin-top: 12px; }
+@media (max-width: 700px) {
+  body.has-sw-chrome { --sheet-pad: 14px; --sheet-top: 10px; --sheet-gap: 8px; }
+  body.has-sw-chrome .page:not(:has(.landing-header)):not(.shop-page) { padding-bottom: max(52px, calc(86px + env(safe-area-inset-bottom, 0px)));
+    padding-top: calc(var(--sw-chrome-h, 56px) + var(--sheet-top) + 12px + env(safe-area-inset-top, 0px)); }
+  body.sw-chrome-reader .chapter-heading { --plate-label-room: 36px; --plate-name-gap: 7px; }   /* 10px clear on a phone */
+  body.sw-chrome-reader .chapter-heading > h2 { font-size: 1.9rem; padding: 15px 12px calc(var(--plate-label-room) + var(--plate-name-gap)); }
+}
+@media (min-width: 1000px) {
+  body.has-sw-chrome.sw-panel-left  .page:not(:has(.landing-header)):not(.shop-page) { margin-left: calc(var(--w-panel-left) + var(--sheet-gap)); }
+  body.has-sw-chrome.sw-panel-right .page:not(:has(.landing-header)):not(.shop-page) { margin-right: calc(var(--w-panel-right) + var(--sheet-gap)); }
+}
+@media (min-width: 701px) and (max-width: 1100px) { body.has-sw-chrome { --sheet-pad: 36px; --sheet-gap: 20px; } }
+@media print {
+  body.has-sw-chrome { background: none; }
+  body.has-sw-chrome .page::before { display: none !important; }
+  body.sw-chrome-reader .chapter-heading > h2 { background: none; box-shadow: none; color: #000; text-shadow: none; padding: 8px 0; }
+  body.sw-chrome-reader .chapter-heading > .chapter-label-en { color: #000; margin: 0; }
 }

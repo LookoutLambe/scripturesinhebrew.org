@@ -1048,6 +1048,20 @@
     for (var i = 0; i < BINDS_HEB.length; i++) if (BINDS_HEB[i].test(heb)) return true;
     return false;
   }
+  /* NO PAUSE BEFORE אֲשֶׁר (the user, 2026-12-18, of 1 Nephi 1: "it pauses at asher when it should read
+     straight to the end of the sentence"). The English sets a comma before its "which" and "whom", and the
+     break tables built from the English carried that comma over as a pause, so the voice stopped after
+     בִּלְשׁוֹן אָבִי and began again at אֲשֶׁר הִיא. In Hebrew the clause hangs on the word before it and
+     is said in the same breath. So: a break that comes from the English (a weighted table entry, or the
+     comma on a gloss) is not taken when the next word is the bare אֲשֶׁר, and the engine's own cut of a
+     long phrase never falls there. The Old Testament's entries are the Masoretes' accents and are left as
+     they are. A phrase joined this way is not cut again elsewhere (`whole`): it is the joining of two
+     phrases a recording already holds, and a new cut inside one would send the chapter back to the live
+     voice (recCovers). וַאֲשֶׁר and כַּאֲשֶׁר open clauses of their own and are not touched. */
+  function relative(el) {
+    var h = String((el && el.getAttribute && el.getAttribute('data-h')) || '').split('\u05BE')[0];
+    return h.replace(/[\u0591-\u05C7]/g, '') === '\u05D0\u05E9\u05E8' && h.indexOf('\u05D0\u05B2') === 0;
+  }
 
   /* THE KETIV IS NOT READ. WHERE THE MASORETES FOUND THE WRITTEN TEXT AND THE
      READ TEXT DIVERGING they preserved both: the ketiv, what the consonants
@@ -1109,35 +1123,56 @@
       for (k = 0; k < units.length; k++) {
         if (!silent(units[k].getAttribute('data-h') || '')) speakable.push(units[k]);
       }
-      var from = 0;
+      var from = 0, joined = false, held = -1;
       for (k = 0; k < exact.length; k++) {
-        var at = exact[k], w = 2;
-        if (at && at.length) { w = at[1]; at = at[0]; }
+        var at = exact[k], w = 2, english = false;
+        if (at && at.length) { w = at[1]; at = at[0]; english = true; }
         if (at >= from && at < speakable.length - 1) {
+          if (english && relative(speakable[at + 1])) { joined = true; if (held < 0) held = at + 1; continue; }   /* no pause before אֲשֶׁר */
+          /* AND NONE TWO WORDS AFTER IT. "אֲשֶׁר בּוֹ," (D&C 137:2: "through which,") was never a phrase by itself:
+             too short to be said alone, it was said with the words after it (joinShort). Joined to the words
+             before it instead, its comma would become a pause it never was, and a cut inside a phrase the
+             recordings hold whole. So a break is passed over too while the words from that אֲשֶׁר to it are
+             still too short to stand alone. */
+          if (held >= 0 && tooShort(speakable.slice(held, at + 1))) continue;
           cur = speakable.slice(from, at + 1);
           cur.gap = w === 1 ? COMMA_GAP : PHRASE_GAP;
           cur.stop = (w !== 1);
+          held = -1;
+          if (joined) { cur.whole = true; joined = false; }
           out.push(cur);
           from = at + 1;
         }
       }
-      if (from < speakable.length) out.push(speakable.slice(from));
+      if (from < speakable.length) {
+        cur = speakable.slice(from);
+        if (joined) cur.whole = true;
+        out.push(cur);
+      }
     }
 
     if (!out.length) {
       cur = [];
+      /* `run`: the words since the last break, taken or passed over. A phrase must be MIN_PHRASE words
+         before it may end, and that count starts again at a break passed over before אֲשֶׁר: counted
+         from the joined phrase's first word, a comma two words after אֲשֶׁר ("אֲשֶׁר בּוֹ,") became a
+         break it had never been, a cut inside a phrase the recordings hold whole (D&C 137:2, Alma 11:22). */
+      var run = 0;
       units.forEach(function (el, i) {
         var heb = el.getAttribute('data-h') || '';
         var gloss = (el.querySelector('.gl') || {}).textContent || '';
-        if (i > 0 && cur.length >= MIN_PHRASE && opensClause(heb)) {
-          out.push(cur); cur = [];
+        if (i > 0 && run >= MIN_PHRASE && opensClause(heb)) {
+          out.push(cur); cur = []; run = 0;
         }
         if (silent(heb)) return;
-        cur.push(el);
+        cur.push(el); run++;
         /* the gloss carries the English punctuation; a comma there is a real
            boundary the connectives would otherwise miss */
-        if (/[,;:—]\s*$/.test(gloss) && cur.length >= MIN_PHRASE) {
-          cur.stop = /[;:.]\s*$/.test(gloss); out.push(cur); cur = [];
+        if (/[,;:—]\s*$/.test(gloss) && run >= MIN_PHRASE) {
+          var nx = i + 1;
+          while (nx < units.length && silent(units[nx].getAttribute('data-h') || '')) nx++;
+          if (nx < units.length && relative(units[nx])) { cur.whole = true; run = 0; return; }   /* no pause before אֲשֶׁר */
+          cur.stop = /[;:.]\s*$/.test(gloss); out.push(cur); cur = []; run = 0;
         }
       });
       if (cur.length) out.push(cur);
@@ -1149,7 +1184,7 @@
        construct. */
     var split = [];
     out.forEach(function (p) {
-      if (p.length <= MAX_PHRASE) { split.push(p); return; }
+      if (p.length <= MAX_PHRASE || p.whole) { split.push(p); return; }
       var mid = Math.floor(p.length / 2), best = -1;
       for (var d = 0; d < p.length && best < 0; d++) {
         var cands = [mid + d, mid - d];
@@ -1162,7 +1197,7 @@
           best = j; break;
         }
       }
-      if (best < 0) { split.push(p); return; }
+      if (best < 0 || relative(p[best])) { split.push(p); return; }   /* the cap never cuts before אֲשֶׁר */
       var head = p.slice(0, best), tail = p.slice(best);
       head.gap = COMMA_GAP;              /* a cap is a breath, not a stop */
       head.stop = false;
@@ -1664,8 +1699,8 @@
       /* ether 7:5 — דֶ בַר אֲחִי */
     '\u05D3\u05B6\u0020\u05D1\u05B7\u05E8\u0020\u05D4\u05B8\u05D0\u05B5\u05D1\u05B6\u05DC',
       /* helaman 7:11 — דֶ בַר הָאֵבֶל */
-    '\u05E2\u05B7\u05DC\u05BE\u05D3\u05B6\u0020\u05D1\u05B7\u05E8\u0020\u05D4\u05B8\u05E2\u05B8\u05DD\u05BE\u05D4\u05B7\u05D6\u05B6\u05D4',
-      /* mormon 1:3 — עַל־דֶ בַר הָעָם־הַזֶה */
+    '\u05E2\u05B7\u05DC\u05BE\u05D3\u05B6\u0020\u05D1\u05B7\u05E8\u0020\u05D4\u05B8\u05E2\u05B8\u05DD',
+      /* mormon 1:3 — עַל־דֶ בַר הָעָם (written הָעָם־הַזֶה until 2026-12-18, when הָעָם הַזֶה became two words in the whole book) */
     '\u05D5\u05B7\u05D9\u05B4\u05E4\u05B0\u05E7\u05B6\u0020\u05D3\u05B5\u05DD\u0020\u05D0\u05B2\u05D3\u05B9\u05E0\u05B8\u05D9',
       /* mosiah 27:7 — וַיִפְקֶ דֵם אֲדֹנָי */
     '\u05E2\u05B7\u05DC\u05BE\u05D3\u05B6\u0020\u05D1\u05B7\u05E8\u0020\u05D0\u05B2\u05D1\u05D5\u05B9\u05EA\u05B8\u05D1',

@@ -190,7 +190,7 @@ function highlightAllForms(rootKey) {
 
 function highlightForm(surfaceForm) {
   return window.SWXref.highlightWords(function (wu, hw) {
-    return hw.textContent === surfaceForm;
+    return _hwText(hw) === surfaceForm;   // the word, never a punctuation mark after it
   });
 }
 
@@ -530,7 +530,7 @@ function swVerseDeepLink(chapId, verseNum) {
         '<textarea id="note-modal-text" style="width:100%;min-height:180px;resize:vertical;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-family:David Libre,serif;font-size:1em;line-height:1.4;background:var(--bg-deep);color:var(--ink);"></textarea>' +
         '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;">' +
           '<button id="note-modal-delete" style="border:1px solid rgba(180,60,60,0.4);background:transparent;color:#b43c3c;border-radius:8px;padding:8px 12px;cursor:pointer;">Delete</button>' +
-          '<button id="note-modal-save" style="border:1px solid var(--accent);background:var(--accent);color:var(--chrome);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;">Save</button>' +
+          '<button id="note-modal-save" style="border:1px solid var(--accent-fill);background:var(--accent-fill);color:var(--on-fill);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;">Save</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
@@ -1339,11 +1339,47 @@ function _isTranslitTerm(h) {
    mark that hangs past the edge of its piece: the segolta of אַחַ֒ת, which
    sits beyond the last letter as the Masoretes set it, lost half a dot
    (1 Nephi 1:4). Put nothing inside a word that splits it. */
-function _hwHtml(h, wid) {
+function _hwHtml(h, wid, pm) {
   var tt = _isTranslitTerm(h)
     ? '<span class="tt-mark" title="transliterated term or acronym: no Hebrew root">*</span>' : '';
-  if (_swNoNikkud()) return _stripNikkudDisplay(h) + tt;
-  return _swQq(h) + tt;
+  var d = _punctApply(h, pm);
+  if (_swNoNikkud()) return _stripNikkudDisplay(d) + tt;
+  return _swQq(d) + tt;
+}
+/* MODERN PUNCTUATION (bom/punctuation.js, his word 2026-12-19: "i like all these changes plus the
+   punctuations... lets use it for the website"). The comma, colon or period an Israeli reader expects is
+   shown after the word on the Hebrew line, in the same run of text as the word (nothing inside a word
+   splits it). It is DISPLAY ONLY: data-h stays the bare word, and the word card, the search, the
+   read-aloud and the cross-references read that; data-pm carries the mark so a redraw keeps it.
+   window.SW_PUNCT[key] = "i<mark><check> ...": key is the verse's verseKey, or containerId|position where
+   a set has none (front matter, colophons); i is the word's index in the verse's words (sof pasuq
+   counted), "i.k" after word k of a two-word cell; check is the word's last two letters, so a mark
+   whose word has since changed is dropped rather than put on the wrong word. Other volumes have no
+   table and draw exactly as before. */
+var _swPunctCache = {};
+function _punctFor(pkey, i, h) {
+  var T = window.SW_PUNCT, row = pkey && T && T[pkey];
+  if (!row) return '';
+  var m = _swPunctCache[pkey];
+  if (!m) {
+    m = _swPunctCache[pkey] = {};
+    row.split(' ').forEach(function (x) {
+      var r = /^(\d+)(?:\.(\d+))?([,.:;?!]+)(.*)$/.exec(x);
+      if (r) m[r[1]] = { k: r[2], mark: r[3], chk: r[4] };
+    });
+  }
+  var e = m[i];
+  if (!e || h.replace(/[^\u05D0-\u05EA]/g, '').slice(-2) !== e.chk) return '';
+  return e.k != null ? e.k + '|' + e.mark : e.mark;
+}
+function _punctApply(h, pm) {
+  if (!pm) return h;
+  var bar = pm.indexOf('|');
+  if (bar < 0) return h + pm;
+  var parts = h.split(' '), k = +pm.slice(0, bar);
+  if (k >= parts.length - 1) return h + pm.slice(bar + 1);
+  parts[k] += pm.slice(bar + 1);
+  return parts.join(' ');
 }
 /* THE PALEO-HEBREW LINE (paleo.js): the word in the letters Lehi's Jerusalem
    wrote, from data-h. */
@@ -1356,27 +1392,32 @@ function _paleoText(h) { return window.SWTranslit && SWTranslit.paleo ? SWTransl
    meteg U+05BD are dropped, so a lookup sees exactly the pointed word it saw
    before the layer existed. */
 function _hwText(hw) {
-  return ((hw && hw.textContent) || '').replace(/[֑-ֽ֯]/g, '');
+  var t = ((hw && hw.textContent) || '').replace(/[֑-ֽ֯]/g, '');
+  /* ...and a modern punctuation mark is never part of the word either */
+  var u = hw && hw.closest && hw.closest('.word-unit');
+  if (u && u.getAttribute('data-pm')) t = t.replace(/[,.:;?!]/g, '');
+  return t;
 }
 /* Redraw the words under `root` from their data-h: a display switch changes
    how a word looks, never what it is. */
 function _redrawHebrewWords(root) {
   (root || document).querySelectorAll('.word-unit[data-h]').forEach(function (unit) {
     var hw = unit.querySelector('.hw');
-    if (hw) hw.innerHTML = _hwHtml(unit.getAttribute('data-h'), unit.getAttribute('data-wid'));
+    if (hw) hw.innerHTML = _hwHtml(unit.getAttribute('data-h'), unit.getAttribute('data-wid'), unit.getAttribute('data-pm'));
   });
 }
 
-function makeWordUnit(h, e, isSof, wid) {
+function makeWordUnit(h, e, isSof, wid, pm) {
   if (h === '\u05C3') return '';
   h = h.replace(/\u05C3/g, '');            // embedded sof pasuq: CSS ::after draws it
   var div = document.createElement('div');
   div.className = 'word-unit' + (isSof ? ' sof' : '');
   div.setAttribute('data-h', h);
   if (wid) div.setAttribute('data-wid', wid);   // the annotation key: verse|word
+  if (pm) div.setAttribute('data-pm', pm);       // the modern punctuation after it (display only)
   var gloss = augmentGlossWithPrefixes(h, e.replace(/-/g, ' '));
   var glCls = 'gl' + ((gloss && gloss.length <= 18 && gloss.split(' ').length <= 3) ? ' gl-nw' : '');
-  div.innerHTML = '<span class="hw" lang="he">' + _hwHtml(h, wid) + '</span>' +
+  div.innerHTML = '<span class="hw" lang="he">' + _hwHtml(h, wid, pm) + '</span>' +
                   '<span class="pl" lang="hbo-Phnx" dir="rtl">' + _paleoText(h) + '</span>' +   // the Paleo-Hebrew line, shown by html.sw-paleo (paleo.js)
                   '<span class="tl"></span><span class="' + glCls + '">' + gloss + '</span>';
   div.setAttribute('tabindex', '0');
@@ -1536,16 +1577,20 @@ function copyAllNotes() {
    in ES5, bom.html in ES6 with destructured parameters — and nothing else
    differed. The ES5 form is kept because that is what the rest of this codebase
    is; bom.html's comments are kept because they say what the shapes are for. */
-function renderWords(words, container, verseKey) {
+function renderWords(words, container, verseKey, punctKey) {
   var realWords = words.filter(function(w) { return w[0] !== '\u05C3'; });
   var lastRealIdx = realWords.length - 1;
   var realCount = 0;
+  /* the punctuation table's key (bom/punctuation.js): the verse's own key, or, for a lone set such as
+     1 Nephi's colophon, its container */
+  if (punctKey === undefined) punctKey = verseKey || (container && container.id ? container.id + '|1' : '');
   words.forEach(function(w, i) {
     var h = w[0], e = w[1];
     if (h === '\u05C3') return;
     var isSof = (i + 1 < words.length && words[i+1][0] === '\u05C3') || (realCount === lastRealIdx);
     var isLastWord = (realCount === lastRealIdx);
-    var el = makeWordUnit(h, e, isSof, verseKey ? verseKey + '|' + realCount : '');
+    /* no mark where the sof pasuq already ends the verse or the sentence */
+    var el = makeWordUnit(h, e, isSof, verseKey ? verseKey + '|' + realCount : '', isSof ? '' : _punctFor(punctKey, i, h));
     /* Schottenstein-style chevron between words (points left in the RTL flow). */
     var chevron = document.createElement('span');
     chevron.className = 'arr';
@@ -2689,7 +2734,7 @@ function _doRenderVerses(verseData, containerId) {
 
     var flowDiv = document.createElement('div');
     flowDiv.className = 'word-flow';
-    renderWords(v.words, flowDiv, verseKey);
+    renderWords(v.words, flowDiv, verseKey, verseKey || (containerId + '|' + (idx + 1)));
     verseDiv.appendChild(flowDiv);
 
     // Hidden English for Dual mode, populated on first activation — except

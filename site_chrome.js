@@ -724,6 +724,10 @@
     if (main) {
       if (!main.id) main.id = 'sw-main';
       if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+      /* ONE skip link (2026-12-18): the pages still carry an older one of their own in their markup, so a keyboard met
+         "Skip to content" twice on every page, and the Book of Mormon's pointed at an id that page does not have.
+         This one always has a target; the older one goes. */
+      Array.prototype.forEach.call(document.querySelectorAll('a.skip-link'), function (a) { if (a.parentNode) a.parentNode.removeChild(a); });
       var skip = document.createElement('a');
       skip.className = 'sw-skip';
       skip.href = '#' + main.id;
