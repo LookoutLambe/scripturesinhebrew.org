@@ -30,7 +30,7 @@
   function shelfName(long) {
     var e = window.SW_EDITION;
     if (e) return long ? e.name : e.short;
-    return long ? 'Scriptures in Hebrew' : 'Standard Works';
+    return 'Scriptures in Hebrew';   // one name, long or short (2026-12-20: the short one was still "Standard Works", half of the old name)
   }
   /* THE ONE NAME (user, 2026-10-27: "pick whats best for the brand"):
      Scriptures in Hebrew, and in Hebrew the whole of it, כתבי הקודש בעברית (the user, 2026-12-17: "the top bar should

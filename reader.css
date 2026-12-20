@@ -3619,6 +3619,9 @@ body.dual-mode .chapter-heading > .heading-flow { order: 2; flex: 55 1 0; direct
   .sw-front .tr-sec-head::before { transition: none; }
 }
 .sw-front .tr-sec-head:hover .tr-sec-title { color: var(--accent-deep); }
+/* The section titles are headings (h3) since 2026-12-20, so a search engine and a screen reader find the questions
+   as questions. Their type is .tr-sec-title's, below, as it was the spans'; only the heading's own margin is taken off. */
+.sw-front .tr-sec-head h3.tr-sec-title { margin: 0; }
 .sw-front .tr-sec-head:focus-visible {
   outline: 2px solid var(--accent-deep); outline-offset: 2px; border-radius: 4px;
 }

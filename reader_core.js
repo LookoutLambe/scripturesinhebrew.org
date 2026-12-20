@@ -77,13 +77,23 @@ function findBook(prefix) {
 
   // A volume whose landing/panels have their own shape (D&C section grids,
   // JST selections) supplies READER.buildPages and skips the book-based canon.
-  if (window.READER.buildPages) { window.READER.buildPages(mainContent, landingPanel); return; }
+  /* ONE h1 TO A PAGE: see where the landing is drawn below. A volume that draws its own (buildPages: the D&C) is done here. */
+  function swOneH1(panel) {
+    var t = document.getElementById('main-book-title');
+    if (!t || t.tagName !== 'H1' || !panel || !panel.querySelector('h1.hero-lis-name')) return;
+    var d = document.createElement('div');
+    for (var i = 0; i < t.attributes.length; i++) d.setAttribute(t.attributes[i].name, t.attributes[i].value);
+    d.setAttribute('role', 'heading'); d.setAttribute('aria-level', '1');
+    while (t.firstChild) d.appendChild(t.firstChild);
+    t.parentNode.replaceChild(d, t);
+  }
+  if (window.READER.buildPages) { window.READER.buildPages(mainContent, landingPanel); swOneH1(landingPanel); return; }
 
-  /* The shelf this volume sits on: the website's Standard Works, or the app's
+  /* The shelf this volume sits on: the website (Scriptures in Hebrew), or the app's
      edition (SW_EDITION: the Hebrew Bible app), whose bar already names it and
      whose landing this page may be (SW_EDITION.home). */
   var edition = window.SW_EDITION;
-  var shelf = edition ? '' : 'Standard Works';
+  var shelf = edition ? '' : 'Scriptures in Hebrew';   // the site's one name (2026-12-20: "Standard Works" was half of the old one)
   var R = window.READER;
   var selfPage = location.pathname.split('/').pop() || '';
 
@@ -211,6 +221,10 @@ function findBook(prefix) {
     landingHtml += '<div class="landing-back"><a href="' + home + '">← ' + (edition ? edition.short : 'Scriptures in Hebrew') + ' Home</a></div>';
   }
   landingPanel.innerHTML = landingHtml;
+  /* ONE h1 TO A PAGE. Where the landing's name is drawn here (the Old and New Testaments), the page's own HTML still
+     carries the book title as its h1, for a reader of the bare HTML; once the landing's h1 stands, that one steps down
+     to a heading by role, as it already is in the four pages whose landing is written in their HTML (2026-12-20). */
+  swOneH1(landingPanel);
   // The volume's prose is real markup in the page, not a string in the READER
   // config: it can be edited as prose, and a crawler that runs none of this
   // still reads it. It sits outside the landing panel in the source because
