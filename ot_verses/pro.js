@@ -487,7 +487,7 @@ var pro_ch15Verses = [
   { num:"כא", words:[["אִוֶּלֶת","foolishness"],["שִׂמְחָה","joy"],["לַחֲסַר־לֵב","to him who lacks sense"],["וְאִישׁ","but a man of"],["תְּבוּנָה","understanding"],["יְיַשֶּׁר־לָכֶת","walks straight"],["׃",""]] },
   { num:"כב", words:[["הָפֵר","fail"],["מַחֲשָׁבוֹת","purposes"],["בְּאֵין","without"],["סוֹד","counsel"],["וּבְרֹב","but with many"],["יוֹעֲצִים","counselors"],["תָּקוּם","they are established"],["׃",""]] },
   { num:"כג", words:[["שִׂמְחָה","joy"],["לָאִישׁ","to the man"],["בְּמַעֲנֵה־פִיו","in the answer of his mouth"],["וְדָבָר","and a word"],["בְּעִתּוֹ","in its time"],["מַה־טּוֹב","how good"],["׃",""]] },
-  { num:"כד", words:[["אֹרַח","the path of"],["חַיִּים","life"],["לְמַעְלָה","upward"],["לְמַשְׂכִּיל","for the prudent"],["לְמַעַן","so that"],["סוּר","he may turn from"],["מִשְּׁאוֹל","from Sheol"],["מָטָּה","below"],["׃",""]] },
+  { num:"כד", words:[["אֹרַח","the path of"],["חַיִּים","life"],["לְמַעְלָה","upward"],["לְמַשְׂכִּיל","for the prudent"],["לְמַעַן","so that"],["סוּר","he may turn"],["מִשְּׁאוֹל","from Sheol"],["מָטָּה","below"],["׃",""]] },
   { num:"כה", words:[["בֵּית","the house of"],["גֵּאִים","the proud"],["יִסַּח","tears down"],["יְהוָה","the LORD"],["וְיַצֵּב","but He establishes"],["גְּבוּל","the boundary of"],["אַלְמָנָה","a widow"],["׃",""]] },
   { num:"כו", words:[["תּוֹעֲבַת","an abomination to"],["יְהוָה","the LORD"],["מַחְשְׁבוֹת","the thoughts of"],["רָע","evil"],["וּטְהֹרִים","but pure"],["אִמְרֵי־נֹעַם","pleasant words"],["׃",""]] },
   { num:"כז", words:[["עֹכֵר","he who troubles"],["בֵּיתוֹ","his house"],["בּוֹצֵעַ","one greedy for"],["בָּצַע","gain"],["וְשׂוֹנֵא","but he who hates"],["מַתָּנֹת","bribes"],["יִחְיֶה","he shall live"],["׃",""]] },
