@@ -203,6 +203,10 @@
     hidden.id = 'sw-chrome-nav-hidden';
     hidden.className = 'sw-chrome-nav-hidden';
     hidden.setAttribute('aria-hidden', 'true');
+    /* and inert (2026-12-24): it was hidden from a screen reader yet its home link, its arrows and its text-size
+       buttons could still take the keyboard's focus, which is a fault in its own right (a hidden thing that can be
+       focused). The scripts that press these buttons for the bar still can: inert stops a person, not a .click(). */
+    hidden.setAttribute('inert', '');
     document.body.appendChild(hidden);
     return hidden;
   }

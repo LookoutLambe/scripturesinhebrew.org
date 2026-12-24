@@ -668,6 +668,7 @@ function _injectChapterHeading(chapId) {
                   var harr = document.createElement('span');
                   harr.className = 'arr';
                   harr.innerHTML = '<span class="arr-hw">\u200B</span><span class="arr-tl">\u2039</span><span class="arr-gl">\u2039</span>';
+                  harr.setAttribute('aria-hidden', 'true');   // an ornament, as in the verses (reader_surface.js)
                   hgrp.appendChild(harr);
                   appendWordGroup(hf, hgrp);
                 }

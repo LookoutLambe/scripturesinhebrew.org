@@ -25,6 +25,17 @@ html:has(link[href*="site_chrome.css"]) .page,
 html:has(link[href*="site_chrome.css"]) #main-content {
   padding-top: calc(var(--sw-chrome-h, 58px) + env(safe-area-inset-top, 0px));
 }
+/* THE PAGE STARTS WHERE IT WILL STAND (2026-12-24). The bar is built by script. Until it was, a page that is not a
+   reader kept room for the bar alone (56px), and when the bar came with its study row the whole page slid down the
+   row's height in front of the reader: 49px on a touch screen, 45 with a mouse, on the home page and every study page
+   (a layout shift of 0.041 on a phone). Such a page (html.sw-study-bar, set in the head by sw_route.js) keeps room for
+   the bar WITH its row from the first paint. The numbers are the bar's own 56 and the row's: .sw-study a min-height
+   (40, or 44 on a touch screen) + its 4px margin + its 1px line; the short sideways phone has no row and a 46px bar
+   (the rule at the foot of this file). Once the bar is built its measured height takes over, the same number.
+   tools/tests/test_page_stands_still.js holds this. */
+html.sw-study-bar { --sw-chrome-h: 101px; }
+@media (pointer: coarse) { html.sw-study-bar { --sw-chrome-h: 105px; } }
+@media (orientation: landscape) and (max-height: 460px) { html.sw-study-bar { --sw-chrome-h: 46px; } }
 
 /* Shared site header — menu · home · כתבי הקודש / The Holy Scriptures · size · dark */
 

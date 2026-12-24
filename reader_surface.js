@@ -1352,7 +1352,8 @@ function _hwHtml(h, wid, pm) {
 /* MODERN PUNCTUATION (bom/punctuation.js, his word 2026-12-19: "i like all these changes plus the
    punctuations... lets use it for the website"). The comma, colon or period an Israeli reader expects is
    shown after the word on the Hebrew line, in the same run of text as the word (nothing inside a word
-   splits it). It is DISPLAY ONLY: data-h stays the bare word, and the word card, the search, the
+   splits it). Since 2026-12-24 the marks are graded as sentences are: a semicolon or a full stop inside a verse
+   where a new sentence or a strong turn begins, and ? or ! on a verse's last word (_punctAtSof). It is DISPLAY ONLY: data-h stays the bare word, and the word card, the search, the
    read-aloud and the cross-references read that; data-pm carries the mark so a redraw keeps it.
    window.SW_PUNCT[key] = "i<mark><check> ...": key is the verse's verseKey, or containerId|position where
    a set has none (front matter, colophons); i is the word's index in the verse's words (sof pasuq
@@ -1376,6 +1377,10 @@ function _punctFor(pkey, i, h) {
   if (!e || h.replace(/[^\u05D0-\u05EA]/g, '').slice(-2) !== e.chk) return '';
   return e.k != null ? e.k + '|' + e.mark : e.mark;
 }
+/* BEFORE A SOF PASUQ ONLY ? AND ! ARE SHOWN (2026-12-24, his word on the sample of 1 Nephi 1: "do it i love it"). The sof
+   pasuq is the verse's full stop, so a comma, a colon, a semicolon or a full stop set on that word is not drawn; a question
+   or an exclamation keeps its sign, and the sof pasuq follows it: 1 Nephi 2:9, 3:31. */
+function _punctAtSof(pm) { return /^(?:\d+\|)?[?!]+$/.test(pm || '') ? pm : ''; }
 function _punctApply(h, pm) {
   if (!pm) return h;
   var bar = pm.indexOf('|');
@@ -1594,11 +1599,13 @@ function renderWords(words, container, verseKey, punctKey) {
     if (h === '\u05C3') return;
     var isSof = h.indexOf('\u05C3') >= 0 || (i + 1 < words.length && words[i+1][0] === '\u05C3') || (realCount === lastRealIdx);   // its own cell, the next one, or the verse's end
     var isLastWord = (realCount === lastRealIdx);
-    /* no mark where the sof pasuq already ends the verse or the sentence */
-    var el = makeWordUnit(h, e, isSof, verseKey ? verseKey + '|' + realCount : '', isSof ? '' : _punctFor(punctKey, i, h));
+    /* where the sof pasuq already ends the verse or the sentence, only a question or an exclamation keeps its sign */
+    var pm = _punctFor(punctKey, i, h);
+    var el = makeWordUnit(h, e, isSof, verseKey ? verseKey + '|' + realCount : '', isSof ? _punctAtSof(pm) : pm);
     /* Schottenstein-style chevron between words (points left in the RTL flow). */
     var chevron = document.createElement('span');
     chevron.className = 'arr';
+    chevron.setAttribute('aria-hidden', 'true');   // an ornament: read aloud it was "single left-pointing angle quotation mark" after every word (2026-12-24)
     var sym = isLastWord ? '\u00ab' : '\u2039';
     chevron.innerHTML = /* .arr-pl mirrors the Paleo line as .arr-hw mirrors the Hebrew */ '<span class="arr-hw">\u200B</span><span class="arr-pl">\u200B</span><span class="arr-tl">' + sym + '</span><span class="arr-gl">' + sym + '</span>';
     /* ONE ENGLISH UNDER A PHRASE (interlinear_gloss.js phraseTail): an idiom's first word carries the English and
@@ -2760,6 +2767,10 @@ function _doRenderVerses(verseData, containerId) {
         if (ownNum > 0) shownNum = ownNum;
       }
       arabicNum.textContent = shownNum;
+      /* A VERSE IS A GROUP WITH A NAME (2026-12-24): its words are buttons, and to a screen reader or to anything that
+         reads the page as a tree they ran on from one verse into the next with a bare "א1" between them. */
+      verseDiv.setAttribute('role', 'group');
+      verseDiv.setAttribute('aria-label', (window.SW_UI ? window.SW_UI.t('Verse') : 'Verse') + ' ' + shownNum);
     }
     numDiv.appendChild(arabicNum);
     verseDiv.appendChild(numDiv);

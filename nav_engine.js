@@ -344,10 +344,11 @@ window.swInEdition = function (vol) {
               ch: 1, chId: book.prefix + '1'
             });
           } else {
+            var od = /^OD (\d+)$/.exec(book.en || '');   // an Official Declaration is found by its full name too
             _searchIndex.push({
               en: book.en, heb: book.heb, vol: vk,
               volName: vol.name, page: vol.page, prefix: book.prefix,
-              ch: book.ch, id: book.id
+              ch: book.ch, id: book.id, alt: od ? 'official declaration ' + od[1] : ''
             });
           }
         });
@@ -356,6 +357,39 @@ window.swInEdition = function (vol) {
   })();
 
   // ── Search ──
+  /* THE CHAPTER A SEARCH HIT OPENS (2026-12-24): ONE HOME. The home page and the reader's own search each worked out
+     a hit's chapter for themselves, and each got some wrong: the home page put a second "-ch" into 1 Nephi's chapters
+     (they are ch1..ch22) and opened the title page; both numbered a Joseph Smith Translation chapter by its place in
+     the file list, so "Genesis 9" opened the ninth excerpt (Genesis 18); and a number typed after "D&C" was hung on
+     every section ("D&C 1 76"). chapterIdOf() gives the chapter's id, or '' when the entry has no such chapter. */
+  function chapterIdOf(entry, n) {
+    if (!entry) return '';
+    if (entry.chId) return entry.chId;                       // a section: the entry is the place
+    n = +n || 0; if (n < 1) return '';
+    if (entry.vol === 'jst') {                               // its files are numbered by position, its chapters by the Bible's own number
+      var map = window.SW_ROUTE_MAP, books = map && map.vols && map.vols.jst && map.vols.jst.books, i, j, id;
+      if (!books) return n <= (entry.ch || 1) ? entry.prefix + n : '';   // (no map: the file's place, as before)
+      for (i = 0; i < books.length; i++) for (j = 0; j < books[i][1].length; j++) {
+        id = String(books[i][1][j][0]);
+        if (books[i][1][j][1] === n && id.indexOf(entry.prefix) === 0 && /^\d+$/.test(id.slice(entry.prefix.length))) return id;
+      }
+      return '';
+    }
+    return n <= (entry.ch || 1) ? entry.prefix + n : '';
+  }
+  /* what a link to the entry alone opens: its first chapter */
+  function firstChapterIdOf(entry) {
+    if (!entry) return '';
+    if (entry.chId) return entry.chId;
+    if (entry.vol === 'jst') {
+      var map = window.SW_ROUTE_MAP, books = map && map.vols && map.vols.jst && map.vols.jst.books || [], i, j, id;
+      for (i = 0; i < books.length; i++) for (j = 0; j < books[i][1].length; j++) {
+        id = String(books[i][1][j][0]);
+        if (id.indexOf(entry.prefix) === 0 && /^\d+$/.test(id.slice(entry.prefix.length))) return id;
+      }
+    }
+    return entry.prefix + '1';
+  }
   function searchBooks(query) {
     if (!query || query.length < 1) return [];
     var q = query.toLowerCase().trim();
@@ -364,19 +398,41 @@ window.swInEdition = function (vol) {
     var bookQ = refMatch ? refMatch[1] : q;
     var chNum = refMatch && refMatch[2] ? parseInt(refMatch[2], 10) : 0;
     var verseNum = refMatch && refMatch[3] ? parseInt(refMatch[3], 10) : 0;
+    var bare = bookQ.replace(/[.\s]/g, '');
 
     var results = [];
     _searchIndex.forEach(function(entry) {
-      var enLower = entry.en.toLowerCase();
-      var score = 0;
-      if (enLower === q) score = 101;              // the whole query is this entry's name ("D&C 121" is section 121, not section 1)
-      else if (enLower === bookQ) score = 100;
-      else if (enLower.indexOf(bookQ) === 0) score = 80;
-      else if (enLower.indexOf(bookQ) >= 0) score = 60;
-      else if (entry.heb.indexOf(q) >= 0) score = 70;
-      if (score > 0) {
-        results.push({ entry: entry, score: score, chNum: chNum, verseNum: verseNum });
+      var names = [entry.en.toLowerCase()], score = 0, ch = chNum, v = verseNum, k, enLower, unit, id = '';
+      if (entry.alt) names.push(entry.alt);
+      for (k = 0; k < names.length && !score; k++) {
+        enLower = names[k];
+        /* AN ENTRY THAT IS ITSELF A NUMBERED PLACE (a section "D&C 76", a declaration "OD 1"): a number typed after its
+           name is ITS number, so only that one answers, under its own name; what follows is a verse. Without a number
+           ("d&c") the sections answer in their order, as before. */
+        unit = entry.ch === 1 ? /^(.*\S)\s+(\d+)$/.exec(enLower) : null;
+        if (unit) {
+          if (enLower === q) { score = 101; ch = 0; }
+          else if (enLower === bookQ) { score = 101; v = verseNum || chNum; ch = 0; }      // "d&c 76 22"
+          else if (chNum) {
+            if (+unit[2] === chNum && (unit[1].indexOf(bookQ) === 0 || (entry.chId && /^(d&c|dc|doctrineandcovenants|section|sec)$/.test(bare)))) { score = 101; ch = 0; }
+          }
+          else if (enLower.indexOf(bookQ) === 0) score = 80;
+          else if (enLower.indexOf(bookQ) >= 0) score = 60;
+          continue;
+        }
+        if (enLower === q) score = 101;
+        else if (enLower === bookQ) score = 100;
+        else if (enLower.indexOf(bookQ) === 0) score = 80;
+        else if (enLower.indexOf(bookQ) >= 0) score = 60;
       }
+      if (!score && entry.heb.indexOf(q) >= 0) score = 70;
+      if (!score) return;
+      if (ch) {
+        id = chapterIdOf(entry, ch);
+        if (!id) { if (entry.vol === 'jst') return; ch = 0; v = 0; }   // a chapter the translation has no excerpt of is not offered; a chapter a book does not have is not named
+      } else if (entry.chId) id = entry.chId;
+      results.push({ entry: entry, score: score, chNum: ch, verseNum: v, chId: id, openId: id || firstChapterIdOf(entry),
+                     label: entry.en + (ch ? ' ' + ch : '') });
     });
     results.sort(function(a, b) { return b.score - a.score; });
     return results.slice(0, 8);
@@ -1507,8 +1563,7 @@ window.swInEdition = function (vol) {
     results.forEach(function(r, idx) {
       var div = document.createElement('div');
       div.className = 'nav-search-result';
-      var label = r.entry.en;
-      if (r.chNum && r.chNum <= r.entry.ch) label += ' ' + r.chNum;
+      var label = r.label;   // (searchBooks names the hit: the chapter only where the book has it)
       div.innerHTML = '<span><span class="sr-name">' + label + '</span><span class="sr-vol"> ' + r.entry.volName + '</span></span><span class="sr-heb">' + r.entry.heb + '</span>';
       div.onclick = function() { executeSearchResult(r); };
       _searchResults.appendChild(div);
@@ -1621,16 +1676,9 @@ window.swInEdition = function (vol) {
   }
 
   function executeSearchResult(r) {
-    var chNum = r.chNum || 1;
-    if (chNum > r.entry.ch) chNum = r.entry.ch;
-    // If user typed a chapter number, jump there. Otherwise focus the book’s chapters.
-    if (r.entry.isSection) {
-      navigateToChapter(r.entry.vol, r.entry.chId, null, r.verseNum || 0);
-      return;
-    }
-    if (r.chNum) {
-      var chId = r.entry.prefix + chNum;
-      navigateToChapter(r.entry.vol, chId, null, r.verseNum || 0);
+    // If user typed a chapter number (or the hit is a section), jump there. Otherwise focus the book’s chapters.
+    if (r.chId) {                                  // (the chapter's id is searchBooks' to give: THE CHAPTER A SEARCH HIT OPENS)
+      navigateToChapter(r.entry.vol, r.chId, null, r.verseNum || 0);
       return;
     }
     // Focus the selected book so only its chapter grid shows.
@@ -2888,10 +2936,30 @@ window.swInEdition = function (vol) {
     if (label && label.nextSibling) head.insertBefore(tools, label.nextSibling);
     else if (label) head.appendChild(tools);
     else head.insertBefore(tools, head.firstChild);
+    addPassageLine(head, tools, id);
     if (summaries) tools.appendChild(summaryToggle(open));
     var key = addMarksKey(head, tools);
     var colophon = summaries && panel.querySelector(':scope > .colophon');
     if (colophon) head.insertBefore(colophon, key.nextSibling);
+  }
+
+  /* THE LINE TO THE PASSAGE (2026-12-24). Whoever looks for the Lord's Prayer comes to Matthew 6, verse 1, and nothing
+     said where in it the prayer is. One line under the chapter's plate names it and goes there. The chapters and their
+     lines are in the route map (tools/named_chapters.js); on the website alone, where people come from a search. */
+  function addPassageLine(head, before, id) {
+    var R = window.SWRoute, at = R && R.at ? R.at(id) : null; if (!at) return;
+    var p = document.createElement('p'), a = document.createElement('a');
+    p.className = 'sw-at'; a.href = R.pathFor(R.vol, id, false); a.setAttribute('data-sw-v', at[1]); a.textContent = at[0];
+    a.addEventListener('click', function (e) {          // the passage comes up under the bar, all of it, not its first verse to the middle of the screen
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var panel = document.getElementById('panel-' + id), bc = typeof getBookChapter === 'function' ? getBookChapter(id) : null;
+      var v = panel && ((bc && panel.querySelector('[data-verse-key="' + bc.book + '|' + bc.chapter + '|' + at[1] + '"]')) || panel.querySelectorAll('.verse')[at[1] - 1]);
+      if (!v) return;
+      e.preventDefault();
+      window.scrollTo({ top: v.getBoundingClientRect().top + window.pageYOffset - 66, behavior: window.swScrollBehavior || 'smooth' });
+      if (R.stampVerse) R.stampVerse(at[1]);
+    });
+    p.appendChild(a); head.insertBefore(p, before);
   }
 
   function summaryToggle(open) {
@@ -3040,6 +3108,7 @@ window.swInEdition = function (vol) {
     setDockNavButtonLabels(dockNext, '\u05D4\u05D1\u05D0', 'Next', nextLabel, hereLabel);
     syncChapterCenterBtn(hereLabel);
     try { syncChapterEnd(prevLabel, nextLabel, dockPrev.disabled, dockNext.disabled); } catch (eEnd) {}
+    try { syncAbout(); } catch (eAbout) {}
   }
 
   /* THE FOOT OF A CHAPTER (his word 2026-12-02, "lets do 1-5"). After the last
@@ -3083,6 +3152,23 @@ window.swInEdition = function (vol) {
     end.hidden = false;
     if (end.parentNode !== panel || panel.lastElementChild !== end) panel.appendChild(end);
   }
+
+  /* THE PASSAGE PEOPLE COME FOR (2026-12-24, tools/named_chapters.js): its Hebrew, its sound and its English, and what
+     they ask about it, under the last verse and over Next and Previous. The words are the plain page's own (sw_route.js
+     aboutOf), so what a search engine reads and what a reader reads are the same. One element, moved to whichever
+     chapter is showing, hidden where there is nothing to say. */
+  function syncAbout() {
+    var id = getCurrentChapterId(), panel = id ? document.getElementById('panel-' + id) : null;
+    var box = document.getElementById('sw-about'), end = document.getElementById('sw-chapter-end');
+    var html = panel && window.SWRoute && SWRoute.about && !(_config && _config.hub) ? SWRoute.about(id) : '';
+    if (!html) { if (box) box.hidden = true; return; }
+    if (!box) { box = document.createElement('section'); box.id = 'sw-about'; box.className = 'sw-about'; box.lang = 'en'; box.dir = 'ltr'; }
+    if (box._html !== html) { box.innerHTML = box._html = html; box.setAttribute('aria-label', (box.querySelector('h2') || box).textContent); }
+    box.hidden = false;
+    if (end && end.parentNode !== panel) end = null;
+    if (box.parentNode !== panel || box.nextElementSibling !== end) panel.insertBefore(box, end);
+  }
+  window.addEventListener('sw-about', function () { try { syncAbout(); } catch (e) {} });   // the plain page of a chapter just turned to has come
 
   function hookDockChapterNavSync() {
     if (window._swDockNavHooked) return;
@@ -3605,11 +3691,15 @@ window.swInEdition = function (vol) {
     } catch (e) { return; }
     var sheet = document.createElement('div');
     sheet.id = 'sw-first-run';
-    sheet.setAttribute('role', 'dialog');
-    sheet.setAttribute('aria-modal', 'true');
+    /* A STRIP UNDER THE TEXT (his ruling, 2026-12-24). It was a box in the middle of the screen over the chapter, a
+       third to two thirds of a phone, and modal. It is a strip at the foot now: the same three choices, the chapter
+       above it readable and tappable, so it is a region of the page and not a dialog, and takes no focus from the
+       reader. Its close button, like Escape, keeps the view already on the page. Its look is nav_engine.css. */
+    sheet.setAttribute('role', 'region');
     sheet.setAttribute('aria-labelledby', 'sw-fr-title');
     sheet.innerHTML =
       '<div class="sw-fr-card">' +
+        '<button type="button" class="sw-fr-close" aria-label="' + T('Close') + '">\u00D7</button>' +
         '<h2 id="sw-fr-title">' + T('How will you read?') + '</h2>' +
         '<button type="button" class="sw-fr-opt" data-view="inter"><b>' + T('I\u2019m learning Hebrew') + '</b>' +
           '<span>' + T('Every word with its sound and its meaning under it') + '</span></button>' +
@@ -3620,6 +3710,7 @@ window.swInEdition = function (vol) {
         '<p class="sw-fr-note">' + T(window.swInApp && window.swInApp() ? 'You can change this any time in Settings.' : 'You can change this any time under Aa.') + '</p>' +
       '</div>';
     sheet.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.sw-fr-close')) { putAway(); return; }
       var opt = e.target.closest && e.target.closest('.sw-fr-opt');
       if (!opt) return;
       var view = opt.getAttribute('data-view'), learn = view === 'inter';
@@ -3640,9 +3731,19 @@ window.swInEdition = function (vol) {
       press('btn-nikkud', false);
       sheet.remove();
     });
+    /* Escape puts it away from anywhere on the page, with the view already on the page (the word-by-word one),
+       remembered like any other choice so it is not asked again. It is not modal: Tab goes where Tab goes. */
+    function putAway() {
+      try { localStorage.setItem(FIRST_RUN_KEY, 'learning'); } catch (e4) {}
+      sheet.remove(); document.removeEventListener('keydown', onKey, true);
+    }
+    function onKey(e) {
+      if (!sheet.parentNode) { document.removeEventListener('keydown', onKey, true); return; }
+      var k = e.key || '';
+      if (k === 'Escape' || k === 'Esc') { e.preventDefault(); putAway(); }
+    }
+    document.addEventListener('keydown', onKey, true);
     document.body.appendChild(sheet);
-    var first = sheet.querySelector('.sw-fr-opt');
-    if (first) try { first.focus(); } catch (e3) {}
   }
 
   /* ── A REFERENCE IS A PLACE (the redesign, 2026-10-28) ────────────────

@@ -33,9 +33,13 @@
   /* Each crawler by the kind of name a crawler has, never by a browser's or an app's (2026-12-22): a desktop app whose
      browser carries the app's own name, and the DuckDuckGo app ("DuckDuckGo/5"), were being handed the plain page by an
      app's name here. A crawler's name ends in "bot" or "spider", or, fetching a page for a person, is "<Name>-User/".
-     Google's testing tools call themselves an inspection tool and must be shown what its crawler is shown. */
-  var CRAWLER = /bot\b|crawl|spider|slurp|mediapartners|inspectiontool|lighthouse|bingpreview|facebookexternalhit|embedly|quora link preview|whatsapp|telegrambot|discordbot|applebot|yandex|semrush|ahrefs|-user\/|bytespider|ccbot|amazonbot/i;
-  var crawler = CRAWLER.test((W.navigator && W.navigator.userAgent) || '');
+     Google's testing tools call themselves an inspection tool and must be shown what its crawler is shown.
+     A speed test (Lighthouse, PageSpeed Insights) is not a crawler: it measures what a reader gets, so it gets the
+     reader. It was named here until 2026-12-24 and was shown the plain page, 1.1 s, while a phone waited 7.8 s. */
+  var CRAWLER = /bot\b|crawl|spider|slurp|mediapartners|inspectiontool|bingpreview|facebookexternalhit|embedly|quora link preview|whatsapp|telegrambot|discordbot|applebot|yandex|semrush|ahrefs|-user\/|bytespider|ccbot|amazonbot/i;
+  /* (a phone maker's name is not a crawler's: "CUBOT KINGKONG 9" ends a word in "bot". The name is taken out before the
+     test, not written into the pattern as a lookbehind, which Safari before 16.4 cannot parse: 2026-12-24) */
+  var crawler = CRAWLER.test(((W.navigator && W.navigator.userAgent) || '').replace(/\bcubot\b/ig, ''));
 
   var byId = {}, byPath = {}, bySlug = {}, label = {};
   Object.keys(M).forEach(function (v) {
@@ -44,22 +48,29 @@
     Object.keys(vol.legacy || {}).forEach(function (h) { label[v][vol.legacy[h]] = h; });
   });
 
+  /* TWO TREES, ONE SHAPE (his words, 2026-12-24: "i dont want it to state /he it needs to be like the others"; "hebrew
+     only youre going to have to find something else for that"). The English reader's pages are under /hebrew/, the
+     Hebrew reader's under /ivrit/ (עברית), each <volume>/index.html and <volume>/<book>/<n>.html. Until that day the
+     Hebrew pages sat inside the English tree (<volume>/he.html, <book>/he/<n>.html): those addresses hold forwarding
+     pages now and are no reader's. A volume has a Hebrew side where the map gives it "he" (any value: the map still
+     names the old landing file there, so a copy of the older router kept by a browser lands on a forwarding page). */
+  var TREE = { en: '/hebrew/', he: '/ivrit/' };
   /* the address of a chapter (or of the volume's own page: id 'landing'); null where there is none */
   function pathFor(v, id, he) {
     var vol = M[v]; if (!vol) return null;
-    if (!id || id === 'landing') return '/hebrew/' + vol.slug + '/' + (he && vol.he ? vol.he : 'index.html');
+    var root = (he && vol.he ? TREE.he : TREE.en) + vol.slug + '/';
+    if (!id || id === 'landing') return root + 'index.html';
     var c = byId[v][id]; if (!c) return null;
-    return '/hebrew/' + vol.slug + '/' + c[0] + '/' + (he && vol.he ? 'he/' : '') + c[1] + '.html';
+    return root + c[0] + '/' + c[1] + '.html';
   }
   /* what an address is: {vol, id, he}; null for an address that is no reader's (the home page, a book's page) */
   function fromPath(p) {
-    var m = String(p || '').match(/^\/hebrew\/([a-z0-9-]+)\/(.*)$/); if (!m) return null;
-    var v = bySlug[m[1]], rest = m[2]; if (!v) return null;
-    if (rest === '' || rest === 'index.html') return { vol: v, id: 'landing', he: false };
-    if (M[v].he && rest === M[v].he) return { vol: v, id: 'landing', he: true };
-    var c = rest.match(/^([a-z0-9-]+)\/(he\/)?(\d+)\.html$/); if (!c) return null;
-    var id = byPath[m[1] + '/' + c[1] + '/' + c[3]]; if (!id) return null;
-    return { vol: v, id: id, he: !!c[2] };
+    var m = String(p || '').match(/^\/(hebrew|ivrit)\/([a-z0-9-]+)\/(.*)$/); if (!m) return null;
+    var he = m[1] === 'ivrit', v = bySlug[m[2]], rest = m[3]; if (!v || (he && !M[v].he)) return null;
+    if (rest === '' || rest === 'index.html') return { vol: v, id: 'landing', he: he };
+    var c = rest.match(/^([a-z0-9-]+)\/(\d+)\.html$/); if (!c) return null;
+    var id = byPath[m[2] + '/' + c[1] + '/' + c[2]]; if (!id) return null;
+    return { vol: v, id: id, he: he };
   }
   /* an address of the old kind, after its #: the chapter, the verse (&v=5 or :5) and "start reading aloud" */
   function parseLegacy(raw) {
@@ -85,6 +96,10 @@
   var here = (W.SW_ROUTE && W.SW_ROUTE.vol) ? { vol: W.SW_ROUTE.vol, id: W.SW_ROUTE.id, he: !!W.SW_ROUTE.he } : fromPath(L.pathname);
   var vol = here ? here.vol : null;
   if (!vol) Object.keys(M).forEach(function (v) { if (new RegExp('(^|/)' + M[v].page.replace(/\./g, '\\.') + '$').test(L.pathname || '')) vol = v; });
+  /* A PAGE THAT IS NOT A READER SAYS SO BEFORE IT IS DRAWN (2026-12-24): its bar will carry the study row, and
+     site_chrome.css keeps room for the bar with that row from the first paint (THE PAGE STARTS WHERE IT WILL STAND).
+     The website only: an app's edition has no such row. */
+  if (mode === 'path' && !vol && !W.SW_EDITION && W.document && W.document.documentElement && W.document.documentElement.classList) W.document.documentElement.classList.add('sw-study-bar');   // (W.document: this file's own name for it is given further down)
   var he = !!(here && here.he);
 
   /* a link to a chapter: the plain address on the website; in the apps the volume's page and its hash, as before */
@@ -134,19 +149,198 @@
     at += headPart.match(/<head[^>]*>/i)[0].length;
     return headPart.slice(0, at) + '<base href="' + base + '">' + own + (cur ? '<script>document.documentElement.classList.add("sw-boot")<\/script>' : '') + headPart.slice(at) + rest;
   }
+  /* ---------- WORDS AT ONCE (his ruling, 2026-12-24) ----------
+     The chapter's text is in the page that arrives first, 1.2 s on a slow phone, and it was hidden until the reader was
+     ready, at 7 to 8 s. It shows at once now (html.sw-first: the first view, hebrew/static.css, the page dressed as the
+     reader will show it), the reader is built behind it, and takes its place when it has drawn the chapter.
+     Unhiding the text is not enough. The reader's page is written over this one, and with that the words were gone
+     again after a fifth of a second, for five seconds: a better score and a worse page. So the words are taken along:
+     holdWords() makes a copy as the page is about to be written over, hold() puts it on the new page before anything
+     else of it is drawn, and it lifts when the reader has revealed the chapter (html.sw-boot goes). Who has scrolled
+     meanwhile keeps the verse he was at. tools/tests/test_words_at_once.js films it. */
+  var held = null, wanted = 0, early = null;                    // early: a word tapped before the reader was there
+  function kept1(k) { try { return W.localStorage.getItem(k); } catch (e) { return null; } }
+  function firstLook(v) {
+    var view = kept1(v + '-view-mode'), theme = kept1('sw-theme-mode') || (kept1('sw-dark') === '1' ? 'dark' : ''), c = ['sw-first'];
+    if (view === 'dual' || view === 'heb') c.push('sw-first-' + view);
+    /* a newcomer is shown the sound with the words (his ruling: "the chapter's Hebrew, sound and English"), and keeps it when
+       the reader comes, or every line would move up at the hand-over; "How will you read?" then sets it as he answers.
+       Who has read here before is shown what he has chosen. */
+    if (!(kept1('sw-first-run') || kept1('sw-last-read'))) Object.keys(M).forEach(function (k) { try { if (W.localStorage.getItem(k + '-show-translit') === null) W.localStorage.setItem(k + '-show-translit', '1'); } catch (e) {} });
+    if (kept1(v + '-show-translit') === '1') c.push('sw-first-tl');
+    if (theme === 'dark' || theme === 'sepia') c.push('sw-first-' + theme);
+    if (v === 'bom' || v === 'pgp' || v === 'jst') c.push('sw-first-w');
+    return c;
+  }
+  function firstPlace(v, id) {                                   // where the reader will open: the verse the address, a link or Back asks for (startReader has read it into `cur`), or the place last read
+    var D = W.document, rows = D.querySelectorAll('main > .verses > li'), n = verseOf(cur), li = n ? (D.getElementById('v' + n) || rows[n - 1]) : null, m;
+    try {
+      /* a verse's Hebrew numeral can be counted where the verses run from 1 without a gap (not an excerpt, not a heading row) */
+      if (rows.length && rows[0].id === 'v1' && rows[rows.length - 1].id === 'v' + rows.length && D.documentElement.lang !== 'he') D.documentElement.classList.add('sw-first-num');
+      /* a book opens with its name over the first chapter's plate, as in the reader */
+      var h1 = D.querySelector('main > h1'), hh = h1 && h1.querySelector('.h1he'), first = M[v].books.some(function (b) { return b[1][0] && b[1][0][0] === id; });
+      if (first && v !== 'jst' && hh) {
+        var t = D.createElement('div'), nh = D.createElement('b'), ne = D.createElement('span'), or = D.createElement('i'); t.className = 'fv-book'; nh.lang = 'he'; nh.dir = 'rtl';
+        nh.textContent = hh.textContent.replace(/\s+(\u05e4\u05e8\u05e7|\u05e1\u05e2\u05d9\u05e3|\u05d7\u05dc\u05e7)\s.*$/, ''); ne.textContent = h1.firstChild.textContent.replace(/\s+in Hebrew\s*$/, '').replace(/\s+(Section\s+)?\d+$/, ''); or.textContent = '\u2726\u2726\u2726'; or.setAttribute('aria-hidden', 'true');
+        t.appendChild(nh); t.appendChild(ne); t.appendChild(or); h1.parentNode.insertBefore(t, h1);
+      }
+      /* a short meaning keeps to one line, as in the reader (reader_surface.js: 18 letters, three words), and none takes a
+         third (interlinear_gloss.js fitGlossLines); that one is measured, so for the first screens alone */
+      var gl = Array.prototype.slice.call(D.querySelectorAll('.he i')), over = [];
+      gl.forEach(function (g) { var t = g.textContent; if (t.length <= 18 && t.split(' ').length <= 3) g.className = 'nw'; });
+      gl.slice(0, 160).forEach(function (g) { if (g.className !== 'nw' && g.offsetHeight > 46) over.push(g); });
+      over.forEach(function (g) { for (var w = g.offsetWidth, k = 0; k < 14 && g.offsetHeight > 46; k++) { w += 10; g.style.maxWidth = w + 'px'; } });
+    } catch (e) {}
+    if (li) li.scrollIntoView({ block: 'center', behavior: 'instant' });
+    else if ((m = /^(.*)\|(\d+)$/.exec(kept1(v + '-read-pos') || '')) && m[1] === id && +m[2] > 0 && rows[+m[2]]) W.scrollTo(0, rows[+m[2]].getBoundingClientRect().top + W.pageYOffset - 64);
+    wanted = Math.round(W.pageYOffset);
+  }
+  /* A VOLUME'S TITLE PAGE shows at once like a chapter (2026-12-24): under the reader's own name for it, with the place he left
+     where he has read here before, exactly as the reader's button will offer it (nav_engine.js updateContinueButton). */
+  function firstTitle(v, heUi) {
+    var D = W.document, h = D.querySelector('.tp-head h1'), a = D.querySelector('.tp-go .open'), d = null, t = a && a.querySelectorAll('b,span'), n = h && h.getAttribute('data-n'), id, p;
+    function add(tag, s) { var e = D.createElement(tag); e.textContent = s; h.appendChild(e); return e; }
+    try {
+      if (n) { h.textContent = ''; if (h.getAttribute('data-h')) add('b', h.getAttribute('data-h')); add('span', n + '\u00a0\u00b7'); h.appendChild(D.createTextNode(' ')); add('span', 'Scriptures in Hebrew'); }
+      try { d = JSON.parse(kept1('sw-last-read-' + v) || 'null'); } catch (e) {}
+      id = d && d.chapter && (d.vlabel || d.label) ? resolve(v, d.chapter) : null; p = id && pathFor(v, id, heUi);
+      if (a && p) { t[0].textContent = heUi ? '\u05d4\u05de\u05e9\u05da \u05e7\u05e8\u05d9\u05d0\u05d4' : 'Continue reading'; t[1].textContent = d.vlabel || d.label; a.setAttribute('href', p); a.removeAttribute('data-go'); if (+d.verse > 0) a.setAttribute('data-sw-v', +d.verse); }
+      else if (a) t[1].textContent = a.getAttribute('data-ref');
+      if ((n = D.querySelector('.fvx .sample a[data-ref]'))) n.textContent = n.getAttribute('data-ref');   // the reader writes the verse's reference in English
+      if (heUi) Array.prototype.forEach.call(D.querySelectorAll('.tp-toc .cells a'), function (x) { var m = /(\d+)\.html$/.exec(x.getAttribute('href')); if (m && !x.hasAttribute('data-go')) x.textContent = m[1]; });   // the reader numbers its tiles in figures
+    } catch (e) {}
+    wanted = Math.round(W.pageYOffset);
+  }
+  /* A WORD TAPPED BEFORE THE READER IS THERE is marked at once, and its card opens when the reader has come (lift, below) */
+  function onEarlyTap(e) {
+    /* on a title page: what only the reader can open (the front matter, the Pearl's introduction) opens when it has come */
+    var to = e.target && e.target.closest ? e.target.closest('[data-go]') : null;
+    if (to) { e.preventDefault(); to.classList.add('sw-tapped'); early = { go: to.getAttribute('data-go') }; return; }
+    /* the line under a chapter's plate that goes to its passage: there at once, and the reader stays there (lift) */
+    var at = e.target && e.target.closest ? e.target.closest('[data-at]') : null, r0 = at && at.getRootNode(), row = at && r0.querySelector('#v' + at.getAttribute('data-at')), dy;
+    if (row) { e.preventDefault(); dy = Math.round(row.getBoundingClientRect().top - 66); if (r0.host) r0.host.scrollTop += dy; else W.scrollBy(0, dy); return; }
+    var s = e.target && e.target.closest ? e.target.closest('.verses .he > span') : null, li = s && s.closest('li'); if (!li) return;
+    var root = s.getRootNode(), all = root.querySelectorAll('.verses > li'), was = root.querySelector('.sw-tapped'), key = lettersOf(s), k = 0, i;
+    if (was) was.classList.remove('sw-tapped'); if (was === s) { early = null; return; }
+    for (i = 0; i < s.parentNode.children.length && s.parentNode.children[i] !== s; i++) if (lettersOf(s.parentNode.children[i]) === key) k++;
+    s.classList.add('sw-tapped'); early = { row: Array.prototype.indexOf.call(all, li), word: key, nth: k };
+  }
+  function lettersOf(s) { var b = s.querySelector('b'); return String(b ? b.textContent : '').split(' ')[0].replace(/[^\u05d0-\u05ea]/g, ''); }
+  function openEarly(verses) {
+    var v = early && verses[early.row], k = 0, w = early; early = null; if (!v) return;
+    Array.prototype.some.call(v.querySelectorAll('.word-unit[data-h]'), function (u) {
+      if (u.getAttribute('data-h').replace(/[^\u05d0-\u05ea]/g, '') !== w.word || k++ < w.nth) return false;
+      W.setTimeout(function () { u.click(); }, 180); return true;
+    });
+  }
+  function holdWords(look) {                                     // (look: the classes boot() gave; the numerals' class came later)
+    var D = W.document, main = D.querySelector('main'), bar = D.querySelector('.bar'), kind = /\bvolume\b/.test(D.body.className) ? 'volume' : 'chapter', face = '', css = '', i, j, rules, box, own;
+    if (!main || !D.documentElement.attachShadow) return;        // a browser too old for it: as before, without the copy
+    for (i = 0; i < D.styleSheets.length; i++) {
+      try { rules = D.styleSheets[i].cssRules; } catch (e) { continue; }
+      for (j = 0; j < rules.length; j++) if (rules[j].type === 5) face += rules[j].cssText + '\n'; else css += rules[j].cssText + '\n';
+    }
+    /* the page's rules, for a copy that stands in a box of its own: html is the box, body the first thing in it */
+    css = css.replace(/:root\b/g, ':host').replace(/\bhtml((?:\[[^\]]*\]|\.[\w-]+)+)/g, ':host($1)').replace(/\bhtml\b(?=\s*[{,])/g, ':host').replace(/\bbody\b/g, '.sw-fb');
+    box = main.cloneNode(true); own = main.children;             // what the first view does not show is not taken along
+    Array.prototype.slice.call(box.children).forEach(function (n, k) { if (W.getComputedStyle(own[k]).display === 'none') box.removeChild(n); });
+    Array.prototype.forEach.call(box.querySelectorAll('a[href]'), function (n) { var h = n.getAttribute('href'); if (h.charAt(0) === '#') n.removeAttribute('href'); else n.setAttribute('href', new W.URL(h, D.baseURI).href); });
+    bar = bar ? bar.cloneNode(true) : null;
+    if (bar) Array.prototype.forEach.call(bar.querySelectorAll('[href],[src]'), function (n) { ['href', 'src'].forEach(function (k) { var h = n.getAttribute(k); if (h) n.setAttribute(k, new W.URL(h, D.baseURI).href); }); });
+    held = { face: face, css: css, look: (D.documentElement.className.match(/\bsw-first[\w-]*/g) || look).join(' '), lang: D.documentElement.lang || 'en', fz: D.documentElement.style.getPropertyValue('--fz'), y: Math.round(W.pageYOffset), from: wanted, title: kind === 'volume',
+      html: '<div class="sw-fb ' + kind + '">' + (bar ? bar.outerHTML : '') + box.outerHTML + '</div>' };
+  }
+  function hold() {
+    var w = held, D = W.document; held = null; if (!w || !D.head) return;
+    var root = D.documentElement, st = D.createElement('style'), h = D.createElement('div'), sr, t0 = Date.now(), done = false;
+    /* the typeface goes along, or the words would change face and back; and under the copy the reader's chapter stands at its
+       full strength from the start: its own fade begins when it is revealed (the Book of Mormon's page starts one a moment
+       later still), and with the copy lifting at the same time the page went faint for a frame */
+    st.textContent = w.face + '.chapter-panel{animation:none!important;opacity:1!important}html.sw-held body{visibility:hidden!important}'; D.head.appendChild(st);
+    /* and until then it is not drawn at all: its sheet and its bar move while they are made, and what moves under the copy is
+       counted as if the reader had seen it move (Chrome's layout shift: 0.08 on a computer) */
+    root.classList.add('sw-held');
+    h.id = 'sw-first-view'; h.className = w.look; h.lang = w.lang; if (w.fz) h.style.setProperty('--fz', w.fz);
+    ['position:fixed', 'left:0', 'right:0', 'top:0', 'bottom:0', 'display:block', 'overflow-x:hidden', 'overflow-y:auto', 'z-index:95', 'background:var(--g)', 'transition:opacity .14s ease', '-webkit-overflow-scrolling:touch', 'overscroll-behavior:contain'].forEach(function (d) { var k = d.indexOf(':'); h.style.setProperty(d.slice(0, k), d.slice(k + 1), 'important'); });
+    sr = h.attachShadow({ mode: 'open' }); sr.innerHTML = '<style>' + w.css + '</style>' + w.html;
+    root.appendChild(h); h.scrollTop = w.y; sr.addEventListener('click', onClickFirst, true); sr.addEventListener('click', onEarlyTap);
+    function rows(list) { return Array.prototype.filter.call(list, function (n) { return n.getBoundingClientRect().height > 0; }); }
+    function lift() {
+      if (done) return; done = true; root.classList.remove('sw-held');
+      try {
+        if (w.title) return leave(liftTitle());
+        var moved = Math.abs(h.scrollTop - w.from) > 6, top = 60, i, li = rows(sr.querySelectorAll('.verses > li')), at = -1, y = 0, there;
+        if (moved) for (i = 0; i < li.length; i++) { var q = li[i].getBoundingClientRect(); if (q.bottom > top + 8) { at = i; y = q.top; break; } }
+        if (moved) {
+          W.dispatchEvent(new W.Event('wheel'));                  // the reader's own "he has moved": it leaves the place alone from here
+          there = rows(D.querySelectorAll('.chapter-panel .verse'));
+          if (at >= 0 && there[at]) W.scrollBy(0, there[at].getBoundingClientRect().top - y); else if (at < 0) W.scrollTo(0, h.scrollTop);
+        }
+        if (early) openEarly(there || rows(D.querySelectorAll('.chapter-panel .verse')));
+      } catch (e) {}
+      leave();
+    }
+    function liftTitle() {                                       // who has gone down the contents stays at the chapter number he was at
+      var tiles = sr.querySelectorAll('.tp-toc .cells a'), i, q, to = null, y = 0;
+      if (h.scrollTop > 6) {
+        for (i = 0; i < tiles.length && !to; i++) { q = tiles[i].getBoundingClientRect(); if (q.top > 64) { to = tiles[i].pathname; y = q.top; } }
+        W.dispatchEvent(new W.Event('wheel')); W.scrollTo(0, h.scrollTop);
+        Array.prototype.some.call(D.querySelectorAll('.landing-sec-btn'), function (n) { if (n.pathname !== to) return false; W.scrollBy(0, n.getBoundingClientRect().top - y); return true; });
+      }
+      if (early && early.go) { var id = early.go; early = null; W.setTimeout(function () { if (typeof W.navTo === 'function') W.navTo(id); }, 0); }
+    }
+    function leave() {
+      h.style.setProperty('opacity', '0', 'important'); h.style.setProperty('pointer-events', 'none', 'important');
+      W.setTimeout(function () { if (h.parentNode) h.parentNode.removeChild(h); }, 170);
+      W.setTimeout(function () { Array.prototype.forEach.call(D.querySelectorAll('.chapter-panel.fade-in'), function (n) { n.classList.remove('fade-in'); }); if (st.parentNode) st.parentNode.removeChild(st); }, 900);
+    }
+    /* a chapter is there when the reader has revealed it; a title page when its button, its contents and the bar with its name are drawn */
+    function there() {
+      if (!w.title) return !root.classList.contains('sw-boot');
+      var b = D.getElementById('sw-chrome-chapter'); return D.readyState !== 'loading' && !!b && /\S/.test(b.textContent) && !!D.querySelector('.landing-head h1') && !!D.querySelector('.landing-sec-btn');
+    }
+    (function look() { if (done) return; if ((there() && Date.now() - t0 > 60) || Date.now() - t0 > 15000) lift(); else W.setTimeout(look, 40); })();
+  }
+  /* THE WORDS ARE SHOWN WHEN THEY HAVE THEIR TYPEFACE AND THEIR PLACES (2026-12-24). The face is inside the page's style
+     sheet, but a browser unpacks it only when the first words ask for it, a moment after they have been laid out in a
+     stand-in face: the verses then flowed again, and on a computer Joshua 2 jumped (layout shift 0.17). And what makes
+     the page stand as the reader will (firstPlace: the book's name over a first chapter, a short meaning on one line)
+     needs the whole page: on a slow line the first verses were on the screen before it had come, and 1 Nephi 1 then
+     moved down 139 px. So the face is asked for here, before there are words, and the words wait for both: some
+     milliseconds, in which they could not be read anyway (the face is font-display: block, and three seconds is how
+     long the browser itself would leave them blank for it). What is returned says the places are made. */
+  function firstWords(root) {
+    var D = W.document, all = [], wait = 2;
+    function show() { root.classList.remove('sw-face'); }
+    function one() { if (!--wait) show(); }
+    try { D.fonts.forEach(function (f) { if (/^["']?David Libre["']?$/.test(f.family) && f.status !== 'loaded') all.push(f.load()); }); } catch (e) {}
+    root.classList.add('sw-face'); W.setTimeout(show, 3000);
+    if (all.length && W.Promise) W.Promise.all(all).then(one, one); else one();
+    return one;
+  }
   function boot() {
     var r = W.SW_ROUTE, v = M[r.vol], D = W.document; if (!v) return;
-    var root = D.documentElement; root.classList.add('sw-boot-frame');
+    var root = D.documentElement, words = r.id && !r.fromAddress, look = words ? firstLook(r.vol) : ['sw-boot-frame'], fz = words ? +kept1(r.vol + '-font-size') : 0;
+    look.forEach(function (c) { root.classList.add(c); });        // the page's words show at once: a chapter's, and a volume's title page
+    if (fz >= 50 && fz <= 300 && fz !== 100 && root.style) root.style.setProperty('--fz', String(fz / 100));
+    if (words) D.addEventListener('click', onEarlyTap);
+    var placed = words ? firstWords(root) : null;
     var got = null, ready = D.readyState !== 'loading', done = false;
-    function plain() { done = true; root.classList.remove('sw-boot-frame'); }
+    function plain() { done = true; look.forEach(function (c) { root.classList.remove(c); }); }
     function go() {
       if (done || got === null || !ready) return;
       var own = ''; try { Array.prototype.forEach.call(D.querySelectorAll(OWN), function (n) { own += n.outerHTML; }); } catch (e) {}
-      var html = frame(got, v.base, own, !!r.he); if (!html) return plain();
+      var html = frame(got, v.base, (words ? '<script>window.SWRoute&&SWRoute.hold&&SWRoute.hold()<\/script>' : '') + own, !!r.he); if (!html) return plain();
+      if (words) try { aboutOf(D, L.pathname); } catch (e) {}
+      if (words) try { holdWords(look); } catch (e) { held = null; }
       done = true; r.booted = true;
       D.open(); D.write(html); D.close();
     }
-    if (!ready) D.addEventListener('DOMContentLoaded', function () { ready = true; go(); });
+    if (!ready) D.addEventListener('DOMContentLoaded', function () { ready = true; if (words) try { if (r.id === 'landing') firstTitle(r.vol, !!r.he); else firstPlace(r.vol, r.id); } catch (e) {} if (placed) placed();
+      /* never in this event itself: the browser is still finishing the page it has just read, and what it does next cancelled
+         the first script of the reader written here. Whoever had the reader's file before the end of the page (a slow line, or
+         a second visit, with the file kept) was left with the words and no reader (found 2026-12-24) */
+      W.setTimeout(go, 0); });
     W.fetch('/' + v.page, { credentials: 'same-origin' }).then(function (x) { if (!x.ok) throw 0; return x.text(); })
       .then(function (t) { got = t; go(); }).catch(plain);
     W.setTimeout(function () { if (!done && got === null) plain(); }, 8000);   // a reader that does not come: the plain page shows
@@ -290,6 +484,54 @@
 
   /* the chapter's own title, description and canonical follow the reader (what a bookmark or a share will carry) */
   var heads = {};
+  /* WHAT THE PLAIN PAGE SAYS ABOUT A CHAPTER PEOPLE LOOK FOR BY NAME (2026-12-24, tools/named_chapters.js): the passage
+     they came for and what they ask about it. A search engine reads it on the plain page, so whoever is given the
+     reader must be given it too. It is gathered here from the plain page he came to (boot), or from the one setHead
+     fetches when he turns to such a chapter, and stands at the chapter's foot (nav_engine.js syncAbout). */
+  var abouts = {};
+  function aboutOf(d, p) {
+    var box = d.querySelector('section.ca'), is = d.querySelector('.ca-is'), next = d.querySelector('.ca-next'), out, h; if (!box || !p) return;
+    out = box.cloneNode(true); h = out.querySelector('h2');
+    if (h && is) out.insertBefore(is.cloneNode(true), h.nextSibling);
+    if (next) out.appendChild(next.cloneNode(true));
+    Array.prototype.forEach.call(out.querySelectorAll('a[href]'), function (a) { a.setAttribute('href', new W.URL(a.getAttribute('href'), L.origin + p).pathname); });
+    abouts[p] = out.innerHTML;
+  }
+  /* AND ITS HEADING (2026-12-24). The plain page at a chapter's address is headed "Joshua 2 in Hebrew"; the reader at
+     the same address was headed, to a screen reader and to anything that reads a page as a tree, by the volume's
+     front-page name ("Hebrew Old Testament · Scriptures in Hebrew") or by nothing. On a chapter the reader now carries
+     the plain page's heading as its one level-one heading, read and not drawn (the eye has the bar and the chapter's
+     plate), and the front page's own heading counts as a second-level one until the reader is back on the front page. */
+  function setH1(text) {
+    try {
+      /* (every level-one heading, however it is written: an h1, or an element given the role and the level. The
+         volume's title plate over a book's first chapter is a div with role=heading aria-level=1, and stood as a second
+         level-one heading beside the chapter's own: seen 2026-12-24 on Psalm 1, Genesis 1, 1 Nephi 1.) */
+      var own = D.getElementById('sw-page-h1'), all = D.querySelectorAll('h1, [role="heading"]'), i, host, was;
+      if (!text) {
+        if (own && own.parentNode) own.parentNode.removeChild(own);
+        for (i = 0; i < all.length; i++) {
+          was = all[i].getAttribute('data-sw-h1'); if (!was) continue;
+          if (was === 'role') all[i].setAttribute('aria-level', '1');
+          else { all[i].removeAttribute('role'); all[i].removeAttribute('aria-level'); }
+          all[i].removeAttribute('data-sw-h1');
+        }
+        return;
+      }
+      if (!own) {
+        host = D.body; if (!host) return;
+        own = D.createElement('h1'); own.id = 'sw-page-h1';
+        own.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap';
+        host.insertBefore(own, host.firstChild);
+      }
+      own.textContent = text;
+      for (i = 0; i < all.length; i++) {
+        if (all[i] === own) continue;
+        if (all[i].tagName === 'H1') { if (all[i].getAttribute('data-sw-h1') !== 'role') { all[i].setAttribute('role', 'heading'); all[i].setAttribute('aria-level', '2'); all[i].setAttribute('data-sw-h1', '1'); } }
+        else if (all[i].getAttribute('aria-level') === '1') { all[i].setAttribute('aria-level', '2'); all[i].setAttribute('data-sw-h1', 'role'); }
+      }
+    } catch (e) {}
+  }
   function decode(t) { try { var x = D.createElement('textarea'); x.innerHTML = t; return x.value; } catch (e) { return t; } }
   function setAttr(sel, name, val) { try { var n = D.querySelector(sel); if (n) n.setAttribute(name, val); } catch (e) {} }
   function setHead(v, id) {
@@ -300,12 +542,14 @@
       if (L.pathname !== p) return;
       D.title = h.title; setAttr('meta[name="description"]', 'content', h.desc);
       setAttr('meta[property="og:title"]', 'content', h.title); setAttr('meta[property="og:description"]', 'content', h.desc);
+      setH1(id && id !== 'landing' ? h.h1 : '');
     }
     if (heads[p]) return apply(heads[p]);
     if (!W.fetch) return;
     W.fetch(p, { credentials: 'same-origin' }).then(function (x) { return x.ok ? x.text() : ''; }).then(function (t) {
-      var m = t.match(/<title>([\s\S]*?)<\/title>/), d = t.match(/<meta name="description" content="([^"]*)"/);
-      if (m) { heads[p] = { title: decode(m[1]), desc: d ? decode(d[1]) : '' }; apply(heads[p]); }
+      var m = t.match(/<title>([\s\S]*?)<\/title>/), d = t.match(/<meta name="description" content="([^"]*)"/), h1 = t.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+      if (/<section class="ca"/.test(t) && W.DOMParser) try { aboutOf(new W.DOMParser().parseFromString(t, 'text/html'), p); W.dispatchEvent(new W.Event('sw-about')); } catch (e) {}
+      if (m) { heads[p] = { title: decode(m[1]), desc: d ? decode(d[1]) : '', h1: h1 ? decode(h1[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').replace(/^ | $/g, '') : '' }; apply(heads[p]); }
     }).catch(function () {});
   }
 
@@ -450,7 +694,9 @@
 
   W.SWRoute = {
     mode: mode, vol: vol, he: he, here: here, _attach: attach,
-    entered: entered, go: go, stampVerse: stampVerse, setHead: setHead,
+    entered: entered, go: go, stampVerse: stampVerse, setHead: setHead, hold: hold,
+    about: function (id) { return abouts[pathFor(vol, id, he)] || ''; },                                  // the passage people come to this chapter for
+    at: function (id) { return (mode === 'path' && !he && vol && M[vol].at && M[vol].at[id]) || null; },   // [the line that goes to it, its first verse]
     query: function () { var q = pendingQ; pendingQ = ''; return q; },
     state: state, setState: setState, param: param, anchor: toAnchor,
     flag: function (k) { var f = !!flags[k]; flags[k] = false; return f; },

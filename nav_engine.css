@@ -33,6 +33,15 @@
 }
 
 #xref-panel.open, #annotations-panel.open, #glossary-panel.open { transform: translateX(0) !important; }
+/* A CLOSED DRAWER IS CLOSED TO THE KEYBOARD AND TO A SCREEN READER TOO (2026-12-24). Slid off the screen, a shut drawer
+   still took the Tab key, and a screen reader, or anything that reads the page as a tree, was given its buttons
+   ("Close", the library, "Close glossary") as if they stood on the page. Shut, a drawer is hidden as well as slid
+   away; it goes only when the slide out has ended (the delay on visibility), and is back the moment it is opened.
+   (html before the id: these must win over each drawer's own transition, wherever a page states it.) */
+html #nav-sidebar { visibility: hidden; transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.28s ease, visibility 0s linear 0.28s !important; }
+html #nav-sidebar.open { visibility: visible; transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.28s ease, visibility 0s !important; }
+html #xref-panel, html #annotations-panel, html #glossary-panel { visibility: hidden; transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.28s !important; }
+html #xref-panel.open, html #annotations-panel.open, html #glossary-panel.open { visibility: visible; transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s !important; }
 html.sw-shell-pending #nav-sidebar, html.sw-shell-pending #xref-panel,
 html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel { transition: none !important; }
 
@@ -678,43 +687,58 @@ body.dark-mode #nav-sidebar .nav-footer { background: var(--chrome-2) !important
   }
 }
 
-/* ── FIRST RUN: ONE QUESTION (nav_engine.js askFirstRun, the redesign,
-   2026-10-28): a card over the reader, two answers, never asked twice. It
-   opens in the middle of the screen on every width, both answers in reach
-   (his word, 2026-12-04: "it needs to be pop out middle so I can click
-   either"); it used to rise from the foot of a phone. ── */
+/* ── FIRST RUN: ONE QUESTION (nav_engine.js askFirstRun, the redesign, 2026-10-28), never asked twice.
+   A STRIP UNDER THE TEXT since 2026-12-24 (his ruling that day). It had been a card in the middle of the screen over
+   the chapter (his word 2026-12-04, "pop out middle so I can click either"), which on a phone covered a third to two
+   thirds of the text a newcomer had come for. Now the three choices stand side by side in a strip at the foot, above
+   the shell's row and the page's own footer; the chapter above it is read and tapped as usual. On a phone each choice
+   shows its name alone; where there is room, its line of explanation too. ── */
 #sw-first-run {
-  position: fixed; inset: 0; z-index: 2147483200;
-  display: flex; align-items: center; justify-content: center;
-  box-sizing: border-box; overflow-y: auto;
-  padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));
-  background: color-mix(in srgb, var(--chrome) 55%, transparent);
-  direction: ltr; font-family: 'David Libre', serif;
-}
-#sw-first-run .sw-fr-card {
-  width: 100%; max-width: 440px; box-sizing: border-box;
-  margin: auto; padding: 24px 20px 18px;
+  position: fixed; left: 0; right: 0; z-index: 2147482000;
+  bottom: calc(var(--sw-reader-footer-h, 0px) + var(--sw-app-row-h, 0px) + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box; padding: 10px 12px 12px;
   background: var(--paper, #FCFAF7); color: var(--ink);
-  border-radius: 16px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+  border-top: 1px solid var(--rule); box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
+  direction: ltr; font-family: 'David Libre', serif;
   animation: sw-fr-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-@keyframes sw-fr-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { #sw-first-run .sw-fr-card { animation: none; } }
-#sw-first-run h2 { margin: 0 0 14px; font-size: 1.4em; text-align: center; color: var(--ink); }
-#sw-first-run .sw-fr-opt {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%;
-  min-height: 64px; margin: 0 0 10px; padding: 12px 16px; text-align: left;
-  background: var(--card, #FBF6EC); color: var(--ink);
-  border: 1px solid var(--rule); border-radius: 12px; font: inherit; cursor: pointer;
+#sw-first-run .sw-fr-card {
+  position: relative; max-width: 900px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: stretch;
 }
-#sw-first-run .sw-fr-opt b { font-size: 1.1em; }
-#sw-first-run .sw-fr-opt span { color: var(--ink-2); font-size: 0.92em; }
+@keyframes sw-fr-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #sw-first-run { animation: none; } }
+#sw-first-run h2 { grid-column: 1 / -1; margin: 0; padding: 0 44px 0 2px; min-height: 30px; display: flex; align-items: center; font-size: 1.12em; color: var(--ink); }
+#sw-first-run .sw-fr-close {
+  position: absolute; top: -8px; right: -6px; width: 44px; height: 44px; margin: 0; padding: 0;
+  background: none; border: 0; border-radius: 50%; color: var(--ink-2); font: inherit; font-size: 1.5em; line-height: 1; cursor: pointer;
+}
+#sw-first-run .sw-fr-close:hover { color: var(--ink); }
+#sw-first-run .sw-fr-opt {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; width: 100%;
+  min-height: 48px; margin: 0; padding: 8px 12px; text-align: left;
+  background: var(--card, #FBF6EC); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 10px; font: inherit; line-height: 1.2; cursor: pointer;
+}
+#sw-first-run .sw-fr-opt b { font-size: 1em; }
+#sw-first-run .sw-fr-opt span { color: var(--ink-2); font-size: 0.86em; }
 #sw-first-run .sw-fr-opt:hover { border-color: var(--here); }
-#sw-first-run .sw-fr-opt:focus-visible { outline: 2px solid var(--here); outline-offset: 2px; }
-#sw-first-run .sw-fr-note { margin: 4px 0 0; text-align: center; color: var(--ink-3, var(--ink-2)); font-size: 0.88em; }
+#sw-first-run .sw-fr-opt:focus-visible, #sw-first-run .sw-fr-close:focus-visible { outline: 2px solid var(--here); outline-offset: 2px; }
+#sw-first-run .sw-fr-note { grid-column: 1 / -1; margin: 0; color: var(--ink-3, var(--ink-2)); font-size: 0.84em; }
+/* a phone: the names alone, centred in three even boxes, so the strip stays a strip */
+@media (max-width: 700px) {
+  #sw-first-run { padding: 8px 10px 10px; }
+  #sw-first-run .sw-fr-card { gap: 6px; }
+  #sw-first-run .sw-fr-opt { align-items: center; text-align: center; padding: 6px 6px; }
+  #sw-first-run .sw-fr-opt b { font-size: 0.94em; }
+  #sw-first-run .sw-fr-opt span { display: none; }
+}
 /* the Hebrew interface (app-shell/ui_lang.js): the card reads right to left */
 html.sw-ui-he #sw-first-run { direction: rtl; }
-html.sw-ui-he #sw-first-run .sw-fr-opt { text-align: right; }
+html.sw-ui-he #sw-first-run .sw-fr-opt { text-align: right; align-items: flex-start; }
+html.sw-ui-he #sw-first-run h2 { padding: 0 2px 0 44px; }
+html.sw-ui-he #sw-first-run .sw-fr-close { right: auto; left: -6px; }
+@media (max-width: 700px) { html.sw-ui-he #sw-first-run .sw-fr-opt { text-align: center; align-items: center; } }
 
 /* the Learn Hebrew path's step numbers in the drawer (nav_engine.js) */
 .nl-learn .nl-card-title { display: flex; align-items: center; gap: 8px; }

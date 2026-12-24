@@ -573,8 +573,19 @@
     return r;
   }
 
+  /* THE WRITTEN FORM THAT IS NOT READ HAS NO SOUND (2026-12-24). Where the Masoretes read another word than the one
+     written, this text keeps both, "(בעבר) [מֵעֵבֶר]" (Joshua 24:15): the written one in round brackets and without points,
+     for there is no way to say it. The page said "vvar" under it, 728 times. The voice has always passed over it
+     (read_aloud.js, THE KETIV IS NOT READ: the same test, two halves of a two-word form included), and in a joined word
+     it goes out and the words around it are said. Words in brackets that have their points are read. */
+  var _tlUnread = /^\([^()]*\)?\u05BE?$|^[^()]*\)\u05BE?$/, _tlPoints = /[\u05B0-\u05BB\u05BD\u05BF\u05C1\u05C2\u05C7]/;
+  function _tlRead(heb) {
+    if (heb.indexOf('(') < 0 && heb.indexOf(')') < 0) return heb;
+    if (_tlUnread.test(heb) && !_tlPoints.test(heb)) return '';
+    return heb.replace(/\(([^()]*)\)\u05BE?/g, function (all, inside) { return _tlPoints.test(inside) ? all : ''; });
+  }
   function _tlClean(heb) {
-    var w = String(heb == null ? '' : heb).replace(/\*/g, '');
+    var w = _tlRead(String(heb == null ? '' : heb).replace(/\*/g, ''));
     if (w.normalize) w = w.normalize('NFC');       /* the stress table's keys are NFC, as the chevron already looks them up */
     /* THE PERPETUAL QERE (2026-12-17): two words the Torah writes one way and everyone reads another, with no note.
        הִוא, "she", is read hi, not hiv (190 times, with its prefixes); יִשָּׂשכָר is yissakhar, its second shin silent. */

@@ -2,12 +2,12 @@
 <html lang="en" dir="rtl">
 <head>
 <!-- EVERY ADDRESS OF THE SITE (sw_route.js): first, because on the website it sets the <base> everything below is read against. -->
-<script src="sw_route_map.js?v=1"></script>
-<script src="sw_route.js?v=2"></script>
+<script src="sw_route_map.js?v=2"></script>
+<script src="sw_route.js?v=8"></script>
 <!-- THE WEB SHELL (app-shell/pwa_shell.js): in every browser the site wears the app; inside the native apps this line does nothing. -->
 <script>window.SW_EDITION={"key":"bible","name":"Hebrew Interlinear Bible","short":"Hebrew Bible","volumes":["ot","nt"],"home":"index.html","summaries":true,"crossrefs":false,"sold":false,"web":true};</script>
-<script src="app-shell/pwa_shell.js?v=23"></script>
-<link rel="stylesheet" href="fonts/david_libre.css?v=3">
+<script src="app-shell/pwa_shell.js?v=27"></script>
+<link rel="stylesheet" href="fonts/david_libre.css?v=5">
 
 <meta charset="UTF-8">
 <script>document.documentElement.classList.add('sw-shell-pending');</script>
@@ -21,17 +21,18 @@
 <meta name="description" content="The Hebrew New Testament, free to read, with the English beside it. Every word carries its transliteration and English gloss beneath it.">
 <!-- the volume's one address is its page under /hebrew/ (2026-12-20); on the website this page moves there at once (sw_route.js) -->
 <meta property="og:title" content="Hebrew New Testament Interlinear · Hebrew Interlinear Bible">
-<meta property="og:description" content="The Delitzsch Hebrew New Testament word by word with English glosses, transliteration and roots.">
+<meta property="og:description" content="Delitzsch’s Hebrew New Testament, revised by Chris Lambe, word by word with English glosses, transliteration and roots.">
 <meta property="og:type" content="book">
 <meta property="og:site_name" content="Hebrew Interlinear Bible">
 <meta name="theme-color" content="#1B2A41">
 <meta name="apple-itunes-app" content="app-id=6827218054">
 <link rel="icon" type="image/png" href="icons/icon-192.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
-<link rel="stylesheet" href="nav_engine.css?v=59">
-<link rel="stylesheet" href="site_chrome.css?v=103">
+<link rel="stylesheet" href="nav_engine.css?v=61">
+<link rel="preload" as="style" href="sw_theme.css?v=60">
+<link rel="stylesheet" href="site_chrome.css?v=104">
 <link rel="stylesheet" href="xref_study_panel.css?v=14">
-<link rel="stylesheet" href="reader.css?v=182">
+<link rel="stylesheet" href="reader.css?v=184">
 <style>
 *:focus-visible { outline: 2px solid var(--here); outline-offset: 2px; }
 .book-title { font-size: 2.4em; font-weight: 700; color: var(--header-bg); letter-spacing: 0.04em; margin-bottom: 2px; line-height: 1.2; }
@@ -254,7 +255,7 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
 </div>
 <div id="search-results"></div>
 
-<div id="word-popup">
+<div id="word-popup" role="dialog" aria-label="The word">
   <span class="popup-close" onclick="closePopup()" role="button" aria-label="Close popup">&#x2715;</span>
   <div class="popup-hebrew" id="popup-hw"></div>
   <div class="popup-translit" id="popup-translit"></div>
@@ -385,7 +386,7 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
     <h3>Study</h3>
     <span class="xref-panel-close" onclick="closeXrefPanel()">&#10005;</span>
   </div>
-  <div class="xref-study-tabs" role="tablist" aria-label="Study panel">
+  <div class="xref-study-tabs" role="group" aria-label="Study panel">
     <button type="button" class="xref-study-tab active" data-xref-tab="refs" aria-selected="true">Refs</button>
     <button type="button" class="xref-study-tab" data-xref-tab="bookmarks" aria-selected="false">Bookmarks</button>
     <button type="button" class="xref-study-tab" data-xref-tab="notes" aria-selected="false">Notes</button>
@@ -479,6 +480,7 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
     <hr class="tr-rule tr-rule--narrow">
     <h2 class="tr-title">About this volume</h2>
 
+
     <p class="tr-p">
       The Hebrew here is Franz Delitzsch&rsquo;s: his Hebrew New Testament
       (1877&ndash;1892), long in the public domain. It is not a translation of mine.
@@ -487,6 +489,7 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
       rather than the verse in front of him, I have brought it back to the text being
       quoted.
     </p>
+
 
     <p class="tr-p">
       In 2026 I revised it once more. Much of his Hebrew is the Mishnah&rsquo;s, and
@@ -514,6 +517,7 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
       Where the New Testament quotes the Hebrew Bible, the Tanakh is in this same
       edition: the quotation and the verse it quotes, in the same script.
     </p>
+
 
     <p class="tr-p vol-byline">
       The Hebrew is Delitzsch&rsquo;s, with the revisions described above; this edition (its interlinear and its apparatus) is by Chris Lambe.
@@ -593,13 +597,13 @@ window.READER = {
 </script>
 <!-- chapter summaries (251 KB eager) are now per-book in nt_headings/,
      fetched with the book by VolumeLoader. tools/build_heading_manifests.js -->
-<script src="reader_core.js?v=55"></script>
+<script src="reader_core.js?v=57"></script>
 
 <!-- Strong's lookup + Root glossary data -->
 <script src="xref_common.js?v=12"></script>
-<script src="translit.js?v=20"></script>
+<script src="translit.js?v=21"></script>
 <script src="verse_loader.js?v=7"></script>
-<script src="root_scorecard.js?v=424"></script>
+<script src="root_scorecard.js?v=425"></script>
 <script>RootScorecard.init({ vol: 'nt', base: '' });</script>
 
 <!-- Verse data files -->
@@ -612,14 +616,14 @@ window.READER = {
 <!-- nt_crossrefs.js is fetched on idle by crossrefs_engine.js (it was 475 KB of blocking critical path) -->
 <script src="crossrefs_engine.js?v=43"></script>
 
-<script src="reader_surface.js?v=79"></script>
+<script src="reader_surface.js?v=80"></script>
 <script src="paleo.js?v=1"></script>  <!-- the Paleo-Hebrew layer: off until the reader switches it on -->
 <script defer src="nt_stress.js?v=4"></script>  <!-- where the accent falls; deferred, applied on arrival -->  <!-- panels, selection tools, annotation marks: one copy for all six pages -->
 <script src="reader_ui.js?v=66"></script>
 <script src="notes_engine.js"></script>
 <script src="site_chrome.js?v=85" data-sw-volume="nt"></script>
 <script src="verse_search.js?v=3"></script>
-<script src="nav_engine.js?v=118"></script>
+<script src="nav_engine.js?v=121"></script>
 <script src="nt_phrase_breaks.js" defer></script>
 <script src="imperatives.js" defer></script>
 <script src="read_aloud.js?v=125"></script>

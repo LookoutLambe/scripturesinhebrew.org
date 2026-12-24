@@ -83,11 +83,27 @@ function findBook(prefix) {
     if (!t || t.tagName !== 'H1' || !panel || !panel.querySelector('h1.hero-lis-name')) return;
     var d = document.createElement('div');
     for (var i = 0; i < t.attributes.length; i++) d.setAttribute(t.attributes[i].name, t.attributes[i].value);
-    d.setAttribute('role', 'heading'); d.setAttribute('aria-level', '1');
+    /* (where the chapter's own heading is already set, sw_route.js setH1, the plate has been made a second-level one:
+       it stays so, marked as the kind setH1 gives back its first level on the title page) */
+    var lowered = !!t.getAttribute('data-sw-h1');
+    d.setAttribute('role', 'heading'); d.setAttribute('aria-level', lowered ? '2' : '1'); if (lowered) d.setAttribute('data-sw-h1', 'role');
     while (t.firstChild) d.appendChild(t.firstChild);
     t.parentNode.replaceChild(d, t);
   }
-  if (window.READER.buildPages) { window.READER.buildPages(mainContent, landingPanel); swOneH1(landingPanel); return; }
+  /* THE VOLUME'S OWN VERSE AND WORDS are real markup in the page, not strings in the READER config: they can be edited as
+     prose, and whoever runs none of this still reads them. They stand outside the landing panel in the source, because
+     drawing the panel (innerHTML) would destroy them, and are moved in here: the verse under the title, before the
+     books; the words after the books, before the link to the plain pages (and before the next volume's head, where an
+     edition's home shows more than one: the words are this volume's). */
+  function placeOwnWords(panel) {
+    var verse = document.getElementById('volume-verse'), rule = panel.querySelector('.landing-divider');
+    if (verse && rule && !panel.contains(verse)) rule.parentNode.insertBefore(verse, rule.nextSibling);
+    var about = document.getElementById('volume-about');
+    if (!about || panel.contains(about)) return;
+    var tail = panel.querySelector('.landing-shelf-head') || panel.querySelector('.landing-plain') || panel.querySelector('.landing-back');
+    if (tail) panel.insertBefore(about, tail); else panel.appendChild(about);
+  }
+  if (window.READER.buildPages) { window.READER.buildPages(mainContent, landingPanel); placeOwnWords(landingPanel); swOneH1(landingPanel); return; }
 
   /* The shelf this volume sits on: the website (Scriptures in Hebrew), or the app's
      edition (SW_EDITION: the Hebrew Bible app), whose bar already names it and
@@ -225,21 +241,7 @@ function findBook(prefix) {
      carries the book title as its h1, for a reader of the bare HTML; once the landing's h1 stands, that one steps down
      to a heading by role, as it already is in the four pages whose landing is written in their HTML (2026-12-20). */
   swOneH1(landingPanel);
-  // The volume's prose is real markup in the page, not a string in the READER
-  // config: it can be edited as prose, and a crawler that runs none of this
-  // still reads it. It sits outside the landing panel in the source because
-  // the innerHTML above would have destroyed it, and is moved in here —
-  // after the chapter grids, before the link to the plain pages (and before
-  // the next volume's head, where an edition's home shows more than one:
-  // the prose is this volume's).
-  var about = document.getElementById('volume-about');
-  if (about) {
-    var tail = landingPanel.querySelector('.landing-shelf-head') ||
-               landingPanel.querySelector('.landing-plain') ||
-               landingPanel.querySelector('.landing-back');
-    if (tail) landingPanel.insertBefore(about, tail);
-    else landingPanel.appendChild(about);
-  }
+  placeOwnWords(landingPanel);
   // The shelf's names go down the page to their books: this volume's to its own, another's to its head.
   Array.prototype.forEach.call(landingPanel.querySelectorAll('.landing-shelf a'), function (a) {
     a.addEventListener('click', function (e) {

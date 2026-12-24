@@ -46,7 +46,14 @@
   var firstOfVisit = true;
   try { firstOfVisit = sessionStorage.getItem('sw-logo-shown') !== '1'; sessionStorage.setItem('sw-logo-shown', '1'); } catch (e) {}
   html.classList.add('sw-web-shell');
-  if (firstOfVisit) html.classList.add('sw-app-booting');
+  /* NO LOGO OVER A CHAPTER OPENED FROM THE WEB (his ruling, 2026-12-24), nor over a volume's title page: its words are already
+     on the screen (sw_route.js, WORDS AT ONCE). The logo stays on the home page and in the apps. */
+  var wordsUp = !!(window.SW_ROUTE && window.SW_ROUTE.booted && window.SW_ROUTE.id);
+  /* and over no page that has its words in it: whoever came from a search to the names, the vocabulary or the grammar
+     waited behind the logo for up to three seconds after the page was there. It covers the home page, and a volume
+     opened at its bare address, where the reader has nothing to show until it is built. */
+  var opensOnLogo = /\/(?:(?:index|he|bom|ot|nt|dc|pgp|jst)\.html)?$/.test(location.pathname);
+  if (firstOfVisit && !wordsUp && opensOnLogo) html.classList.add('sw-app-booting');
   var bootedAt = Date.now();
 
   /* The message ports the shared scripts post to (the apps provide them natively). */
@@ -68,7 +75,7 @@
   /* ── 2. DOCUMENT START: the interface's language, the shared stylesheet and boot redirect, and this shell's styles. ── */
   /* THE INTERFACE LANGUAGE before anything is drawn (app-shell/ui_lang.js, his word 2026-12-04): this file, the bar,
      the drawer and the reader ask it for their words, so a Hebrew browser gets the house in Hebrew. */
-  if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=8"><\/script>');
+  if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=9"><\/script>');
   document.write('<script src="' + BASE + 'app-shell/shell_start.js"><\/script>');
   document.write('<link rel="stylesheet" href="' + BASE + 'app-shell/pwa_shell.css?v=13">');
 
@@ -444,6 +451,13 @@
       });
     }
     input.addEventListener('input', function () { query = input.value; clearTimeout(timer); timer = setTimeout(render, 250); });
+    /* ENTER GOES TO THE PLACE (2026-12-24): the answer is drawn while the reader types, and Enter did nothing; a
+       reference typed and Enter pressed now opens it, as a tap on "Go to ..." does. A word has no one place: nothing. */
+    input.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var r = refTarget(String(input.value || '').trim());
+      if (r) { e.preventDefault(); open(r.path); }
+    });
     box.querySelector('.sw-app-clear').addEventListener('click', function () { query = ''; input.value = ''; render(); input.focus(); });
     render();
     setTimeout(function () { try { input.focus(); } catch (e) {} }, 50);
