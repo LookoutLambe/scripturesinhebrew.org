@@ -2951,6 +2951,20 @@ function applyNameCaps(root) {
     var tlEl = wu.querySelector('.tl');
     if (!tlEl || !tlEl.textContent || !window.SWTranslit) continue;
     if (wu.getAttribute('data-named') === '1') continue;
+    /* A PHRASE (one English under several words): the English may name somebody, and the capital goes to the word that
+       is the name, not to the first word because the English is kept on it (translit.js phraseNameCaps). */
+    var ph = wu.closest ? wu.closest('.ph') : null;
+    if (ph) {
+      var shared = ph.querySelector('.ph-gl'), phUnits = ph.querySelectorAll('.word-unit'), k;
+      if (SWTranslit.phraseNameCaps && SWTranslit.glossHasName(shared && shared.textContent)) {
+        var hebs = [], lines = [], tls = [];
+        for (k = 0; k < phUnits.length; k++) { var t = phUnits[k].querySelector('.tl'); tls.push(t); hebs.push(phUnits[k].getAttribute('data-h') || ''); lines.push(t ? SWTranslit.lineOf(t) : ''); }
+        var caps = SWTranslit.phraseNameCaps(hebs, lines, shared.textContent);
+        for (k = 0; k < phUnits.length; k++) if (tls[k] && lines[k]) SWTranslit.setLine(tls[k], lines[k], caps[k]);
+      }
+      for (k = 0; k < phUnits.length; k++) phUnits[k].setAttribute('data-named', '1');
+      continue;
+    }
     var glEl = wu.querySelector('.gl');
     if (!SWTranslit.glossHasName(glEl && glEl.textContent)) continue;
     var line = SWTranslit.lineOf(tlEl);

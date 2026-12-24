@@ -580,10 +580,7 @@ function parseScriptureRef(refText) {
           div.innerHTML = html;
           // Insert where loading indicator was — after title, before English text
           container.insertBefore(div, afterLoading);
-          if (hits && hits.length) {
-            var ws = div.querySelectorAll('.xref-ref-word');
-            hits.forEach(function (hi) { if (ws[hi]) ws[hi].classList.add('xref-ref-word--studied'); });
-          }
+          if (hits && hits.length) window.SWXref.markStudied(div, hits);   // by the word's number in the verse (xref_common.js): an idiom's words share one unit
         }
       }
     });
@@ -600,22 +597,15 @@ function parseScriptureRef(refText) {
     if (!verseDiv) return '';
     var wordUnits = verseDiv.querySelectorAll('.word-unit');
     if (wordUnits.length === 0) return '';
-    var html = '<div class="xref-ref-content">';
-    var first = true;
+    /* the verse's words as the page holds them, drawn by the one builder of a reference card (xref_common.js): a word of
+       an idiom after its first carries no English on the page either, so the card sets the idiom as one unit too */
+    var words = [];
     wordUnits.forEach(function(wu) {
       var hwEl = wu.querySelector('.hw');
       var glEl = wu.querySelector('.gl');
-      if (hwEl) {
-        if (!first) html += '<span class="xref-ref-arr">\u2039</span>';
-        first = false;
-        html += '<span class="xref-ref-word">';
-        html += '<span class="hw">' + _hwText(hwEl) + '</span>';
-        if (glEl) html += '<span class="en">' + glEl.textContent + '</span>';
-        html += '</span>';
-      }
+      if (hwEl) words.push([_hwText(hwEl), glEl ? glEl.textContent : '']);
     });
-    html += '</div>';
-    return html;
+    return window.SWXref.renderInterlinear(words, { sep: true });
   }
 
   // ── Load cross-references ──

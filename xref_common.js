@@ -266,23 +266,46 @@
          engine now always asks for it (2026-12-07): the reading surface
          writes every gloss with spaces, so the panel does too, and the
          Book of Mormon panel has its spaces back. */
+  /* AN IDIOM IS ONE UNIT HERE TOO (2026-12-23; interlinear_gloss.js phraseTail): a word whose English is empty shares the
+     English of the word before it, so the words stand side by side in one .xref-ref-word (.xref-ref-ph-w) and the English is
+     written once under them, as on the reading page. Every word's .hw carries its number in the verse (data-i, counted as
+     this function has always counted: the bare sof pasuq not a word), so a word an echo rests on is found by its number
+     whatever unit holds it (markStudied). `opts.mark(hebrew)`: marks the unit that holds a word it answers true for. */
   function renderInterlinear(words, opts) {
     if (!words || !words.length) return '';
     opts = opts || {};
-    var html = '<div class="xref-ref-content">', first = true;
+    var esc = opts.escape ? function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); } : function (x) { return x; };
+    var units = [], n = 0;
     for (var i = 0; i < words.length; i++) {
       var w = words[i] || [];
       var hw = String(w[0] == null ? '' : w[0]).replace(/\u05C3/g, '');
-      if (!hw) continue;                                  // sof pasuq carries no word
+      if (!hw || hw === '\u05BE') continue;              // sof pasuq carries no word
       var gl = String(w[1] == null ? '' : w[1]);
       if (opts.dehyphen) gl = gl.replace(/-/g, ' ');
-      if (!first && opts.sep) html += '<span class="xref-ref-arr">\u2039</span>';
-      first = false;
-      html += '<span class="xref-ref-word"><span class="hw">' + hw + '</span>';
-      if (gl) html += '<span class="en">' + gl + '</span>';
+      var mark = false;
+      if (opts.mark) { try { mark = !!opts.mark(hw); } catch (e) { mark = false; } }
+      if (units.length && window.phraseTail && window.phraseTail(hw, gl)) { var u = units[units.length - 1]; u.hw.push([hw, n++]); u.mark = u.mark || mark; continue; }
+      units.push({ hw: [[hw, n++]], gl: gl, mark: mark });
+    }
+    var html = '<div class="xref-ref-content">';
+    for (var k = 0; k < units.length; k++) {
+      var x = units[k], many = x.hw.length > 1, hws = '';
+      for (var j = 0; j < x.hw.length; j++) hws += '<span class="hw" data-i="' + x.hw[j][1] + '">' + esc(x.hw[j][0]) + '</span>';
+      if (k && opts.sep) html += '<span class="xref-ref-arr">\u2039</span>';
+      html += '<span class="xref-ref-word' + (many ? ' xref-ref-word--ph' : '') + (x.mark ? ' xref-ref-word--studied' : '') + '">' +
+              (many ? '<span class="xref-ref-ph-w">' + hws + '</span>' : hws);
+      if (x.gl) html += '<span class="en">' + esc(x.gl) + '</span>';
       html += '</span>';
     }
     return html + '</div>';
+  }
+  /* `hits`: the numbers, in the verse, of the words to mark as the ones being studied */
+  function markStudied(container, hits) {
+    if (!container || !hits || !hits.length) return;
+    for (var i = 0; i < hits.length; i++) {
+      var hw = container.querySelector('.hw[data-i="' + hits[i] + '"]'), unit = hw && hw.closest ? hw.closest('.xref-ref-word') : null;
+      if (unit) unit.classList.add('xref-ref-word--studied');
+    }
   }
 
   /* ── The study links under the word card ───────────────────────────────
@@ -452,6 +475,7 @@
     clearHighlightedWords: clearHighlightedWords,
     highlightWords: highlightWords,
     renderInterlinear: renderInterlinear,
+    markStudied: markStudied,
     studyLinksHtml: studyLinksHtml,
     buildRefTitleRow: buildRefTitleRow,
     simpleStem: simpleStem,

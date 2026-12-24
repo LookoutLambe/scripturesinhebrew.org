@@ -277,6 +277,9 @@
      כָּל־חָרְבֹתֶיהָ, six words in. Optional: every other caller is unchanged. */
   function interlinearHtml(ws, markFn) {
     if (!ws || !ws.length) return '';
+    /* one builder for every reference card (xref_common.js renderInterlinear: an idiom is one unit there); this file
+       loads before it on some pages, so it is asked for when a card is drawn */
+    if (window.SWXref && window.SWXref.renderInterlinear) return window.SWXref.renderInterlinear(ws, { sep: true, dehyphen: true, escape: true, mark: markFn });
     var esc = function(s) {
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     };

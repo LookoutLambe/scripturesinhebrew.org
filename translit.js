@@ -759,6 +759,39 @@
     return dash >= 0 ? dash + 1 : 0;
   }
 
+  /* IN A PHRASE (several words over one English: interlinear_gloss.js phraseTail) the English may name somebody, and
+     only one of the words is that name: לִשְׁאֹל לְפֶסְטוֹס לְשָׁלוֹם "to greet Festus", אֶת־יַד הַלֵּוִי "the Levite".
+     Read word by word, the rule above gave the capital to the phrase's FIRST word, because that is where the English
+     stands: "Lishol", "et-Yad" (2026-12-23). The capital belongs to the word whose own sound begins as the name does,
+     after a prefix or not; where no word does, none takes it, since a capital on the wrong word says that word is the
+     name. Returns each word's capAt for lineHtml. `lines`: each word's marked line (transliterate()). */
+  function nameSkeleton(s) {   /* the consonants a name and its Hebrew sound share: Festus / festos or pestos (one letter, פ), Levite / levi */
+    return String(s || '').toLowerCase().replace(/ph/g, 'f').replace(/sh|ts|tz|z/g, 's').replace(/ch|kh|ck|q|c/g, 'k')
+      .replace(/th/g, 't').replace(/[wb]/g, 'v').replace(/p/g, 'f').replace(/[^a-z]/g, '').replace(/[aeiouhjy]/g, '').replace(/(.)\1+/g, '$1');
+  }
+  function phraseNameCaps(hebs, lines, gloss) {
+    var caps = [], k, p, i;
+    for (k = 0; k < hebs.length; k++) caps.push(-1);
+    var names = ((gloss || '').match(/\b[A-Z][a-z]+\b/g) || []).filter(function (n) { return NOT_A_NAME.indexOf(n) < 0; });
+    for (i = 0; i < names.length; i++) {
+      var sk = nameSkeleton(names[i]); if (sk.length < 2) continue;
+      var need = sk.slice(0, 2);
+      for (k = 0; k < hebs.length; k++) {
+        if (caps[k] >= 0 || !lines[k]) continue;
+        var h = hebs[k].normalize ? hebs[k].normalize('NFC') : hebs[k], at = -1;
+        /* behind a prefix first: הַלֵּוִי is ha + Levi (the article has no consonant an English name keeps) */
+        for (p = 0; p < HEB_PREFIX.length && at < 0; p++) {
+          var pre = HEB_PREFIX[p].normalize ? HEB_PREFIX[p].normalize('NFC') : HEB_PREFIX[p];
+          if (h.indexOf(pre) !== 0 || !h.slice(pre.length) || h.charAt(pre.length) === '\u05BE') continue;
+          if (nameSkeleton(transliterate(h.slice(pre.length))).indexOf(need) === 0) at = nameCapAt(h, lines[k], 'of ' + names[i]);
+        }
+        if (at < 0 && nameSkeleton(lines[k]).indexOf(need) === 0) at = nameCapAt(h, lines[k], names[i]);
+        if (at >= 0) { caps[k] = at; break; }
+      }
+    }
+    return caps;
+  }
+
 
   /* THE PALEO-HEBREW LETTERS (moved here from reader_surface.js 2026-11-28, so
      the reader's Paleo line and the home page's "Letter by letter" share one
@@ -783,7 +816,7 @@
   window.SWTranslit = { transliterate: transliterate, syllables: syllables, _tlPointed: _tlPointed,
                         html: transliterateHtml, lineHtml: lineHtml, setLine: setLine, lineOf: lineOf,
                         paleo: paleo,
-                        nameCapAt: nameCapAt, glossHasName: glossHasName,
+                        nameCapAt: nameCapAt, glossHasName: glossHasName, phraseNameCaps: phraseNameCaps,
                         vowelSlots: vowelSlots, defaultStressSlot: defaultStressSlot, stressSlot: stressSlot,
                         occurrence: occurrence };
 })();
