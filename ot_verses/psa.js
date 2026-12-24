@@ -3031,7 +3031,7 @@ var psa_ch145Verses = [
   { num:"ה", words:[["הֲדַר","the splendor of"],["כְּבוֹד","the glory of"],["הוֹדֶךָ","Your majesty"],["וְדִבְרֵי","and the words of"],["נִפְלְאֹתֶיךָ","Your marvelous works"],["אָשִׂיחָה","I will meditate"],["׃",""]] },
   { num:"ו", words:[["וֶעֱזוּז","and the might of"],["נוֹרְאֹתֶיךָ","Your awesome acts"],["יֹאמֵרוּ","they will speak of"],["[וּגְדֻלָּתְךָ]","and Your greatness"],["אֲסַפְּרֶנָּה","I will declare it"],["׃",""]] },
   { num:"ז", words:[["זֵכֶר","the remembrance of"],["רַב־טוּבְךָ","Your great goodness"],["יַבִּיעוּ","they shall utter"],["וְצִדְקָתְךָ","and of Your righteousness"],["יְרַנֵּנוּ","they shall sing"],["׃",""]] },
-  { num:"ח", words:[["חַנּוּן","gracious"],["וְרַחוּם","and compassionate"],["יְהוָה","the LORD"],["אֶרֶךְ","slow of"],["אַפַּיִם","to anger"],["וּגְדׇל־חָסֶד","and of great kindness"],["׃",""]] },
+  { num:"ח", words:[["חַנּוּן","gracious"],["וְרַחוּם","and compassionate"],["יְהוָה","the LORD"],["אֶרֶךְ","slow to"],["אַפַּיִם","anger"],["וּגְדׇל־חָסֶד","and of great kindness"],["׃",""]] },
   { num:"ט", words:[["טוֹב־יְהוָה","the LORD is good"],["לַכֹּל","to all"],["וְרַחֲמָיו","and His compassion is"],["עַל־כׇּל־מַעֲשָׂיו","upon all His works"],["׃",""]] },
   { num:"י", words:[["יוֹדוּךָ","will give You thanks"],["יְהוָה","O LORD"],["כׇּל־מַעֲשֶׂיךָ","all Your works"],["וַחֲסִידֶיךָ","and Your faithful ones"],["יְבָרְכוּכָה","shall bless You"],["׃",""]] },
   { num:"יא", words:[["כְּבוֹד","of the glory of"],["מַלְכוּתְךָ","Your kingdom"],["יֹאמֵרוּ","they shall speak"],["וּגְבוּרָתְךָ","and of Your power"],["יְדַבֵּרוּ","they shall talk"],["׃",""]] },
