@@ -369,7 +369,8 @@ window.swInEdition = function (vol) {
     _searchIndex.forEach(function(entry) {
       var enLower = entry.en.toLowerCase();
       var score = 0;
-      if (enLower === bookQ) score = 100;
+      if (enLower === q) score = 101;              // the whole query is this entry's name ("D&C 121" is section 121, not section 1)
+      else if (enLower === bookQ) score = 100;
       else if (enLower.indexOf(bookQ) === 0) score = 80;
       else if (enLower.indexOf(bookQ) >= 0) score = 60;
       else if (entry.heb.indexOf(q) >= 0) score = 70;
@@ -999,7 +1000,7 @@ window.swInEdition = function (vol) {
   function mountStudyToolsIntoXrefPanel() {
     if (!document.getElementById('xref-pane-more')) return;
     function dictHref() {
-      var p = (window.location && window.location.pathname) ? window.location.pathname : '';
+      var p = (window.location && window.location.pathname) ? (window.swPagePath ? swPagePath() : window.location.pathname) : '';
       return (p.indexOf('/bom/') >= 0 || /\\bom\\/.test(p)) ? '../dictionary.html' : 'dictionary.html';
     }
     /* The dictionary and the vocabulary path are built over the whole shelf,
@@ -1016,7 +1017,7 @@ window.swInEdition = function (vol) {
        next". Same ../ rule — bom.html is a directory down from both. */
     var lv = document.getElementById('xref-sp-vocab');
     if (lv) lv.onclick = function() {
-      var p = (window.location && window.location.pathname) ? window.location.pathname : '';
+      var p = (window.location && window.location.pathname) ? (window.swPagePath ? swPagePath() : window.location.pathname) : '';
       var href = (p.indexOf('/bom/') >= 0 || /\\bom\\/.test(p)) ? '../vocabulary.html' : 'vocabulary.html';
       try { if (window.NavEngineMarkReturn) NavEngineMarkReturn(href); } catch (e) {}
       window.location.href = href;
@@ -1651,10 +1652,10 @@ window.swInEdition = function (vol) {
     if (!last || !last.path) return true;
     try {
       var a = new URL(last.path, window.location.origin);
-      var b = new URL(window.location.pathname + window.location.hash, window.location.origin);
+      var b = new URL(window.swPlace ? swPlace() : window.location.pathname + window.location.hash, window.location.origin);
       return a.pathname === b.pathname && a.hash === b.hash;
     } catch (e) {
-      return String(last.path) === String(window.location.pathname + window.location.hash);
+      return String(last.path) === String(window.swPlace ? swPlace() : window.location.pathname + window.location.hash);
     }
   }
 
@@ -1725,12 +1726,12 @@ window.swInEdition = function (vol) {
     try {
       // Only reuse browser hash when it already matches this chapter (NavEngine.update
       // runs before bom.html updates history, so location.hash is often stale).
-      if (_config && volKey === _config.volume && typeof window !== 'undefined' && window.location && window.location.hash && window.location.hash.length > 1) {
-        var cur = window.location.hash.replace(/^#/, '');
+      if (_config && volKey === _config.volume && typeof window !== 'undefined' && window.location && (window.swHash ? swHash() : window.location.hash) && (window.swHash ? swHash() : window.location.hash).length > 1) {
+        var cur = (window.swHash ? swHash() : window.location.hash).replace(/^#/, '');
         var verseMatch = cur.match(/^(.+):(\d+)$/);
         var curBase = verseMatch ? verseMatch[1] : cur;
         if (hash && curBase === hash) {
-          url = vol.page + window.location.hash;
+          url = vol.page + (window.swHash ? swHash() : window.location.hash);
         }
       }
     } catch (e) {}
@@ -1906,6 +1907,7 @@ window.swInEdition = function (vol) {
     try {
       var vNum = currentVerseNum();
       if (!vNum) return;
+      if (window.SWRoute && SWRoute.mode === 'path') { SWRoute.stampVerse(vNum); return; }   // the website: the verse rides in the entry's state
       var hash = String(window.location.hash || '').replace(/^#/, '');
       if (!hash) return;
       hash = hash.replace(/(?:&v=|:)\d+$/, '');
@@ -2601,7 +2603,7 @@ window.swInEdition = function (vol) {
     if (isTypingFocusTarget(e.target)) return;
     try {
       if (_config && _config.hub && window.location.pathname) {
-        var pn = window.location.pathname.replace(/\\/g, '/');
+        var pn = (window.swPagePath ? swPagePath() : window.location.pathname).replace(/\\/g, '/');
         var onHub = /(^|\/)index\.html$/i.test(pn) || pn === '/' || pn.endsWith('/');
         if (onHub) {
           var modHub = e.ctrlKey || e.metaKey;
@@ -2681,7 +2683,7 @@ window.swInEdition = function (vol) {
      (SW_EDITION.home). bom/bom.html sits one folder deeper than the rest. */
   function homeHref() {
     var home = (window.SW_EDITION && window.SW_EDITION.home) || 'index.html';
-    var p = (window.location && window.location.pathname) ? window.location.pathname : '';
+    var p = (window.location && window.location.pathname) ? (window.swPagePath ? swPagePath() : window.location.pathname) : '';
     return p.indexOf('/bom/') >= 0 || /\\bom\\/.test(p) ? '../' + home : home;
   }
 
@@ -3590,8 +3592,13 @@ window.swInEdition = function (vol) {
       return true;
     } catch (e) { return false; }
   })();
+  /* A FRONT PAGE HAS NOTHING TO READ YET (2026-12-22): the box covered a volume's title page a second after a newcomer
+     came to it from a search. It waits there, and is asked in the first chapter (update, below). */
+  var _askInChapter = false;
+  function onFrontPage() { return !_config.currentChapter || _config.currentChapter === 'landing'; }
   function askFirstRun() {
     if (!_config || _config.hub || !document.getElementById('btn-inter')) return;
+    if (onFrontPage()) { _askInChapter = true; return; }
     try {
       if (localStorage.getItem(FIRST_RUN_KEY)) return;
       if (!FIRST_VISIT) { localStorage.setItem(FIRST_RUN_KEY, 'returning'); return; }
@@ -3735,6 +3742,7 @@ window.swInEdition = function (vol) {
     toggle: toggleSidebar,
     update: function(chapterId) {
       _config.currentChapter = chapterId;
+      if (_askInChapter && !onFrontPage()) { _askInChapter = false; setTimeout(askFirstRun, 900); }
       updateBreadcrumb();
       try { syncChapterCenterBtn(); } catch (ePill) {}
       saveReadingPosition(_config.volume, chapterId);

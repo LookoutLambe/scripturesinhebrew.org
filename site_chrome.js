@@ -15,7 +15,7 @@
   var THEME_KEY   = 'sw-theme-mode';  // 'light' | 'sepia' | 'dark'
 
   function assetBase() {
-    var p = (location.pathname || '').toLowerCase();
+    var p = ((window.swPagePath ? swPagePath() : window.location.pathname) || '').toLowerCase();
     if (p.indexOf('/bom/') !== -1) return '../';
     return '';
   }
@@ -439,9 +439,13 @@
       try { if (typeof window.getChapterLabel === 'function') text = String(window.getChapterLabel(window.currentChapterId || '')).replace(/\s*\u25BE\s*$/, ''); } catch (e) {}
     }
     /* the label is the reader's English place; the Hebrew interface shows it in Hebrew */
+    var en = text || '';
     text = text ? REF(text) : T('Books');
     t.textContent = text;
     var pill = document.getElementById('sw-chrome-chapter');
+    /* a page's name, not a chapter's place ("Hebrew Book of Mormon", "Pearl of Great Price"): on a phone it takes two lines
+       rather than lose its end (site_chrome.css) */
+    if (pill) pill.classList.toggle('sw-chrome-pill--name', !!en && !/\d/.test(en));
     if (pill) pill.setAttribute('aria-label', T('{0}, open the book list', text));
   };
 
@@ -586,7 +590,7 @@
     return groups;
   };
   function mountStudyRow(header) {
-    var here = ((location.pathname || '').split('/').pop() || 'index.html').toLowerCase();
+    var here = (((window.swPagePath ? swPagePath() : window.location.pathname) || '').split('/').pop() || 'index.html').toLowerCase();
     var nav = document.createElement('nav');
     nav.id = 'sw-study';
     nav.className = 'sw-study';
@@ -785,6 +789,7 @@
   else setTimeout(enhanceClickables, 400);
   setTimeout(enhanceClickables, 2500);
   window.addEventListener('hashchange', function () { setTimeout(enhanceClickables, 300); });
+  window.addEventListener('sw-route', function () { setTimeout(enhanceClickables, 300); });   // the website's chapter turn (sw_route.js)
 
 
 
@@ -805,7 +810,7 @@
 
     if (window.SW_EDITION) return;   /* an edition has no service worker to register (tools/build_edition.sh) */
     var swReg = document.createElement('script');
-    swReg.src = assetBase() + 'sw_register.js?v=6';
+    swReg.src = assetBase() + 'sw_register.js?v=7';
     swReg.async = true;
     document.body.appendChild(swReg);
   }

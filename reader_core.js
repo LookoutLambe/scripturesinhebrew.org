@@ -95,7 +95,7 @@ function findBook(prefix) {
   var edition = window.SW_EDITION;
   var shelf = edition ? '' : 'Scriptures in Hebrew';   // the site's one name (2026-12-20: "Standard Works" was half of the old one)
   var R = window.READER;
-  var selfPage = location.pathname.split('/').pop() || '';
+  var selfPage = (window.swPagePath ? swPagePath() : window.location.pathname).split('/').pop() || '';
 
   /* A VOLUME AS THE LANDING DRAWS IT: its head (the interlinear title, its
      name in English, whose Hebrew it is, the one button) and its books with
@@ -108,7 +108,7 @@ function findBook(prefix) {
      the old testament it would be nice to have the new testament there too".
      The website and the Sefer Mormon app have their own landing (index.html)
      and no SW_SHELF, so there a volume's landing is its own volume, as ever. */
-  var own = { vol: R.vol, page: R.selfPage, title: R.landingTitle, heroHtml: R.heroHtml, byline: R.byline,
+  var own = { vol: R.vol, page: R.selfPage, title: R.landingTitle, heroHtml: R.heroHtml, cover: R.cover, byline: R.byline,
               firstChapter: R.firstChapter, cats: R.cats, catEn: R.catEn, catHe: R.catHe,
               books: BOOKS, bookTranslit: R.bookTranslit };
   var others = (edition && edition.home === selfPage && window.SW_SHELF || []).filter(function (v) {
@@ -136,11 +136,11 @@ function findBook(prefix) {
       // THE BOOK'S OWN COVER over its title (2026-12-17): the same leather book the home page's shelf shows, so the
       // page a cover's "All chapters" opens is plainly that book's title page. images/covers/, beside reader.css.
       // Not in an edition (SW_EDITION: the Bible app and scripturesinhebrew.org), whose name and mark are its own.
-      (COVER_BASE !== null && !window.SW_EDITION && /^(ot|nt|bom|dc|pgp|jst)$/.test(v.vol) ? '<img class="vol-cover" src="' + COVER_BASE + 'images/covers/cover-' + v.vol + '.webp?v=1" width="560" height="840" alt="" decoding="async">' : '') +
+      (COVER_BASE !== null && !window.SW_EDITION && /^(ot|nt|bom|dc|pgp|jst)$/.test(v.vol) ? '<img class="vol-cover" src="' + COVER_BASE + 'images/covers/' + (v.cover ? v.cover[0] : 'cover-' + v.vol) + '.webp?v=2" width="560" height="' + (v.cover ? v.cover[1] : 840) + '" alt="' + heroWords(v).replace(/[\u0591-\u05bd\u05bf-\u05c7]/g, '') + ', the cover" decoding="async">' : '') +
       '<div class="hero-lis">' +
-      '<div class="hero-lis-row hero-lis-title">' +
-      v.heroHtml +
-      '</div>' +
+      // No word-by-word title over the name (2026-12-22, "i dont want no interlinear"): the Hebrew name is for the Hebrew
+      // interface alone (reader.css .hero-lis-he). An edition, which shows no cover, keeps its title words.
+      (window.SW_EDITION ? '<div class="hero-lis-row hero-lis-title">' + v.heroHtml + '</div>' : '<div class="hero-lis-he" lang="he">' + heroWords(v) + '</div>') +
       // The volume's name in English, and it is the h1: the landing is the URL
       // Google indexes, and #book-header's h1 is display:none until a chapter
       // opens, so these pages had no heading a crawler could read. One name —
@@ -609,7 +609,7 @@ function toggleNoNikkud() {
   window._restoreReadPos = function() {
     try {
       // an explicit verse deep-link (…&v=5 / …:5) wins over the saved position
-      if (/(&v=|:)\d+/.test(decodeURIComponent(location.hash))) return;
+      if (/(&v=|:)\d+/.test(decodeURIComponent(window.swHash ? swHash() : location.hash))) return;
       // read the target once — the saver may legitimately overwrite the key
       // between the first restore and the settle passes
       if (window._rpTarget === undefined) window._rpTarget = localStorage.getItem(window.READER.vol + '-read-pos') || null;

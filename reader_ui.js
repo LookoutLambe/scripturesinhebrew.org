@@ -106,6 +106,9 @@ document.addEventListener('keydown', function(e) {
     } catch (e) {}
     _navHist(id, slideDir);
     if (window.__swNavDeferred) return;   // the loader's hand-off pass — the completed pass pushes
+    /* THE WEBSITE: the address is the chapter's own page (sw_route.js writes it, and keeps the verse being left in the
+       entry's state). What follows is the apps' way, by the hash, unchanged. */
+    if (window.SWRoute && SWRoute.mode === 'path') { SWRoute.entered(id, { from: !!window.__swNavFromHash, leavingId: leavingId, leavingVerse: leavingVerse }); return; }
     try {
       if (window.__swNavFromHash) return;
       if (leavingVerse) history.replaceState(null, '', '#' + leavingId + '&v=' + leavingVerse);
@@ -612,8 +615,11 @@ function _injectChapterHeading(chapId) {
             ph.className = 'chapter-summary-he';
             ph.setAttribute('dir', 'rtl');
             var phText = ht;
+            var _hbc = (typeof getBookChapter === 'function') ? getBookChapter(chapId) : null;
+            var _hwid = _hbc ? (_hbc.book + '|' + _hbc.chapter + '|heading') : '';
             if (window[window.READER.headingWords] !== undefined && window[window.READER.headingWords][key]) {
-              phText = window[window.READER.headingWords][key].map(function(pr){ return pr[0]; }).join(' ').replace(/ \u05C3/g, '\u05C3');
+              /* the modern punctuation after its word, as on a verse (reader_surface.js _punctFor) */
+              phText = window[window.READER.headingWords][key].map(function(pr, pi){ return _punctApply(pr[0], _punctFor(_hwid, pi, pr[0])); }).join(' ').replace(/ \u05C3/g, '\u05C3');
             }
             ph.setAttribute('data-heb', phText);
             ph.textContent = window._noNikkud ? _stripNikkudDisplay(phText) : phText;
@@ -634,8 +640,6 @@ function _injectChapterHeading(chapId) {
                  would be: "Genesis|1|heading|3". _selVerseKey() then yields
                  "Genesis|1|heading", which is a perfectly good note key, and
                  applyAllAnnotations paints these like any other word. */
-              var _hbc = (typeof getBookChapter === 'function') ? getBookChapter(chapId) : null;
-              var _hwid = _hbc ? (_hbc.book + '|' + _hbc.chapter + '|heading') : '';
               var _hIdx = 0;
               for (var hi = 0; hi < hws.length; hi++) {
                 var hh = hws[hi][0], hg = hws[hi][1] || '';
@@ -652,7 +656,7 @@ function _injectChapterHeading(chapId) {
                   if (lastWu) lastWu.classList.add('sof');
                   continue;
                 }
-                var wu = makeWordUnit(hh, hg, false);
+                var wu = makeWordUnit(hh, hg, false, '', _punctFor(_hwid, hi, hh));
                 if (wu) {
                   if (_hwid) wu.setAttribute('data-wid', _hwid + '|' + (_hIdx++));
                   if (!/[\u05D0-\u05EA]/.test(hh)) { wu.style.direction = 'ltr'; wu.style.unicodeBidi = 'isolate'; var hwSpan = wu.querySelector('.hw'); if (hwSpan) { hwSpan.style.direction = 'ltr'; hwSpan.style.unicodeBidi = 'isolate'; } }
@@ -748,7 +752,7 @@ window.addEventListener('scroll', function() {
     // The hash as booted: the hash wrapper strips a verse deep-link the
     // moment navTo completes, so read it first.
     var bootHash = '';
-    try { bootHash = decodeURIComponent(window.location.hash); } catch (e) { bootHash = window.location.hash; }
+    try { bootHash = decodeURIComponent((window.swHash ? swHash() : window.location.hash)); } catch (e) { bootHash = (window.swHash ? swHash() : window.location.hash); }
     var deepVerse = (bootHash.match(/(?:&v=|:)(\d+)/) || [])[1] || 0;
     handleHash();
     // Resume at the saved reading position (same chapter, no verse deep-link)
@@ -819,14 +823,14 @@ window.addEventListener('scroll', function() {
 // Auto-search from ?q= parameter (cross-volume search)
 (function() {
   var params = new URLSearchParams(window.location.search);
-  var q = params.get('q');
+  var q = params.get('q') || (window.SWRoute && SWRoute.query ? SWRoute.query() : '');   // on the website the search comes beside the navigation, not in the address
   if (q) {
     setTimeout(function() {
       openSearch();
       document.getElementById('search-input').value = q;
       buildSearchIndex();
       doSearch(q);
-      history.replaceState(null, '', window.location.pathname + window.location.hash);
+      if (!(window.SWRoute && SWRoute.mode === 'path')) history.replaceState(null, '', window.location.pathname + window.location.hash);
     }, 800);
   }
 })();

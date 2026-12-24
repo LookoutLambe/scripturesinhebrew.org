@@ -28,7 +28,7 @@
   if (window.SMTTS) return;              // the Android build of 2026-09-15 (a WebView over the live site), in testing until 2026-10-01
   /* the page was opened for the voice (a plain chapter page's "listen to it read aloud", #...&listen=1): read now,
      because the reader tidies its address before the bar's Listen button exists */
-  var cameForVoice = /[#&]listen(=1)?(&|$)/.test(location.hash || '');
+  var cameForVoice = /[#&]listen(=1)?(&|$)/.test((window.swHash ? swHash() : location.hash) || '');
   var phone, force = /(^|[?&])shell=([01])(&|$)/.exec(location.search || '');
   try {
     if (force) { phone = force[2] === '1'; localStorage.setItem('sw-shell-force', force[2]); }
@@ -68,7 +68,7 @@
   /* ── 2. DOCUMENT START: the interface's language, the shared stylesheet and boot redirect, and this shell's styles. ── */
   /* THE INTERFACE LANGUAGE before anything is drawn (app-shell/ui_lang.js, his word 2026-12-04): this file, the bar,
      the drawer and the reader ask it for their words, so a Hebrew browser gets the house in Hebrew. */
-  if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=6"><\/script>');
+  if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=8"><\/script>');
   document.write('<script src="' + BASE + 'app-shell/shell_start.js"><\/script>');
   document.write('<link rel="stylesheet" href="' + BASE + 'app-shell/pwa_shell.css?v=13">');
 
@@ -102,7 +102,7 @@
     return HE() ? '<span class="sw-app-t sw-app-med sw-app-heb">' + esc(heb) + '</span><span class="' + sub + ' sw-app-en">' + esc(en) + '</span>'
                 : '<span class="sw-app-t sw-app-med">' + esc(en) + '</span><span class="' + sub + ' sw-app-heb">' + esc(heb) + '</span>';
   }
-  function pageFile() { return (location.pathname.split('/').pop() || 'index.html'); }
+  function pageFile() { return ((window.swPagePath ? swPagePath() : location.pathname).split('/').pop() || 'index.html'); }
   /* in the registry's order (nav_engine.js VOLUMES), the Book of Mormon
      first: the Library, the Search chips and the search results alike */
   function volumes() {
@@ -127,7 +127,7 @@
   function open(path) {
     var file = path.split('#')[0], frag = path.split('#').slice(1).join('#');
     closePanel();
-    if (file.split('/').pop() === pageFile() && frag) { location.hash = '#' + frag; return; }
+    if (file.split('/').pop() === pageFile() && frag) { if (window.SWRoute) SWRoute.go(frag); else location.hash = '#' + frag; return; }
     location.href = BASE + path;
   }
 

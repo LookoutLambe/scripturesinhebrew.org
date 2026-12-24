@@ -3255,7 +3255,7 @@
      changes (reader_surface.js handleHash reads only the chapter and v). */
   var armed = false;
   function armFromHash() {
-    if (armed || !/[#&]listen(=1)?(&|$)/.test(window.location.hash)) return;
+    if (armed || !/[#&]listen(=1)?(&|$)/.test((window.swHash ? swHash() : window.location.hash))) return;
     var panel = activePanel();
     var btn = panel && panel.querySelector('.ra-btn');
     if (!btn) return;

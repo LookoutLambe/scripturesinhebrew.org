@@ -278,6 +278,7 @@ body.sw-chrome-reader #sw-chrome-dark     { grid-column: 4; justify-self: end; }
 @media (min-width: 700px) {
   .sw-chrome-nav { justify-content: center; }
   .sw-chrome-nav .sw-chrome-pill { flex: 0 1 17em; font-size: 1.02em; }
+  .sw-chrome-nav .sw-chrome-pill--name { flex-basis: 20em; }   /* a front page's whole name: "Hebrew Joseph Smith Translation" */
 }
 .sw-chrome-nav .nqd-nav-btn {
   flex: 0 0 auto;
@@ -628,6 +629,10 @@ body.has-sw-chrome .dict-wrap {
     padding: 6px 6px;
   }
   .sw-chrome-pill { padding: 6px 6px; gap: 4px; font-size: 0.88em; }
+  /* a page's name stands whole, on two lines if it must: "Hebrew Bo..." named nothing (site_chrome.js swSyncChapterPill) */
+  .sw-chrome-pill--name { padding: 0 4px; font-size: 0.78em; }
+  .sw-chrome-pill--name .sw-chrome-pill-text { white-space: normal; text-wrap: balance; line-height: 1.1; }
+  html.sw-ui-he .sw-chrome-pill--name { font-size: 0.88em; }   /* the Hebrew names are short */
   /* on a phone the number stands under its arrow, as the tab bar's labels
      do, so the arrows keep 44px and the chapter name keeps its room */
   .sw-chrome-nav .nqd-nav-btn { flex-direction: column; padding: 0 4px; gap: 1px; }
@@ -745,3 +750,5 @@ body.has-sw-chrome.sw-chrome-reader #main-content { transition: padding-top 0.28
   display: inline-block;
 }
 .sw-i * { vector-effect: non-scaling-stroke; }
+/* on a phone, nothing comes before a front page, and the arrow that leads nowhere gives its room to the page's name */
+@media (max-width: 600px) { .sw-chrome-pill--name ~ .nqd-nav-btn:disabled { display: none; } }

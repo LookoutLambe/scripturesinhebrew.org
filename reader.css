@@ -162,6 +162,20 @@ body.dual-mode .chapter-heading > .colophon { flex: 0 0 100%; }
 .arr-tl { font-size: var(--t0) !important; line-height: 1.2;  margin-top: 2px; transform: scale(1.3); visibility: visible; }
 .arr-gl { font-size: var(--t0) !important; line-height: 1.35; margin-top: 2px; transform: scale(1.3); visibility: visible; }
 .word-unit.sof + .arr { display: none; }
+/* ── ONE ENGLISH UNDER A PHRASE (2026-12-23; interlinear_gloss.js phraseTail, reader_surface.js renderWords) ──
+   An idiom's words stand side by side (.ph-w) and its English is set once, centred under all of them (.ph-gl),
+   as the Schottenstein interlinear sets a phrase. Each word is still its own .word-unit; only its own English
+   line is put away. The word's bottom padding goes with it, so the shared English sits on the same line as the
+   English of the words beside the phrase and the chevron's rows still meet their tiers. */
+.ph { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; }
+.ph-w { display: inline-flex; align-items: flex-start; direction: rtl; }
+.ph .word-unit .gl { display: none !important; }
+body:not(.hide-gloss):not(.dual-mode) .ph .word-unit { padding-bottom: 0 !important; }
+.ph-gl { display: block; text-align: center; text-align-last: center; cursor: pointer; max-width: 16em;
+  user-select: none !important; -webkit-user-select: none !important; }
+body:not(.hide-gloss):not(.dual-mode) .ph { padding-bottom: 3px; }
+.ph.sof + .arr { display: none; }
+.ph:has(.word-unit.xref-linked) > .ph-gl { border-bottom: 1px dotted currentColor; }
 body.hide-translit .arr-tl { display: none; }
 body.hide-gloss .arr-gl { display: none; }
 body.hide-gloss.hide-translit .arr { display: none; }
@@ -2815,6 +2829,9 @@ body.dark-mode #glossary-panel {
   unicode-bidi: isolate;
 }
 .landing-plain a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+/* On the site itself the reader now stands at the plain pages' own addresses (/hebrew/…, 2026-12-20): the link would
+   lead back to where the reader already is, so it is not shown there. (sw_route.js sets .sw-path.) */
+html.sw-path .landing-plain { display: none; }
 .landing-back { text-align: center; margin-top: 20px; }
 .landing-back a { font-family: 'David Libre', 'Georgia', serif; background: var(--sw-gold, var(--on-chrome)); color: var(--header-bg, var(--chrome)); text-decoration: none; font-size: 1.05em; font-weight: 600; letter-spacing: 0.03em; border: 2px solid var(--header-bg, var(--chrome)); padding: 14px 32px; border-radius: 10px; box-shadow: 0 4px 14px color-mix(in srgb, var(--chrome) 18%, transparent); transition: background 0.2s, transform 0.2s; direction: ltr; display: inline-block; }
 .landing-back a:hover { background: var(--on-chrome); color: var(--header-bg, var(--chrome)); border-color: var(--header-bg, var(--chrome)); transform: scale(1.02); }
@@ -2835,9 +2852,8 @@ body.dark-mode #glossary-panel {
    is the user's (2026-09-14): "Hebrew <volume> · Standard Works", because the
    site is more than any one volume.
 
-   Two shapes, one look. .hero-lis-name is a standalone h1 under an
-   interlinear hero (Old Testament, New Testament, Pearl of Great Price, Book
-   of Mormon); .landing-hero h1 .lh-en is the same line nested inside the
+   Two shapes, one look. .hero-lis-name is the standalone h1 of every
+   volume's title page (.hero-lis-he below); .landing-hero h1 .lh-en is the same line nested inside the
    Hebrew h1 that the D&C and the JST already had. Smaller than the Hebrew and
    in --ink rather than the title's indigo, so the Hebrew still leads, and the
    kicker beneath both dropped the word "Hebrew" — with the name above it,
@@ -2858,6 +2874,16 @@ body.dark-mode #glossary-panel {
   line-height: 1.25;
   margin: 18px 0 0;
 }
+/* No volume's title page has a word-by-word title (2026-12-22, "it should just say this", then "i dont want no interlinear"
+   for all six): the English name is the title and is set as one, on one line where there is room; on a phone it breaks
+   between its two halves, and a long half inside itself. In the Hebrew interface the Hebrew name stands over it, and the
+   English goes back under. test_volume_heads.js holds all six to it. */
+.hero-lis-he { display: none; }
+.hero-lis-he + .hero-lis-name { font-size: clamp(1.3rem, 5.6vw, 1.75rem); margin-top: 4px; }
+.hero-lis-he + .hero-lis-name > span { display: inline-block; max-width: 100%; white-space: normal; text-wrap: balance; }
+html.sw-ui-he .hero-lis-he { display: block; font-family: 'David Libre', serif; font-size: 2.3em; font-weight: 700; line-height: 1.3; color: var(--ink); direction: rtl; }
+html.sw-ui-he .hero-lis-he + .hero-lis-name { font-size: clamp(1.05rem, 2.8vw, 1.35rem); margin-top: 10px; }
+@media (max-width: 600px) { html.sw-ui-he .hero-lis-he { font-size: 1.85em; } }   /* three words keep one line on a phone */
 /* WHOSE WORK THIS IS, IN WORDS, ON THE PAGE. The name appeared in visible
    text on exactly two pages — a signature at the foot of To the Reader and the
    copyright line — while every volume talked about him in the first person and
@@ -2873,6 +2899,7 @@ body.dark-mode #glossary-panel {
   direction: ltr;
   unicode-bidi: isolate;
   margin-top: 10px;
+  text-wrap: balance;   /* "Lambe." does not stand on a line of its own */
 }
 .vol-byline a { color: var(--accent-deep, var(--here)); text-decoration: underline; text-underline-offset: 3px; padding: 6px 2px; }
 .hero-lis-kicker {
@@ -2982,8 +3009,9 @@ html.sw-boot .chapter-panel { visibility:hidden!important }
    private copy of the word-stack rules below; the D&C and the JST had a
    different head altogether (a plain brown Hebrew title). Now every volume
    writes the same markup and this is where it is styled. */
-.landing-head { max-width: 700px; margin: 0 auto; padding: 40px 20px 0; text-align: center; }
+.landing-head { max-width: 900px; margin: 0 auto; padding: 40px 20px 0; text-align: center; }
 .landing-go { margin: 24px 0 4px; }
+.landing-go > div { text-wrap: balance; }
 .hero-lis { margin-bottom: 6px; }
 .landing-tail { max-width: 700px; margin: 0 auto; padding: 0 20px 40px; text-align: center; }
 .hero-lis-row { display: flex; direction: rtl; justify-content: center; align-items: flex-start; gap: 26px; flex-wrap: wrap; }
@@ -2998,6 +3026,16 @@ html.sw-boot .chapter-panel { visibility:hidden!important }
 }
 .hlw-tl { font-size: 0.72em; color: var(--ink-light); font-style: italic; margin-top: 2px; direction: ltr; }
 .hlw-gl { font-size: 0.85em; color: var(--ink); margin-top: 2px; direction: ltr; }
+/* a verse of the book on its front page, and under the books what the book is (bom/bom.html, 2026-12-22): the verse in
+   the title's own word-stacks, a size down and in the text's weight; the words in the measure of the title page */
+.landing-verse { max-width: 1040px; margin: 26px auto 34px; padding: 0 20px; text-align: center; direction: ltr; }
+.landing-verse .hero-lis-row { gap: 16px 20px; }
+.landing-verse .hlw-hw { font-size: 1.65em; font-weight: 400; }
+.landing-verse-en { margin: 18px 0 8px; font-size: 1.05em; line-height: 1.55; color: var(--ink); direction: ltr; }
+.landing-words { max-width: 700px; margin: 0 auto; padding: 0 20px; text-align: start; direction: ltr; }
+.landing-words .tr-title { margin-bottom: 12px; }
+.landing-words .tr-body + .tr-body { margin-top: 0; }
+html.sw-ui-he .landing-words { display: none; }
 
 /* ── AN EDITION'S HOME SHOWS ITS WHOLE SHELF ──
    The Hebrew Interlinear Bible app opens on the Old Testament's page, and its
@@ -4046,7 +4084,8 @@ body.dark-mode .ab-bh-img { filter: invert(1); }
 /* THE BOOK'S COVER on its title page (reader_core.js volumeHead, 2026-12-17): the leather book, the size of a book
    held at arm's length, its spine on the right like every Hebrew book's. */
 .landing-head .vol-cover {
-  display: block; width: clamp(108px, 14vw, 168px); height: auto; margin: 6px auto 18px;
+  /* every book stands as tall as the next, whatever its shape: 6 x 9, 7 x 10, 8.5 x 11 */
+  display: block; height: clamp(162px, 21vw, 252px); width: auto; margin: 6px auto 18px;
   border-radius: 2px 6px 6px 2px;
   box-shadow: 0 12px 26px rgba(15, 24, 40, 0.28), 0 3px 8px rgba(15, 24, 40, 0.18);
 }

@@ -146,12 +146,12 @@ var _abbrToFullBook = Object.assign({}, (window.SWXref || {}).BOOK_ABBREV,
     }
 
     // Don't link if we're already on that page
-    var currentPage = window.location.pathname.split('/').pop() || '';
+    var currentPage = (window.swPagePath ? swPagePath() : window.location.pathname).split('/').pop() || '';
     if (currentPage === vol.page || currentPage === vol.page.replace('bom/', '')) return null;
 
     // Adjust relative path when navigating from the bom/ subdirectory
     var pagePath = vol.page;
-    var basePath = window.location.pathname.replace(/[^/]*$/, '');
+    var basePath = (window.swPagePath ? swPagePath() : window.location.pathname).replace(/[^/]*$/, '');
     if (basePath.match(/\/bom\/$/)) {
       if (pagePath.indexOf('bom/') === 0) {
         pagePath = pagePath.replace('bom/', '');
@@ -462,7 +462,7 @@ function parseScriptureRef(refText) {
     var info = _bookToVerseFile[book];
     if (!info) return null;
     // Normalize base path to project root (strip bom/ if on BOM page)
-    var basePath = window.location.pathname.replace(/[^/]*$/, '');
+    var basePath = (window.swPagePath ? swPagePath() : window.location.pathname).replace(/[^/]*$/, '');
     if (basePath.match(/\/bom\/$/)) basePath = basePath.replace(/bom\/$/, '');
     if (info.isDC) {
       var fn = getDCFileName(chapter);
@@ -1209,7 +1209,7 @@ function parseScriptureRef(refText) {
     return !!(_jstTargets[chapId] && _jstTargets[chapId][pos]);
   }
   function _jstFileBase() {
-    return window.location.pathname.replace(/[^/]*$/, '').replace(/bom\/$/, '');
+    return (window.swPagePath ? swPagePath() : window.location.pathname).replace(/[^/]*$/, '').replace(/bom\/$/, '');
   }
   /* jst_compare.js is a plain tag on jst.html only; elsewhere it is fetched the first time a JST mark is
      tapped. Without it the card still shows, headed by the verse numbers alone. */
@@ -1336,7 +1336,7 @@ function parseScriptureRef(refText) {
         // Panel is hidden — navigate to it first via hash
         var vol = _bookToVolume[parts[0]];
         if (vol) {
-          window.location.hash = vol.hash(parts[1]);
+          if (window.SWRoute) SWRoute.go(vol.hash(parts[1])); else window.location.hash = vol.hash(parts[1]);
           setTimeout(function() {
             var v = document.querySelector('[data-verse-key="' + verseKey + '"]');
             if (v) {
@@ -1389,7 +1389,7 @@ function parseScriptureRef(refText) {
     var vol = _bookToVolume[parts[0]];
     if (vol) {
       var targetHash = vol.hash(parts[1]);
-      window.location.hash = targetHash;
+      if (window.SWRoute) SWRoute.go(targetHash); else window.location.hash = targetHash;
       // After hash navigation renders the chapter, scroll to the specific verse
       setTimeout(function() {
         var v = document.querySelector('[data-verse-key="' + verseKey + '"]');

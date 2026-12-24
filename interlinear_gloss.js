@@ -229,6 +229,21 @@
     document.fonts.ready.then(function () { fitGlossLines(document); });
   }
 
+  /* ONE ENGLISH UNDER A PHRASE (2026-12-23). An idiom is two or more Hebrew words with one meaning: לָשׂוּם לֵב is
+     "to consider", not "to set" and "heart". In the verse data the first word of the idiom carries the English and
+     each word after it carries none; the reader sets that English once, centred under all of them, with one arrow
+     after the phrase, the way the Schottenstein interlinear sets "twelve" under its two Hebrew words. This is the
+     ONE rule for "this word shares the English of the word before it". Two kinds of word have no English and are
+     never part of a phrase: the object marker (אֶת), and a written-not-read form in brackets. */
+  function phraseTail(heb, gloss) {
+    if (String(gloss == null ? '' : gloss).trim()) return false;
+    var h = String(heb || '');
+    if (!/[\u05D0-\u05EA]/.test(h) || /[()\[\]]/.test(h)) return false;
+    var b = h.replace(/[^\u05D0-\u05EA]/g, '');
+    return b !== '\u05D0\u05EA' && b !== '\u05D5\u05D0\u05EA';
+  }
+
+  global.phraseTail = phraseTail;
   global.augmentGlossWithPrefixes = augmentGlossWithPrefixes;
   global.appendWordGroup = appendWordGroup;
   global.fitGlossLines = fitGlossLines;

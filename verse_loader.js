@@ -167,7 +167,7 @@
   }
 
   function basePath() {
-    var p = window.location.pathname.replace(/[^/]*$/, '');
+    var p = (window.swPagePath ? swPagePath() : window.location.pathname).replace(/[^/]*$/, '');
     return p.replace(/\/bom\/$/, '/');
   }
   function dcFile(chapter) {

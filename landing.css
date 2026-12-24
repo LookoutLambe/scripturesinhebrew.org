@@ -121,6 +121,22 @@ body.dark-mode .landing-header::before { background: none; }
 }
 @media (max-width: 600px) { .landing-mark { --mark-min: 84px; } }
 .landing-mark svg, .landing-mark img { display: block; width: 100%; height: auto; }
+/* THE ™ ON THE LOGO (his word 2026-12-20, "do that instead": on the logo itself, not after the name). A logo with no
+   words takes its ™ at the upper right corner, small, beside the top knob of the right-hand scroll (the knob's tip is
+   at 89.5% across and 21.8% down page-mark.webp; the drawing ends at 97.6%). It scales with the mark, never below
+   fine print. The ™ needs no filing (the USPTO filing, serial 50280374, is the logo with its two lines of words);
+   the ® waits for a registration. The aria-label of the mark is its name, so the ™ adds nothing to a screen reader. */
+.landing-mark { position: relative; container-type: inline-size; }
+.landing-mark::after {
+  content: "\2122";
+  position: absolute;
+  left: 95%;
+  top: 22%;
+  font-size: clamp(10px, 6.2cqw, 22px);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+}
 /* THE NAME, THE CLAIM, THE WAY IN (design audit, 2026-10-27). The first
    screen used to carry the name in Hebrew, "The Holy Scriptures" and
    "Interlinear Edition": a visitor learned neither that this is Hebrew nor

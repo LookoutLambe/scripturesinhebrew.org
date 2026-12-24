@@ -389,7 +389,7 @@ function _detectTier(node) {
    forked at all. With it behind one function the rest of the block is
    identical, so the block can live here instead of in two places. */
 function swVerseDeepLink(chapId, verseNum) {
-  var base = window.location.origin + window.location.pathname;
+  var base = window.location.origin + (window.swPagePath ? swPagePath() : window.location.pathname);
   if (!chapId || !verseNum) return '';
   if (window.READER && window.READER.vol === 'bom') {
     var label = (typeof getChapterLabel === 'function')
@@ -772,7 +772,9 @@ function getChapterLabel(id) {
      (reader_core.js buildPanels, window.SW_SHELF: the Hebrew Interlinear Bible app's home is the Old
      Testament's page and shows both Testaments), so there the bars name the edition, not its first volume. */
   var e = window.SW_EDITION;
-  var landing = (e && window.SW_SHELF && window.SW_SHELF.length > 1 && e.home === (location.pathname.split('/').pop() || '') && e.short) || R.landingTitle;
+  var landing = (e && window.SW_SHELF && window.SW_SHELF.length > 1 && e.home === ((window.swPagePath ? swPagePath() : window.location.pathname).split('/').pop() || '') && e.short) ||
+    /* the page's own name, as it is headed: "Hebrew Old Testament" (2026-12-22, "shouldnt that be Hebrew Book of Mormon?") */
+    (R.landingTitle ? (e ? '' : 'Hebrew ') + R.landingTitle : '');
   if (!id) return landing || '';
   var front = R.frontTitles || {};
   if (front[id]) return front[id];
@@ -874,6 +876,7 @@ function _getHighlightedVerse() {
 }
 
 function _getShareUrl() {
+  if (window.SWRoute && SWRoute.mode === 'path') return 'https://scripturesinhebrew.com' + window.location.pathname;   // the chapter's own address, nothing after it
   var base = window.location.href.split('#')[0];
   var hash = window.location.hash;
   return base + hash;
@@ -1354,8 +1357,9 @@ function _hwHtml(h, wid, pm) {
    window.SW_PUNCT[key] = "i<mark><check> ...": key is the verse's verseKey, or containerId|position where
    a set has none (front matter, colophons); i is the word's index in the verse's words (sof pasuq
    counted), "i.k" after word k of a two-word cell; check is the word's last two letters, so a mark
-   whose word has since changed is dropped rather than put on the wrong word. Other volumes have no
-   table and draw exactly as before. */
+   whose word has since changed is dropped rather than put on the wrong word. The Doctrine and Covenants
+   and the Pearl have theirs in dc_punctuation.js and pgp_punctuation.js (2026-12-22), a summary's under
+   "Book|chapter|heading" (reader_ui.js). The other volumes have none and draw exactly as before. */
 var _swPunctCache = {};
 function _punctFor(pkey, i, h) {
   var T = window.SW_PUNCT, row = pkey && T && T[pkey];
@@ -1581,13 +1585,14 @@ function renderWords(words, container, verseKey, punctKey) {
   var realWords = words.filter(function(w) { return w[0] !== '\u05C3'; });
   var lastRealIdx = realWords.length - 1;
   var realCount = 0;
+  var phrase = null;   // the phrase being gathered, when a word shares the English of the word before it
   /* the punctuation table's key (bom/punctuation.js): the verse's own key, or, for a lone set such as
      1 Nephi's colophon, its container */
   if (punctKey === undefined) punctKey = verseKey || (container && container.id ? container.id + '|1' : '');
   words.forEach(function(w, i) {
     var h = w[0], e = w[1];
     if (h === '\u05C3') return;
-    var isSof = (i + 1 < words.length && words[i+1][0] === '\u05C3') || (realCount === lastRealIdx);
+    var isSof = h.indexOf('\u05C3') >= 0 || (i + 1 < words.length && words[i+1][0] === '\u05C3') || (realCount === lastRealIdx);   // its own cell, the next one, or the verse's end
     var isLastWord = (realCount === lastRealIdx);
     /* no mark where the sof pasuq already ends the verse or the sentence */
     var el = makeWordUnit(h, e, isSof, verseKey ? verseKey + '|' + realCount : '', isSof ? '' : _punctFor(punctKey, i, h));
@@ -1596,9 +1601,36 @@ function renderWords(words, container, verseKey, punctKey) {
     chevron.className = 'arr';
     var sym = isLastWord ? '\u00ab' : '\u2039';
     chevron.innerHTML = /* .arr-pl mirrors the Paleo line as .arr-hw mirrors the Hebrew */ '<span class="arr-hw">\u200B</span><span class="arr-pl">\u200B</span><span class="arr-tl">' + sym + '</span><span class="arr-gl">' + sym + '</span>';
+    /* ONE ENGLISH UNDER A PHRASE (interlinear_gloss.js phraseTail): an idiom's first word carries the English and
+       the words after it carry none. They stand side by side in one group, the English is set once and centred
+       under all of them, and one chevron follows the phrase. Each word keeps its own unit, its own place in the
+       verse (data-wid) and its own English element (hidden, the first word's still holding the text), so the
+       voice, the notes, the word card, copying and sharing find every word exactly as before. */
+    var j = i + 1; while (j < words.length && words[j][0] === '\u05C3') j++;
+    var tailNext = j < words.length && window.phraseTail && window.phraseTail(words[j][0], words[j][1]);
+    if (el && (phrase || tailNext)) {
+      if (!phrase) {
+        phrase = document.createElement('span'); phrase.className = 'ph';
+        phrase._row = document.createElement('span'); phrase._row.className = 'ph-w';
+        phrase.appendChild(phrase._row);
+        var own = el.querySelector('.gl'), shared = document.createElement('span');
+        shared.className = (own ? own.className : 'gl') + ' ph-gl';
+        shared.innerHTML = own ? own.innerHTML : '';
+        shared.addEventListener('click', (function (row) { return function (ev) {
+          ev.stopPropagation();
+          var u = row.querySelector('.word-unit.xref-linked') || row.querySelector('.word-unit');
+          if (u) u.click();
+        }; })(phrase._row));
+        phrase.appendChild(shared);
+      }
+      phrase._row.appendChild(el);
+      if (tailNext) { realCount++; return; }            // more of the phrase to come: the chevron waits for its last word
+      if (isSof) phrase.className += ' sof';
+      el = phrase; phrase = null; delete el._row;
+    }
     /* Word and chevron wrap as one. */
     var group = document.createElement('span');
-    group.className = 'word-group';
+    group.className = 'word-group' + (el && el.className.indexOf('ph') === 0 ? ' word-phrase' : '');
     if (el) group.appendChild(el);
     group.appendChild(chevron);
     appendWordGroup(container, group);   // interlinear_gloss.js — one home for all four builders
@@ -2106,7 +2138,7 @@ function _swVolHref(page) {
      page the Book of Mormon is one level down. The pages are named once, in
      the list below, and this is the only thing that differs. */
   var self = (window.READER && window.READER.selfPage) || '';
-  var inBom = self.indexOf('bom') >= 0 || window.location.pathname.indexOf('/bom/') >= 0;
+  var inBom = self.indexOf('bom') >= 0 || (window.swPagePath ? swPagePath() : window.location.pathname).indexOf('/bom/') >= 0;
   if (inBom) return page.indexOf('bom/') === 0 ? page.replace('bom/', '') : '../' + page;
   return page;
 }
@@ -2132,7 +2164,8 @@ function goToSearchResult(chapId, verseIdx) {
     /* Stamp the verse into the URL the way THIS volume writes one — the BOM's
        #alma-32:5 against the others' #gen-ch1&v=5 — instead of appending ':'. */
     var link = (typeof swVerseDeepLink === 'function') ? swVerseDeepLink(chapId, verseIdx + 1) : '';
-    if (link) { try { history.replaceState(null, '', link); } catch (e) {} }
+    if (window.SWRoute && SWRoute.mode === 'path') SWRoute.stampVerse(verseIdx + 1);   // the verse rides in the entry's state, not in the address
+    else if (link) { try { history.replaceState(null, '', link); } catch (e) {} }
     setTimeout(function() { v.classList.remove('highlighted'); }, 3000);
   }, 300);
 }
@@ -2225,7 +2258,7 @@ function _config_currentChapterId() {
 }
 
 function handleHash() {
-  var raw = window.location.hash.replace('#', '');
+  var raw = (window.swHash ? swHash() : window.location.hash).replace('#', '');
   if (!raw) return;
   if (raw === 'home') { history.replaceState(null, '', window.location.pathname); return; }
 

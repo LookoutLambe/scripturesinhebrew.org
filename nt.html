@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" dir="rtl">
 <head>
+<!-- EVERY ADDRESS OF THE SITE (sw_route.js): first, because on the website it sets the <base> everything below is read against. -->
+<script src="sw_route_map.js?v=1"></script>
+<script src="sw_route.js?v=2"></script>
 <!-- THE WEB SHELL (app-shell/pwa_shell.js): in every browser the site wears the app; inside the native apps this line does nothing. -->
 <script>window.SW_EDITION={"key":"bible","name":"Hebrew Interlinear Bible","short":"Hebrew Bible","volumes":["ot","nt"],"home":"index.html","summaries":true,"crossrefs":false,"sold":false,"web":true};</script>
-<script src="app-shell/pwa_shell.js?v=20"></script>
+<script src="app-shell/pwa_shell.js?v=23"></script>
 <link rel="stylesheet" href="fonts/david_libre.css?v=3">
 
 <meta charset="UTF-8">
@@ -16,6 +19,7 @@
 <link rel="canonical" href="https://scripturesinhebrew.com/nt.html">
 <title>Hebrew New Testament Interlinear · Hebrew Interlinear Bible</title>
 <meta name="description" content="The Hebrew New Testament, free to read, with the English beside it. Every word carries its transliteration and English gloss beneath it.">
+<!-- the volume's one address is its page under /hebrew/ (2026-12-20); on the website this page moves there at once (sw_route.js) -->
 <meta property="og:title" content="Hebrew New Testament Interlinear · Hebrew Interlinear Bible">
 <meta property="og:description" content="The Delitzsch Hebrew New Testament word by word with English glosses, transliteration and roots.">
 <meta property="og:type" content="book">
@@ -25,9 +29,9 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
 <link rel="stylesheet" href="nav_engine.css?v=59">
-<link rel="stylesheet" href="site_chrome.css?v=101">
+<link rel="stylesheet" href="site_chrome.css?v=103">
 <link rel="stylesheet" href="xref_study_panel.css?v=14">
-<link rel="stylesheet" href="reader.css?v=176">
+<link rel="stylesheet" href="reader.css?v=181">
 <style>
 *:focus-visible { outline: 2px solid var(--here); outline-offset: 2px; }
 .book-title { font-size: 2.4em; font-weight: 700; color: var(--header-bg); letter-spacing: 0.04em; margin-bottom: 2px; line-height: 1.2; }
@@ -520,7 +524,7 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
   </main>
 </div>
 
-<script src="interlinear_gloss.js?v=9"></script>
+<script src="interlinear_gloss.js?v=10"></script>
 <script>
 // === READER CONFIG (phase 2) — see ot.html; the shared reader lives in
 // reader_core.js / reader_ui.js and reads everything volume-specific here.
@@ -574,6 +578,7 @@ window.READER = {
   catEn: { 'Gospels': 'Gospels', 'History': 'History', 'Pauline': 'Pauline Epistles', 'General': 'General Epistles', 'Prophecy': 'Prophecy' },
   catHe: { 'Gospels': 'בְּשׂוֹרוֹת', 'History': 'דִּבְרֵי הַיָּמִים', 'Pauline': 'אִגְּרוֹת פּוֹלוּס', 'General': 'אִגְּרוֹת כְּלָלִיּוֹת', 'Prophecy': 'נְבוּאָה' },
   byline: 'The Hebrew is Franz Delitzsch\u2019s, revised by Chris Lambe.',
+  cover: ['cover-nt-interlinear', 725],   /* the edition the page is: the interlinear's own cover (8.5 x 11) */
   heroHtml: '<span class="hlw"><span class="hlw-hw">הַבְּרִית</span><span class="hlw-tl">habberit</span><span class="hlw-gl">The Testament</span></span>' +
         '<span class="hlw"><span class="hlw-hw">הַחֲדָשָׁה</span><span class="hlw-tl">hachadasha</span><span class="hlw-gl">New</span></span>',
   bookTranslit: {
@@ -588,12 +593,12 @@ window.READER = {
 </script>
 <!-- chapter summaries (251 KB eager) are now per-book in nt_headings/,
      fetched with the book by VolumeLoader. tools/build_heading_manifests.js -->
-<script src="reader_core.js?v=52"></script>
+<script src="reader_core.js?v=55"></script>
 
 <!-- Strong's lookup + Root glossary data -->
 <script src="xref_common.js?v=11"></script>
 <script src="translit.js?v=19"></script>
-<script src="verse_loader.js?v=5"></script>
+<script src="verse_loader.js?v=6"></script>
 <script src="root_scorecard.js?v=424"></script>
 <script>RootScorecard.init({ vol: 'nt', base: '' });</script>
 
@@ -605,19 +610,19 @@ window.READER = {
 
 <!-- Cross-reference data + engine -->
 <!-- nt_crossrefs.js is fetched on idle by crossrefs_engine.js (it was 475 KB of blocking critical path) -->
-<script src="crossrefs_engine.js?v=41"></script>
+<script src="crossrefs_engine.js?v=42"></script>
 
-<script src="reader_surface.js?v=74"></script>
+<script src="reader_surface.js?v=78"></script>
 <script src="paleo.js?v=1"></script>  <!-- the Paleo-Hebrew layer: off until the reader switches it on -->
 <script defer src="nt_stress.js?v=4"></script>  <!-- where the accent falls; deferred, applied on arrival -->  <!-- panels, selection tools, annotation marks: one copy for all six pages -->
-<script src="reader_ui.js?v=64"></script>
+<script src="reader_ui.js?v=66"></script>
 <script src="notes_engine.js"></script>
-<script src="site_chrome.js?v=83" data-sw-volume="nt"></script>
+<script src="site_chrome.js?v=85" data-sw-volume="nt"></script>
 <script src="verse_search.js?v=3"></script>
-<script src="nav_engine.js?v=115"></script>
+<script src="nav_engine.js?v=118"></script>
 <script src="nt_phrase_breaks.js" defer></script>
 <script src="imperatives.js" defer></script>
-<script src="read_aloud.js?v=124"></script>
+<script src="read_aloud.js?v=125"></script>
 <script src="xref_study_panel.js?v=6"></script>
 <script>
 NavEngine.init({
