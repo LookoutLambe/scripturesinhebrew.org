@@ -3153,9 +3153,10 @@ window.swInEdition = function (vol) {
     if (end.parentNode !== panel || panel.lastElementChild !== end) panel.appendChild(end);
   }
 
-  /* THE PASSAGE PEOPLE COME FOR (2026-12-24, tools/named_chapters.js): its Hebrew, its sound and its English, and what
-     they ask about it, under the last verse and over Next and Previous. The words are the plain page's own (sw_route.js
-     aboutOf), so what a search engine reads and what a reader reads are the same. One element, moved to whichever
+  /* THE PASSAGE PEOPLE COME FOR (2026-12-24, tools/named_chapters.js): what they ask about it, under the last verse and
+     over Next and Previous. The verses themselves stand in the chapter only, in the view that is open, and these words
+     follow the view (reader.css). They are the plain page's own (sw_route.js aboutOf), so what a search engine reads
+     and what a reader reads are the same. One element, moved to whichever
      chapter is showing, hidden where there is nothing to say. */
   function syncAbout() {
     var id = getCurrentChapterId(), panel = id ? document.getElementById('panel-' + id) : null;

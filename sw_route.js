@@ -27,7 +27,7 @@
   /* a ?name= typed by hand to change how the page runs: it stays. (?boot=1, the installed app's first page, is read by
      the apps' own shell only; on the website it leaves the address with the rest.) */
   var SWITCH = /^(reset_sw|reset_ls|shell|wc)$/;
-  /* A SEARCH ENGINE'S CRAWLER KEEPS THE PLAIN PAGE. The chapter page under /hebrew/ is what Google, Bing and the AI
+  /* A SEARCH ENGINE'S CRAWLER KEEPS THE PLAIN PAGE. The chapter page under /hebrew/ is what Google, Bing and the answer
      engines have indexed: the text, its title, its own links. Handing them the reader would hand them a different page
      at the same address, so a crawler is left on the page it already knows; a reader gets the reader. */
   /* Each crawler by the kind of name a crawler has, never by a browser's or an app's (2026-12-22): a desktop app whose
@@ -494,7 +494,8 @@
     out = box.cloneNode(true); h = out.querySelector('h2');
     if (h && is) out.insertBefore(is.cloneNode(true), h.nextSibling);
     if (next) out.appendChild(next.cloneNode(true));
-    Array.prototype.forEach.call(out.querySelectorAll('a[href]'), function (a) { a.setAttribute('href', new W.URL(a.getAttribute('href'), L.origin + p).pathname); });
+    Array.prototype.forEach.call(out.querySelectorAll('a[href]'), function (a) { var u = new W.URL(a.getAttribute('href'), L.origin + p); a.setAttribute('href', u.origin === L.origin ? u.pathname : u.href); });   /* the chapter's video is on YouTube */
+    Array.prototype.forEach.call(out.querySelectorAll('img[src]'), function (i) { var u = new W.URL(i.getAttribute('src'), L.origin + p); i.setAttribute('src', u.pathname + u.search); });
     abouts[p] = out.innerHTML;
   }
   /* AND ITS HEADING (2026-12-24). The plain page at a chapter's address is headed "Joshua 2 in Hebrew"; the reader at

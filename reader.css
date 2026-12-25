@@ -2901,7 +2901,7 @@ html.sw-ui-he .hero-lis-he + .hero-lis-name { font-size: clamp(1.05rem, 2.8vw, 1
    text on exactly two pages — a signature at the foot of To the Reader and the
    copyright line — while every volume talked about him in the first person and
    never named him ("not a translation of mine", "that discipline is this
-   volume's alone"). Google's AI Overview described the edition accurately off
+   volume's alone"). Google's overview described the edition accurately off
    these pages and credited nobody, because there was no sentence joining the
    work to a person for it to lift. Structured data says it in a field; this
    says it in a line a reader and a summariser both read. */
@@ -3049,6 +3049,19 @@ html.sw-boot .chapter-panel { visibility:hidden!important }
 .landing-preface-link:hover { border-bottom-style: solid; }
 body.dark-mode .landing-preface-link { color: var(--here-chrome); }
 .landing-verse-en { margin: 18px 0 8px; font-size: 1.05em; line-height: 1.55; color: var(--ink); direction: ltr; }
+/* A VIDEO OF THE BOOK (2026-12-25), under the sample verse: our own picture from it, which opens it on YouTube. The same rules stand
+   in tools/title_page.js for the plain page at this address, so that nothing moves when the reader takes the page over. */
+.landing-video { box-sizing: border-box; max-width: 520px; margin: 0 auto 34px; padding: 0 20px; text-align: center; direction: ltr; }
+.landing-video a { display: block; color: inherit; text-decoration: none; }
+.landing-video-b { display: block; position: relative; overflow: hidden; border: 1px solid var(--rule); border-radius: 8px; }
+.landing-video img { display: block; width: 100%; height: auto; }
+.landing-video-p { position: absolute; left: 50%; top: 67%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: #1B2A41; }
+.landing-video-p::after { content: ""; position: absolute; left: 22px; top: 17px; border: solid transparent; border-width: 11px 0 11px 17px; border-left-color: #fff; }
+.landing-video-t { display: inline-block; margin-top: 12px; font-size: 1em; line-height: 1.4; text-wrap: balance; border-bottom: 1px dotted; color: var(--accent-deep, var(--here)); }
+.landing-video a:hover .landing-video-t { border-bottom-style: solid; }
+body.dark-mode .landing-video-t { color: var(--here-chrome); }
+html.sw-ui-he .landing-video { display: none; }
+@media (max-width: 600px) { .landing-video-p { top: 73%; width: 44px; height: 44px; margin: -22px 0 0 -22px; } .landing-video-p::after { left: 17px; top: 13px; border-width: 9px 0 9px 14px; } }
 .landing-words { max-width: 700px; margin: 0 auto; padding: 0 20px; text-align: start; direction: ltr; }
 .landing-words .tr-title { margin-bottom: 12px; }
 .landing-words .tr-body + .tr-body { margin-top: 0; }
@@ -3712,6 +3725,10 @@ body.dual-mode .chapter-heading > .heading-flow { order: 2; flex: 55 1 0; direct
 /* ── Close ──────────────────────────────────────────────────────────────── */
 .sw-front .tr-end { text-align: center; margin: 20px 0 0; }
 .sw-front .tr-end .tr-h { margin-top: 0; }
+/* A LINK NO RULE DRESSES IS THE SITE'S BRONZE, never the browser's blue (2026-12-24: 350 of them on seven pages, the names
+   page's "Every verse with ..." among them). :where() weighs nothing, so every rule that does dress a link still wins.
+   tools/tests/test_link_colours.js looks at every page, day and night. */
+:where(a[href]) { color: var(--accent-deep, var(--here)); text-underline-offset: 3px; }
 .sw-front .tr-link { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
 .sw-front .tr-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 26px 0 10px; direction: ltr; }
 .sw-front .tr-actions .glossary-highlight-btn { font-size: 1em; padding: 12px 24px; border-width: 2px; }
@@ -4100,15 +4117,22 @@ body.dark-mode .ab-bh-img { filter: invert(1); }
 .sw-about .ca-next { margin-top: 26px; }
 .sw-about .open { font-weight: 700; }
 .sw-about bdi { font-size: 1.2em; line-height: 1.2; }
-.ca-v { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 36px; padding: 14px 0 15px; border-top: 1px solid var(--rule); }
-.sw-about .ca-he { grid-column: 2; grid-row: 1 / span 2; font-size: 1.5em; line-height: 1.55; text-align: right; }
-.sw-about .ca-tl { grid-column: 1; color: var(--ink-2); }
-.sw-about .ca-en { grid-column: 1; }
-.ca-n { margin-right: .15em; font-size: .85em; font-weight: 700; color: var(--here); }
+.sw-about .ca-ol { max-width: 44rem; margin: 18px 0 0; padding-inline-start: 1.7em; line-height: 1.6; text-align: left; color: var(--ink); }
+.sw-about .ca-ol li { margin: 5px 0; }
+/* the chapter's video (tools/passages.js film): a picture from it, the play button hanging from its lower edge, clear of the words */
+.sw-about .ca-film { max-width: 27rem; margin: 30px 0 0; }
+.sw-about .ca-film a { display: block; }
+.ca-film-b { display: block; position: relative; border: 1px solid var(--rule); border-radius: 8px; }
+.ca-film-b img { display: block; width: 100%; height: auto; border-radius: 7px; }
+.ca-film-b::before { content: ""; position: absolute; right: 16px; bottom: -35px; box-sizing: border-box; width: 50px; height: 50px; border: 3px solid var(--sheet, #fff); border-radius: 50%; background: #1B2A41; }
+.ca-film-b::after { content: ""; position: absolute; right: 31px; bottom: -20px; border: solid transparent; border-width: 10px 0 10px 16px; border-left-color: #fff; }
+.ca-film-t { display: inline-block; margin: 12px 82px 0 0; line-height: 1.4; }
+/* EACH VIEW SHOWS ITS OWN KIND (his word, 2026-12-24: "dual on dual interliner on interlinear hebrew on hebrew
+   transliteration on transliteration"): where the sound is off there is none in these words either, and where the page
+   is Hebrew only there are no English words about it, at its foot or under its number. */
+body.hide-translit .sw-about .ca-s, body.hide-gloss .sw-about, body.hide-gloss .chapter-heading > .sw-at { display: none !important; }
 @media (max-width: 700px) {
   .sw-about { margin-top: 30px; padding-top: 24px; }
-  .ca-v { grid-template-columns: minmax(0, 1fr); row-gap: 5px; }
-  .sw-about .ca-he { grid-column: 1; grid-row: auto; }
 }
 .sw-ce-btn {
   flex: 0 1 22em; min-width: 0; min-height: 58px;

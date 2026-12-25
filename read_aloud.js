@@ -2124,6 +2124,7 @@
   var IPA_PAIR = { sh:'ʃ', ts:'ts', ch:'χ', kh:'χ' };
   var IPA_CONS = { b:'b', d:'d', f:'f', g:'ɡ', h:'h', k:'k', l:'l', m:'m', n:'n', p:'p', s:'s', t:'t', v:'v', z:'z',
                    y:'j', r:'ʁ', q:'k', 'ʾ':'ʔ', 'ʿ':'ʔ',
+                   '\u01F0':'dʒ', '\u017E':'ʒ', '\u010D':'tʃ',   /* ג׳ ז׳ צ׳ of a modern name: John, Jaques, Charles (translit.js _tlGeresh) */
                    'ĭ':'j' };   /* the yod of a tsere-yod: e/lo/HEI is ʔelohhˈej (translit.js says whose word) */
   function sylIPA(s, stressed) {
     var out = '', i = 0, marked = false, c;
@@ -2174,11 +2175,16 @@
      `at` is the token's data-wid: a word is stressed where its own accent
      falls in THAT verse where the Masoretes say so (translit.js occurrence():
      קָרָא is ka-RA, and KA-ra before לָיְלָה), so such a word is remembered by
-     where it stands and every other by its form, as before. */
-  function ipaOf(h, at) {
+     where it stands and every other by its form, as before. A number written in
+     bare letters (כב) is a number only as a word of the text, so it is
+     remembered apart from the same letters without a place. `old`: as the line
+     read it before 2026-12-25 (saidThen, below). */
+  function ipaOf(h, at, old) {
     var memo = h, occ = at && window.SWTranslit && SWTranslit.occurrence && SWTranslit.occurrence(at);
-    if (occ) memo = h + '\n' + at; else at = null;
-    h = memo;
+    if (occ) memo = h + '\n' + at;
+    else if (at && !old && window.SWTranslit && SWTranslit.isNumber && SWTranslit.isNumber(h)) memo = h + '\n#';
+    else at = null;
+    h = old ? memo + '\n~' : memo;
     if (IPA_MEMO[h] !== undefined) return IPA_MEMO[h];
     var w = h.split('\n')[0] || '';
     /* read_aloud's own treatment: an unpointed (ketiv) is silent, a qere's
@@ -2189,7 +2195,7 @@
     if (!/[א-ת]/.test(w) || !window.SWTranslit) return (IPA_MEMO[h] = '');
     var out = '';
     w.split(' ').forEach(function (word, wi) {
-      var pieces = word.split('־'), parts = window.SWTranslit.syllables(word, at), s = '', k, pk = 0;
+      var pieces = word.split('־'), parts = window.SWTranslit.syllables(word, at, old), s = '', k, pk = 0;
       for (k = 0; k < parts.length; k++) {
         var p = nameIPA(pieces[pk] || '') || partIPA(parts[k]);
         /* A ONE-SYLLABLE WORD BOUND BY A MAQQEF RUNS ON FROM THE WORD BEFORE
@@ -2205,6 +2211,11 @@
     });
     return (IPA_MEMO[h] = said(out.replace(/\s+/g, ' ').trim()));
   }
+
+  /* A RECORDING MADE BEFORE A MODERN NAME WAS READ AS PEOPLE SAY IT (2026-12-25) IS STILL THE WORD ON THE PAGE. Beside
+     each word it keeps the sound the line had that day ("gon" for ג׳וֹן, "semit" for סְמִית), and the letters have not
+     changed since: it was the letters that were read aloud. So a word answers to its sound now or to its sound then. */
+  function saidThen(h, at, p) { return p === ipaOf(h, at) || p === ipaOf(h, at, true); }
 
   /* the model, once;  while it downloads */
   function neuralReady(onProgress) {
@@ -2585,7 +2596,16 @@
   function recCovers(rec, list) {
     var m = rec.man, perFrame = m.spf / m.sr, push = m.delay / m.sr;
     for (var i = 0; i < list.length; i++) {
-      var g = list[i], words = voiceText(g, g.ask).words;
+      /* a number written in one bare letter (א, "1st") had no sound until 2026-12-25, so a recording made before has no
+         place for it: it is passed over here, and heard, for it was read aloud with the rest */
+      var g = list[i], words = voiceText(g, g.ask).words, heard = words.filter(function (x) {
+        return ipaOf(x.el.getAttribute('data-h') || '', x.el.getAttribute('data-wid'), true);
+      });
+      if (heard.length !== words.length) {
+        var row0 = (words[0].el.getAttribute('data-wid') || ''), all = m.verses[row0.slice(0, row0.lastIndexOf('|'))] || [], has = {};
+        all.forEach(function (x) { x.w.forEach(function (y) { has[y[0]] = 1; }); });
+        words = words.filter(function (x) { var d = x.el.getAttribute('data-wid') || ''; return heard.indexOf(x) >= 0 || has[+d.slice(d.lastIndexOf('|') + 1)]; });
+      }
       if (!words.length) { g._rec = null; continue; }
       var wid = words[0].el.getAttribute('data-wid') || '', cut = wid.lastIndexOf('|');
       var rows = cut > 0 && m.verses[wid.slice(0, cut)];
@@ -2597,7 +2617,7 @@
         if (a < 0) a = row.a;
         for (var j = 0; j < row.w.length; j++, k++) {
           var w = words[k], id = w && (w.el.getAttribute('data-wid') || '');
-          if (!w || +id.slice(id.lastIndexOf('|') + 1) !== row.w[j][0] || w.p !== row.w[j][2]) return false;
+          if (!w || +id.slice(id.lastIndexOf('|') + 1) !== row.w[j][0] || (w.p !== row.w[j][2] && !saidThen(w.el.getAttribute('data-h') || '', id, row.w[j][2]))) return false;
           at.push(row.w[j][1]);
         }
         b = row.b;
@@ -2743,10 +2763,10 @@
      verse, with the one before it. `marks` keeps the seam (word index ->
      ',' '.' '?') so neuralAudio can write it into the text. The device
      voice reads the phrases as they are. */
-  function tooShort(g) {
+  function tooShort(g) {      /* counted in the sounds of the recordings, so that the phrases stay theirs (saidThen) */
     var words = 0, sounds = 0;
     for (var i = 0; i < g.length; i++) {
-      var p = ipaOf(g[i].getAttribute('data-h') || '', g[i].getAttribute('data-wid'));
+      var p = ipaOf(g[i].getAttribute('data-h') || '', g[i].getAttribute('data-wid'), true);
       if (p) { words++; sounds += p.replace(/[ˈ ]/g, '').length; }
     }
     return words > 0 && (words < 2 || sounds < 8);
@@ -3285,7 +3305,7 @@
                          get paused() { return state.paused; },
                          /* where the reading is in its chapter: { at, of } in phrases, and the chapter's id */
                          get progress() { return state.on && state.list.length ? { at: state.at, of: state.list.length } : null; },
-                         get chapter() { return state.panel ? String(state.panel.id).replace(/^panel-/, '') : null; }, spoken: spoken, recorded: recorded, audioHome: recHome,
+                         get chapter() { return state.panel ? String(state.panel.id).replace(/^panel-/, '') : null; }, spoken: spoken, recorded: recorded, audioHome: recHome, ipaOf: ipaOf, saidThen: saidThen,
                          sayJoin: sayJoin, ktivMale: ktivMale,
                          mount: mount, speeds: SPEEDS,
                          setRate: function (r) {

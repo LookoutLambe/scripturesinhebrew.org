@@ -104,6 +104,95 @@
   
   };
 
+  /* ── A NAME OF OUR OWN TIME IS SAID AS PEOPLE SAY IT ────────────────────
+     (2026-12-25; the rule of 2026-09-02: "Names in the D&C will be modern names biblical names in the D&C will be
+     biblical".) The rules below are the Bible's, and read by them John was "gon", Sidney "sideni", Smith "semit" and
+     Kirtland "kirteland". A modern name takes three of its own:
+       ג׳ ז׳ צ׳ are j, zh and tch (ch is ח on this page), in any word;
+       its shevas are silent and its dagesh only hardens (Kirt-land, fa-yet, Ri-tchards), while a prefix before it keeps
+       its vowel: be-Kirtland, le-Palmyra;
+       it is stressed where the name is, which its letters cannot say.
+     So the table holds the names, as the text writes them and without a prefix, by the syllable that is stressed; the
+     letters say the rest. A biblical name, a Book of Mormon name and the Book of Abraham's words are not here. */
+  var _tlModern = {}, _asRecorded = false, _inText = false;
+  function nameKey(w) {      /* a dagesh in its first letter comes and goes with what stands before it: פַיֶיט, לַבַּפְּטִיסְטִים, מִקִּרְטְלַנְד */
+    if (w.normalize) w = w.normalize('NFC');
+    return w.replace(/^([\u05D0-\u05D4\u05D6-\u05EA][\u05B0-\u05BB\u05C7]?)\u05BC/, '$1');
+  }
+  (function () {
+    var by = {
+      1: 'ג׳וֹן ג׳וֹרְג׳ ג׳ֵיימְס ג׳וֹנְסוֹן גָ׳קְסוֹן פַּרְטְרִיג׳ מֵיג׳וֹר מֶסֶנְגֶ׳ר בֵּיינְבְּרִידְג׳ רִיצָ׳רְדְּס רִיץ׳ צָ׳רְלְס צַ׳רְלְס מַנְצֶ׳סְטֶר ז׳ָאקֶס ' +
+         'סְמִית סִידְנִי רִיגְדּוֹן פְרֶדֶרִיק אוֹלִיבֶר קַאוּדְרִי וִיטְמֵר וִיטְנִי וִילְיָם וִילְיַם וִילְיָמְס וִילְפוֹרְד וִילָרְד וִילְסוֹן מַרְטִין הֶרִיס הָרִיסוֹן ' +
+         'אוֹרְסוֹן פַּרְלִי פְּרֶט אֶדְוָרְד אֶדְסוֹן אֶלְדוֹן אֶמָּה נְיוּאֶל נַיְט נַייְט פֶלְפְּס לִימָן לֵימַן שֶׁרְמַן תּוֹמָס תּוֹמַס לוּק פִילִיפ סְטִיבֶן אַלְמוֹן ' +
+         'אַלְפְּיוּס אַלְפוּס אַלְוִין אַנְתּוֹן אֶשְׁלִי בַּבִּיט בַּלְדְּוִין בֶּנְסוֹן בֶּנְט בֶּנֶט בִּילִינְגְס בֵּיקֶר בָּאסֶט בּוּת בֶּר בּוּרוֹז בְּרוּם בְּרַנְסוֹן בְּרִיגָּם ' +
+         'בָּטֶרְפִילְד קַרְלוֹס קַרְטֶר קָתְרִין קוֹ קוֹרִיל קוֹוֶל קוֹלְטְרִין קַטְלֶר כְּרִיס דּוֹדְס דּוֹרְט דּוּנְבָּר דּוֹן אִימְס פוֹסְטֶר פוּלֶר פוּלְמֶר פְרַנְקְלִין ' +
+         'פְרִידוֹם גַּלַּנְד גִּילְבֶּרְט גּוּלְד גְּרֵינְגֶר גְּרִיפִין גְּרוֹבֶר הָנֵר הֵייל הוֹז הֶרִימַן הִיל הַנְקוֹק הֶנְקוֹק הַרְוִי הֶנְרִי הִיקְס הִיגְבִּי הַמְפְּרִי ' +
+         'הַנְטִינְגְּטוֹן הַיְד קִימְבָּל לַאמְבּ לוּאִיס לוּסִי מֶרְיוֹן מַרְקְס מַרְשׁ מַיְלְס מִילֶר מִיטְשֶׁל מוֹרְלִי מֶרְדּוֹק נוֹרְתְרוֹפּ פֵּיג פָּטֵן פַּקַרְד ' +
+         'פֶּטֶרְסוֹן פּוּלְסִיפֶּר רֵינוֹלְדְּס רֵינוֹלְדְס רִיגְס רוֹבֶּרְט רוֹלְף רוֹמְנִי רַאוּנְדִי רַגְלְס רַיְדֶר סְקוֹט סֵימוּר סֵימוֹר שֵׁרְווּד סַיְמוֹנְדְס ' +
+         'סְנַיְדֶר סְנוֹ סְפֶּנְסֶר סְטֶנְטוֹן סְטוֹאָל סְוִיט טַרְבִּיל טֶנֶר טֵילוֹר תֵיֶיר תוֹמְפְּסוֹן וִינְסוֹן וֵיקְפִילְד וָרֶן וֵיין וִילֶר וֶלְטוֹן ' +
+         'וֶנְטְוֶרְת וִיטְלוֹק וַייְט ווּדְרָף יַנְג זֵרָה ' +
+         'אָלְבֶּנִי בּוֹסְטוֹן בֶּרְלִינְגְטוֹן קוֹלֶסְוִיל קַאשׁ דֵּיוִיס הַרְמוֹנִי אַיּוֹוָה קִרְטְלַנְד קִירְטְלַנְד לֵייק לִיבֶּרְטִי לוֹגַן מַדִּיסוֹן נַשְׁוִיל ' +
+         'נְיוּ נְיוֹ יוֹרְק סֵיילֶם סוֹלְט סֵיְנְט סֶנֶקָה סָאוּת סְפְּרִינְג יוּטָא וַרְשָׁה וֶסְט וִינְדְזוֹר וִינְדְּסוֹר אַנְגְּלִיָּה ' +
+         'יָנוּאָר פֶבְּרוּאָר מֶרְץ מַאי יוּנִי יוּלִי אוֹגוּסְט מִסְטֶר דּוֹקְטוֹר קוֹנְגְּרֶס שֵׁיקֶרִים אַדְווֹקֵיט אִיוְנִינְג נְיוּז סִיזֶנְס טַיְמְס וִיקְלִי ' +
+         'פְּלוֹ קְלִי פְלוֹס',
+      2: 'לוֹרֶנְזוֹ מַקְלֵלִין קָהוּן בַּרְנֶט בֶּרְנֶט סִילְבֶסְטֶר סוֹפְרוֹנְיָה וִיאֶנָה צֶ׳נָנְגוֹ אַמֶרִיקָה בְּרִיטַנְיָה קַרְתָּגוֹ שִׁיקָגוֹ דֶּטְרוֹיְט פַיֶיט ' +
+         'מִיזוּרִי נָאווּ אוֹהָיוֹ אוֹנְטָרְיוֹ אוֹנְטָרִיוֹ פַּלְמִירָה וֶרְמוֹנְט אַפְּרִיל סֶפְּטֶמְבֶּר אוֹקְטוֹבֶּר נוֹבֶמְבֶּר דֵּצֶמְבֶּר פְּרוֹפֶסוֹר הִיסְטוֹרְיָה ' +
+         'בַּפְּטִיסְטִים מִילֶנְיוּם אַנְגְּלִי אַנְגְּלִית עַנְטְרַשׁ',
+      3: 'אִינְדִּיפֶּנְדֶּנְס קֶרוֹלַיְנָה סִינְסִינֶּאטִי אִילִינוֹי פֶּנְסִילְבֶנְיָה סָסְקְוֶהָנָּה סָסְקְוֶהָנָה טֶרִיטוֹרְיָה מֶתוֹדִיסְטִים אַפְרִיקָנִי',
+      4: 'פְּרֶסְבִּיטֶרְיָנִים'
+    }, k, w, i;
+    for (k in by) for (w = by[k].split(' '), i = 0; i < w.length; i++) if (w[i]) _tlModern[nameKey(w[i])] = +k;
+  })();
+  /* the letters that may stand before a name, pointed as they are there: ו ה ב כ ל מ (not שֶׁ: no name has it here, and
+     שֶׁבֶר, "breach", would be she- and Burr) */
+  var _tlBefore = /^(?:\u05D5[\u05B0\u05B7\u05B8\u05BC]|\u05D4[\u05B6-\u05B8]|[\u05D1\u05DB\u05DC][\u05B0\u05B4\u05B6-\u05B8]\u05BC?|\u05DE[\u05B4\u05B5])/;
+  /* { cut: where the name begins in the word, stress: its stressed syllable }, or null */
+  function modernName(w) {
+    if (_asRecorded) return null;
+    if (w.charAt(w.length - 1) === '\u05C3') w = w.slice(0, -1);
+    for (var i = 0, cut = 0; i < 4; i++) {
+      var n = _tlModern[nameKey(w.slice(cut))], m;
+      if (n) return { cut: cut, stress: n };
+      m = _tlBefore.exec(w.slice(cut));
+      if (!m) return null;
+      cut += m[0].length;
+    }
+    return null;
+  }
+  /* the vowel that syllable stands on, counted as vowelSlots counts (every point; a sheva is one, and no syllable here) */
+  function modernSlot(w, name) {
+    for (var sl = vowelSlots(w), k = 0, n = 0; k < sl.length; k++) {
+      if (sl[k] < name.cut || w[sl[k]] === '\u05B0') continue;
+      if (++n === name.stress) return k;
+    }
+    return -1;
+  }
+
+  /* A NUMBER WRITTEN IN LETTERS IS READ BY THE LETTERS' NAMES (2026-12-25): פְּרָקִים י״ז עַד כ״ו is "yod-zayin ad
+     kaf-vav"; as a word without points it was "yaz ad khav", and א׳ was nothing at all. The names are the reader's own
+     (reader_surface.js, the letters of Psalm 119). The mark says it is a number, one letter with ׳ or ״ before the last;
+     some places write the bare letters (כב), and those are a number only where they stand in the text (`_inText`: the word
+     has its place): on a card the same letters are a root. Letters that do not go down in value (הם) are no number. */
+  var _tlLetter = { '\u05D0':'\u02BEA/lef', '\u05D1':'bet', '\u05D2':'GI/mel', '\u05D3':'DA/let', '\u05D4':'he', '\u05D5':'vav', '\u05D6':'ZA/yin', '\u05D7':'chet', '\u05D8':'tet',
+    '\u05D9':'yod', '\u05DB':'kaf', '\u05DC':'LA/med', '\u05DE':'mem', '\u05E0':'nun', '\u05E1':'SA/mekh', '\u05E2':'\u02BFA/yin', '\u05E4':'pe', '\u05E6':'TSA/di', '\u05E7':'qof', '\u05E8':'resh', '\u05E9':'shin', '\u05EA':'tav' };
+  function _tlNumber(w, inText) {
+    if (_asRecorded) return null;
+    var m = /^([\u05D5\u05D1\u05DC\u05DB\u05DE\u05D4][\u05B0-\u05BC]+)?(?:([\u05D0-\u05EA])\u05F3|([\u05D0-\u05EA]{1,3})\u05F4([\u05D0-\u05EA])|([\u05D0-\u05EA]{1,3}))\u05C3?$/.exec(w);
+    if (!m || (m[5] && (!inText || m[1]))) return null;      /* pointed letters before bare ones are a word: לֹא, בָּא */
+    var ls = m[2] || (m[3] ? m[3] + m[4] : m[5]), pre = m[1] || '', order = '\u05D0\u05D1\u05D2\u05D3\u05D4\u05D5\u05D6\u05D7\u05D8\u05D9\u05DB\u05DC\u05DE\u05E0\u05E1\u05E2\u05E4\u05E6\u05E7\u05E8\u05E9\u05EA';
+    var goesDown = function (x) { for (var i = 0; i < x.length; i++) if (order.indexOf(x[i]) < 0 || (i && order.indexOf(x[i]) >= order.indexOf(x[i - 1]))) return false; return true; };
+    if (!goesDown(ls)) { if (m[5] && !pre && ls.length > 1 && ls[0] === '\u05D5' && goesDown(ls.slice(1))) { pre = '\u05D5\u05B0'; ls = ls.slice(1); } else return null; }   /* וכג, "and 23" */
+    var out = [], i, r;
+    for (i = 0; i < ls.length; i++) {
+      r = _tlReceivedSyllables(_tlLetter[ls[i]]);
+      if (!i && pre) {
+        r = { syls: [pre === '\u05D5\u05BC' ? 'u' : { '\u05D5':'v', '\u05D1':'b', '\u05DC':'l', '\u05DB':'k', '\u05DE':'m', '\u05D4':'h' }[pre[0]] + (/[\u05B7\u05B8]/.test(pre) ? 'a' : /\u05B4/.test(pre) ? 'i' : 'e')].concat(r.syls), stressed: Math.max(0, r.stressed) + 1 };
+      }
+      out.push({ syls: r.syls, stressed: r.stressed, after: i < ls.length - 1 ? '-' : '' });
+    }
+    return out;
+  }
+
   /* ── Where the accent falls ──────────────────────────────────────────────
      ONE definition for the page: the chevron over the Hebrew
      (reader_surface.js applyStressMarks), the capitals in the transliteration
@@ -154,6 +243,8 @@
   }
   function stressSlot(w) {
     var T = (typeof window !== 'undefined' && window.SW_STRESS) || null;
+    var end = w.lastIndexOf('\u05BE') + 1, last = end ? w.slice(end) : w, name = modernName(last);
+    if (name) return (end ? vowelSlots(w.slice(0, end)).length : 0) + modernSlot(last, name);
     if (T && T[w] !== undefined) return T[w];
     /* THE D&C ATTACHES THE SOF PASUQ TO A VERSE'S LAST WORD, and the table is
        keyed without it (build_stress_map.py resolve() strips it; it is not a
@@ -207,7 +298,7 @@
      in capitals, slashes between). The reading voice reads the SAME syllables
      (read_aloud.js ipaOf), so what it says and what the page shows cannot
      part: the user, 2026-11-02, "it MUST go off of the transliteration lines". */
-  function _tlSyllables(text, slot) {
+  function _tlSyllables(text, slot, name) {      /* `name`: modernName's answer for this word, where it is one */
     // Tetragrammaton: always read as Adonai (one piece, no stress mark: the voice has its own rule for the Name)
     var stripped = text.replace(/[\u0591-\u05BD\u05BF-\u05C0\u05C3-\u05C7]/g, '');
     var one = function (x) { return { syls: [x], stressed: -1 }; };
@@ -250,6 +341,8 @@
           /* the combining grapheme joiner (U+034F) holds two vowels apart under
              one letter; it is not a mark of its own and must not end the letter */
           else if ((mc >= 0x0591 && mc <= 0x05AF) || mc === 0x05BD || mc === 0x034F) { i++; }
+          /* the geresh of ג׳ ז׳ צ׳ belongs to its letter, whose vowel may be written after it (ג׳ֵיימְס) */
+          else if (mc === 0x05F3 && !_asRecorded && !tok.ger && _tlGeresh[ch]) { tok.ger = true; i++; }
           else break;
         }
         /* THE QERE OF JERUSALEM: יְרוּשָׁלִַם writes the lamed with a hiriq AND a
@@ -267,6 +360,7 @@
       } else { i++; }
     }
     var segments = [], len = tokens.length, segStart = [];
+    var nameFrom = name ? (text.slice(0, name.cut).match(/[\u05D0-\u05EA]/g) || []).length : len;   /* the letter a modern name begins at */
     /* THE STRESSED LETTER, before the letters are read: slot numbers are
        vowelSlots' (one per vowel point, so a letter written with two holds
        two, and the written yod it lends its hiriq to holds none). A sheva
@@ -279,9 +373,18 @@
       segStart[t] = segments.length;    /* which segments this letter produced (the syllable step reads it) */
       // Consonant transliteration
       var c;
-      if (tk.c === '\u05E9') c = tk.shin ? 'sh' : 's'; // shin vs sin
+      if (tk.ger) c = _tlGeresh[tk.c];
+      else if (tk.c === '\u05E9') c = tk.shin ? 'sh' : 's'; // shin vs sin
       else if (tk.dag && dmap[tk.c]) c = dmap[tk.c]; // dagesh in bgdkpt
       else c = cmap[tk.c] || '';
+      if (t >= nameFrom) {
+        var after = tokens[t + 1], quiet = !tk.vowel || tk.vowel === '\u05B0';
+        /* the spelling of a modern name: a second yod only shows that the first is sounded (נַייְט, לֵייק); the d before
+           ג׳ is already in the j (Bainbridge) */
+        if (tk.c === '\u05D9' && quiet && !tk.dag && t > nameFrom && tokens[t-1].c === '\u05D9' && !tokens[t-1].vowel) continue;
+        if (tk.c === '\u05D3' && quiet && after && after.ger && after.c === '\u05D2') continue;
+        if (tk.c === '\u05D9' && tk.vowel === '\u05B0' && t > nameFrom && tokens[t-1].vowel === '\u05B5') tk.vowel = '';   /* סֵיְנְט: the ei below */
+      }
       // Shuruk: vav + dagesh + no vowel = û (unchangeable long, circumflex)
       /* ...BUT ONLY WHERE NO VOWEL STANDS BEFORE IT. After a consonant that has
          its own vowel, וּ cannot be a second vowel: it is the consonant vav
@@ -330,7 +433,9 @@
       // Final he without vowel = silent
       if (tk.c === '\u05D4' && isLast && !tk.vowel) continue;
       // Chiriq male: yod after chiriq = î (unchangeable long, circumflex)
-      if (tk.c === '\u05D9' && !tk.vowel && !tk.dag && t > 0 && tokens[t-1].vowel === '\u05B4') {
+      /* (in a modern name the yod of -io is sounded: אוֹנְטָרִיוֹ is on-ta-ri-yo) */
+      if (tk.c === '\u05D9' && !tk.vowel && !tk.dag && t > 0 && tokens[t-1].vowel === '\u05B4' &&
+          !(t >= nameFrom && t < len - 1 && tokens[t+1].c === '\u05D5' && tokens[t+1].vowel === '\u05B9')) {
         tk.mater = true;
         if (segments.length > 0) segments[segments.length-1].v = '\u00EE';
         continue;
@@ -371,7 +476,8 @@
       // Shva rules: nach (silent) vs na (voiced as 'e')
       if (tk.vowel === '\u05B0') {
         // Sheva na (vocal ĕ): under dagesh, or opens a syllable. Sheva nach (silent): closes prior syllable when no dagesh.
-        if (isLast) v = '';
+        if (name) v = t >= nameFrom ? '' : '\u0115';          /* a modern name has none; the prefix before it has its own: be-, le-, ve- */
+        else if (isLast) v = '';
         else if (tk.dag) v = '\u0115';
         /* A SHEVA RIGHT AFTER THE TONE SYLLABLE IS SILENT, whatever the vowel
            before it: לָ֫יְלָה is LAY-la, not la-ye-la (the user, 2026-10-25: "its
@@ -423,7 +529,7 @@
          silently reshapes 20,335 tokens of ordinary vocabulary to protect it.
          Single-letter consonants never moved either way: hakkohen, atta,
          hammishpat, vayyomer. */
-      if (isDagForte || isBgdkptForte) {
+      if ((isDagForte || isBgdkptForte) && !name) {      /* in a modern name the dagesh only hardens (Brigham, Independence) */
         segments.push({c: c, v: '', ov: '', hc: tk.c, dag: false, doubled: true});
       }
       // Mappiq he: final הּ with dagesh = pronounced "h"
@@ -470,12 +576,17 @@
       stressSeg = segStart[st + 1] > segStart[st] ? segStart[st + 1] - 1 : segStart[st] - 1;
       if (tokens[st].qereYod) stressSeg = segStart[st];
     }
-    var syls = [], pending = '', stressed = -1;
+    var syls = [], pending = '', stressed = -1, nameSeg = name ? segStart[nameFrom] : 0, begun = !name;   /* begun: the name itself has a syllable */
     for (s = 0; s < segments.length; s++) {
       var seg = segments[s], txt = seg.furtive ? seg.v + seg.c : seg.c + seg.v;
       if (!txt) continue;
-      if (seg.v) { syls.push(pending + txt); pending = ''; }
-      else if (syls.length) syls[syls.length - 1] += txt;
+      /* a modern name keeps a cluster together at the head of its syllable: Par-trij, Fran-klin, Kon-gres */
+      if (name && begun && seg.v && /^[rl]$/.test(seg.c) && syls.length && s > 1 && !segments[s-1].v && !segments[s-2].v &&
+          (seg.c === 'r' ? /^[bpfvgkqdt]$/ : /^[bpfgkq]$/).test(segments[s-1].c)) {
+        pending = segments[s-1].c; syls[syls.length - 1] = syls[syls.length - 1].slice(0, -pending.length);
+      }
+      if (seg.v) { syls.push(pending + txt); pending = ''; if (s >= nameSeg) begun = true; }
+      else if (syls.length && (begun || s < nameSeg)) syls[syls.length - 1] += txt;      /* u-Frederik, not uf-rederik */
       else pending += txt;
       if (s === stressSeg) stressed = syls.length - 1;
     }
@@ -500,6 +611,8 @@
     return { syls: syls.map(function (x) { return x.toLowerCase(); }), stressed: stressed };
   }
 
+  /* ג׳ ז׳ צ׳, one sign each, so the voice cannot take the page's tch for a t and a ח (read_aloud.js IPA_CONS) */
+  var _tlGeresh = { '\u05D2':'\u01F0', '\u05D6':'\u017E', '\u05E6':'\u010D', '\u05E5':'\u010D' };
   function _tlPopular(s) {
     if (!s) return s;
     return s
@@ -509,6 +622,7 @@
       .replace(/[\u014D\u014F\u00F4]/g,'o')
       .replace(/[\u016B\u00FB]/g,'u')
       .replace(/[\u02BE\u02BF]/g,'')
+      .replace(/\u01F0/g,'j').replace(/\u017E/g,'zh').replace(/\u010D/g,'tch')      /* ג׳ ז׳ צ׳: _tlGeresh */
       .replace(/q/g,'k');
   }
 
@@ -548,7 +662,11 @@
     /* one word: where its own accent speaks (occurrence above), that vowel.
        `occ` counts the token's parts as they are reached, in order. */
     if (occ) { var mine = occ.map[occ.i++]; if (mine !== undefined) slot = mine; }
-    if (_tlReceived[heb]) r = _tlReceivedSyllables(_tlReceived[heb]);
+    var name = modernName(heb), number = _tlNumber(heb, _inText);
+    if (number) return number;
+    if (name) r = _tlSyllables(heb, modernSlot(heb, name), name);
+    else if (!_asRecorded && heb === '\u05D2\u05F3.') r = { syls: ['\u01F0'], stressed: -1 };      /* the initial of Frederick G. and of Selah J. */
+    else if (_tlReceived[heb]) r = _tlReceivedSyllables(_tlReceived[heb]);
     else if (/[\u05B0-\u05BC\u05C7]/.test(heb)) r = _tlSyllables(heb, slot);
     else r = { syls: [_tlUnpointed(heb)], stressed: -1 };
     return [{ syls: r.syls, stressed: r.stressed, after: '' }];
@@ -594,16 +712,25 @@
   }
   /* `at`: the word's data-wid where it is a word of a verse (occurrence above) */
   function _occ(at) { var m = occurrence(at); return m ? { map: m, i: 0 } : null; }
+  /* a word of the text with no point in it anywhere: only there can bare letters be a number (_tlNumber) */
+  function _bare(w, at) { return !!at && !/[\u05B0-\u05BC\u05C7]/.test(w); }
   function transliterate(heb, at) {
     var w = _tlClean(heb);
-    return _tlPopular(_translitRaw(w, stressSlot(w), _occ(at)));
+    _inText = _bare(w, at);
+    try { return _tlPopular(_translitRaw(w, stressSlot(w), _occ(at))); } finally { _inText = false; }
   }
   /* the same token as the voice reads it: its parts, each the syllables the
-     page's line is made of and which one is stressed (see _tlParts) */
-  function syllables(heb, at) {
+     page's line is made of and which one is stressed (see _tlParts). `old`:
+     as this engine read it before modern names and letter numbers had their own
+     rules, which is what the recordings made until then carry beside each word
+     (read_aloud.js saidThen) */
+  function syllables(heb, at, old) {
     var w = _tlClean(heb);
-    return _tlParts(w, stressSlot(w), _occ(at));
+    _inText = _bare(w, at); _asRecorded = !!old;
+    try { return _tlParts(w, stressSlot(w), _occ(at)); } finally { _inText = _asRecorded = false; }
   }
+  /* is this word of the text a number written in bare letters? (the voice asks: such a word has no place of its own in its memory) */
+  function isNumber(heb) { return !!_tlNumber(_tlClean(heb), true); }
 
 
   /* THE LINE AS THE PAGE SHOWS IT (his ruling, 2026-11-28: "where you have
@@ -708,6 +835,10 @@
   function nameCapAt(heb, tl, gloss) {
     if (!tl) return -1;
     var h = heb.normalize ? heb.normalize('NFC') : heb;
+    /* A MODERN NAME SAYS WHERE IT BEGINS (modernName): ule-Oliver, mi-Kirtland, ha-Metodistim. It ends the word, so its own
+       line is the end of the word's. */
+    var lastPart = h.slice(h.lastIndexOf('\u05BE') + 1), modern = modernName(lastPart);
+    if (modern) return Math.max(0, tl.length - transliterate(lastPart.slice(modern.cut)).length);
     /* the name is the first thing the gloss says — nothing precedes it */
     var first = (gloss || '').trim().split(/\s+/)[0] || '';
     var glossStartsWithName = /^[A-Z][a-z]/.test(first) && NOT_A_NAME.indexOf(first) < 0;
@@ -747,6 +878,9 @@
     for (var p = 0; p < HEB_PREFIX.length; p++) {
       var pre = HEB_PREFIX[p].normalize ? HEB_PREFIX[p].normalize('NFC') : HEB_PREFIX[p];
       if (h.indexOf(pre) !== 0) continue;
+      /* שֶׁ IS A PREFIX ONLY WHERE THE ENGLISH SAYS "that, which, who": in שֶׁפַע "of Bountiful", שֶׁרִיזָה "of Sherrizah"
+         it is the name's own first syllable, and "of" stands for no prefix (the line read sheFa in 28 places). */
+      if (/^\u05E9[\u0591-\u05C7]*\u05B6/.test(pre) && !/\b(?:that|which|who|whom|whose|when|where)\b/i.test(gloss || '')) continue;
       var base = h.slice(pre.length);
       if (!base || base.charAt(0) === '־') continue;
       /* MATCHED ON THE BARE LETTERS. The line carries syllable slashes and a
@@ -829,5 +963,5 @@
                         paleo: paleo,
                         nameCapAt: nameCapAt, glossHasName: glossHasName, phraseNameCaps: phraseNameCaps,
                         vowelSlots: vowelSlots, defaultStressSlot: defaultStressSlot, stressSlot: stressSlot,
-                        occurrence: occurrence };
+                        occurrence: occurrence, isNumber: isNumber };
 })();
