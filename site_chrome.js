@@ -545,7 +545,9 @@
       ['names.html', 'Names'],
       ['echoes.html', 'Echoes'],
       /* his word 2026-12-01, "lets do this": the Book of Mormon chapter by chapter (tools/build_findings.py) */
-      ['findings.html', 'Chapters']
+      ['findings.html', 'Chapters'],
+      /* the translator's article (2026-12-25), the website's only: the apps do not carry it (sync-www.sh) */
+      ['wordplay-and-chiasmus.html', 'Wordplay', 'web']
     ] },
     /* his word 2026-12-01, "perfect push that"; the tab carries the page's own name, his word the same day:
        "naming change to translator's notes" */
@@ -564,8 +566,8 @@
   }
   window.swInApp = inApp;
   /* The website itself, not an app wearing its pages: the rule the footer's support link went by (the
-     site's own host). The site is scripturesinhebrew.com, with hebrewbookofmormon.net beside it; sefermormon.com is no longer
-     his (2026-12-13) and must never count as the site again, and his word that day on the support tab: "needs to be on both please". */
+     site's own host). The site is scripturesinhebrew.com, with hebrewbookofmormon.net beside it, and no other address may
+     count as the site (2026-12-13); his word that day on the support tab: "needs to be on both please". */
   function onWebsite() {
     if (inApp()) return false;
     return /(^|\.)(hebrewbookofmormon\.net|scripturesinhebrew\.com)$|^localhost$|^127\.0\.0\.1$/.test((location.hostname || '').toLowerCase());
@@ -610,6 +612,7 @@
         var inside = false, items = '';
         for (var k = 0; k < s.pages.length; k++) {
           if (s.pages[k] === '-') { items += '<div class="sw-study-sep" role="separator"></div>'; continue; }
+          if (s.pages[k][2] === 'web' && !web) continue;
           if (s.pages[k][0] === here) inside = true; items += link(s.pages[k]);
         }
         h += '<button type="button" class="sw-study-more' + (inside ? ' sw-study-here' : '') + '" aria-expanded="false" aria-controls="sw-study-list-' + i + '">' + T(s.label) + CHEV + '</button>';

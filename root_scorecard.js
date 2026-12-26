@@ -1412,9 +1412,14 @@
        2026-09-13 over 271 parses in Isaiah 13: one dropped, the right one). */
     var _RE = window.RootEngine, _SR = window._strongsRoots || {};
     var _kc = found.key ? (/^H\d{4}$/.test(found.key) ? _consOf(_SR[found.key] && _SR[found.key].w) : _consOf(found.key)) : '';
+    /* ...and a word the gloss has keyed to ONE of two words that share a spelling is never the other one: Far (West) is
+       spelled with the letters of פַּר "a bull", whose number and dictionary page its card wore (2026-12-25) */
+    var _hgOther = '';
+    try { _hgOther = (_RE && _RE.homographOther) ? _RE.homographOther(pieceSurface, glossText) : ''; } catch (eK) { _hgOther = ''; }
     var _otherWord = function (num) {
       if (!num || !/^H[0-8]/.test(num) || !found.key || !_RE || !_RE.familyOf) return false;
       if (_RE.familyOf(num) === found.key) return false;
+      if (_hgOther && _hgOther === _RE.familyOf(num)) return true;
       if (_RE.isNameEntry && _RE.isNameEntry(num)) return true;
       var lw = _consOf(_SR[num] && _SR[num].w);
       return !!lw && String(_kc || '').indexOf(lw) < 0;

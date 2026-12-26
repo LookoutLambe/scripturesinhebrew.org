@@ -2590,6 +2590,30 @@
     /* the reading is never held up for it */
     return Promise.race([e, new Promise(function (res) { setTimeout(function () { res(null); }, 6000); })]);
   }
+  /* THE RECORDING'S CUTS STAND. A phrase too long for one breath is cut where the English under the words allows
+     it (phrases, BINDS), so a better English word can move a cut. The words and their sounds are the same, and the
+     recording, cut as the page stood that day, is still right (2026-12-25: eight chapters of the New Testament had
+     fallen to the live voice so). Where the page ends a phrase and the recording does not, the phrase stays with
+     the one after it: the recording holds the two as one. Whether the words are the same, recCovers asks. */
+  function asRecorded(rec, list) {
+    var out = [];
+    list.forEach(function (g) {
+      var prev = out[out.length - 1];
+      if (prev && verseOf(prev) === verseOf(g) && !endsInRecording(rec.man.verses, prev)) out[out.length - 1] = joined(prev, g);
+      else out.push(g);
+    });
+    return out;
+  }
+  /* does one of the recording's phrases end on this phrase's last recorded word? (true where the verse is not in it) */
+  function endsInRecording(verses, g) {
+    for (var i = g.length - 1; i >= 0; i--) {
+      var wid = g[i].getAttribute('data-wid') || '', cut = wid.lastIndexOf('|'), rows = verses[wid.slice(0, cut)] || [], n = +wid.slice(cut + 1);
+      for (var r = 0; r < rows.length; r++) {
+        for (var k = 0; k < rows[r].w.length; k++) if (rows[r].w[k][0] === n) return k === rows[r].w.length - 1;
+      }
+    }
+    return true;
+  }
   /* Is every phrase of the chapter in the recording, word for word as the
      page would say it now? Sets each phrase's frames and its words' moments
      (g._rec); false if any phrase is not there. */
@@ -2873,7 +2897,7 @@
     var id = String((panel && panel.id) || '').replace(/^panel-/, ''), base = recBase(id), all = panelPhrases(panel);
     if (!id || !base || !all) return Promise.resolve('none');
     return recManifest(base, id).then(function (man) {
-      return !man ? 'none' : recCovers({ man: man }, joinShort(all)) ? 'ok' : 'stale';
+      return !man ? 'none' : recCovers({ man: man }, asRecorded({ man: man }, joinShort(all))) ? 'ok' : 'stale';
     }, function () { return 'none'; });
   }
 
@@ -2891,7 +2915,9 @@
     setLive(false);
     recLoad(panel).then(function (rec) {
       if (token !== state.token) return;
-      state.rec = rec && recCovers(rec, state.list) ? rec : null;
+      var cut = rec && asRecorded(rec, state.list);
+      state.rec = cut && recCovers(rec, cut) ? rec : null;
+      if (state.rec) state.list = cut;
       if (state.rec) step(token);
       else liveVoice(token);
     });

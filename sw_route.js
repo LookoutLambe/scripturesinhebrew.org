@@ -147,7 +147,10 @@
     if (heUi) headPart = headPart.replace(/<html([^>]*?)\slang="[^"]*"/i, '<html$1 lang="he"');
     var at = headPart.search(/<head[^>]*>/i); if (at < 0) return null;
     at += headPart.match(/<head[^>]*>/i)[0].length;
-    return headPart.slice(0, at) + '<base href="' + base + '">' + own + (cur ? '<script>document.documentElement.classList.add("sw-boot")<\/script>' : '') + headPart.slice(at) + rest;
+    /* marked as loading FIRST: `own` begins with the script that puts the words back up (hold), and they stay until that mark
+       goes. With the mark set after it, a slow phone took longer to put them up than the shortest time they are kept, found no
+       mark and let them go at once: nothing on the screen from 1.3 s till the reader came, at 8 s (until 2026-12-25) */
+    return headPart.slice(0, at) + '<base href="' + base + '">' + (cur ? '<script>document.documentElement.classList.add("sw-boot")<\/script>' : '') + own + headPart.slice(at) + rest;
   }
   /* ---------- WORDS AT ONCE (his ruling, 2026-12-24) ----------
      The chapter's text is in the page that arrives first, 1.2 s on a slow phone, and it was hidden until the reader was
@@ -247,7 +250,7 @@
     Array.prototype.forEach.call(box.querySelectorAll('a[href]'), function (n) { var h = n.getAttribute('href'); if (h.charAt(0) === '#') n.removeAttribute('href'); else n.setAttribute('href', new W.URL(h, D.baseURI).href); });
     bar = bar ? bar.cloneNode(true) : null;
     if (bar) Array.prototype.forEach.call(bar.querySelectorAll('[href],[src]'), function (n) { ['href', 'src'].forEach(function (k) { var h = n.getAttribute(k); if (h) n.setAttribute(k, new W.URL(h, D.baseURI).href); }); });
-    held = { face: face, css: css, look: (D.documentElement.className.match(/\bsw-first[\w-]*/g) || look).join(' '), lang: D.documentElement.lang || 'en', fz: D.documentElement.style.getPropertyValue('--fz'), y: Math.round(W.pageYOffset), from: wanted, title: kind === 'volume',
+    held = { face: face, css: css, look: (D.documentElement.className.match(/\bsw-first[\w-]*/g) || look).join(' '), lang: D.documentElement.lang || 'en', dir: D.documentElement.dir || 'ltr', fz: D.documentElement.style.getPropertyValue('--fz'), y: Math.round(W.pageYOffset), from: wanted, title: kind === 'volume',
       html: '<div class="sw-fb ' + kind + '">' + (bar ? bar.outerHTML : '') + box.outerHTML + '</div>' };
   }
   function hold() {
@@ -260,7 +263,8 @@
     /* and until then it is not drawn at all: its sheet and its bar move while they are made, and what moves under the copy is
        counted as if the reader had seen it move (Chrome's layout shift: 0.08 on a computer) */
     root.classList.add('sw-held');
-    h.id = 'sw-first-view'; h.className = w.look; h.lang = w.lang; if (w.fz) h.style.setProperty('--fz', w.fz);
+    h.id = 'sw-first-view'; h.className = w.look; h.lang = w.lang; h.dir = w.dir;   // (the reader's page runs right to left: "1 NEPHI" stood here as "NEPHI 1")
+    if (w.fz) h.style.setProperty('--fz', w.fz);
     ['position:fixed', 'left:0', 'right:0', 'top:0', 'bottom:0', 'display:block', 'overflow-x:hidden', 'overflow-y:auto', 'z-index:95', 'background:var(--g)', 'transition:opacity .14s ease', '-webkit-overflow-scrolling:touch', 'overscroll-behavior:contain'].forEach(function (d) { var k = d.indexOf(':'); h.style.setProperty(d.slice(0, k), d.slice(k + 1), 'important'); });
     sr = h.attachShadow({ mode: 'open' }); sr.innerHTML = '<style>' + w.css + '</style>' + w.html;
     root.appendChild(h); h.scrollTop = w.y; sr.addEventListener('click', onClickFirst, true); sr.addEventListener('click', onEarlyTap);

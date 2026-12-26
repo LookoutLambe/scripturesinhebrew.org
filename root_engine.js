@@ -3626,6 +3626,7 @@
       'רָצָה':     { name: 'רצה', word: 'רוץ', en: /pleas|desir|will|would|disposed/i },   // "she ran forth" is the only רוּץ
       'שֶׁלֶם':     { name: 'שֶׁלֶם', word: 'שלם', en: /Shelem/ },   // mount Shelem, not the peace offering
       'שֵׁם':       { name: 'H8035', word: 'H8034', en: /\bShem\b/ },   // the land of Shem, not שֵׁם "a name"
+      'פַר':       { name: 'פַר', word: 'H6499', en: /\bFar\b/, whole: true },   // Far West, the town (D&C 115, 117, 118), not פַּר "a bull": its card said "bullock". Whole word only: through the peel it took כְּפַר (נַחוּם) Capernaum (2026-12-25)
       'כְּפִירָה':  { name: 'H3716', word: 'כפר', en: /Chephirah/ },   // "unbelief" (כָּפַר, to deny) is not the city
       'הַבָּז':     { name: 'בוז', word: 'בזז', en: /spurn|despis|contempt|scorn/i },   // "that spurneth" vs "the prey"
       'מַלְאָכִי':  { name: 'H4401', word: 'לאך', en: /Malachi/ },   // the prophet, not מַלְאָכִי "my angel"
@@ -5613,6 +5614,12 @@
        card's chip — the chip shows only a real H-number (Jacob 2). */
     return /^H\d{4}$/.test(v) ? v : '';
   }
+  /* the family of the word this one was told apart from: its number is never this word's (root_scorecard.js) */
+  function homographOther(part, gloss) {
+    var hg = gloss ? _homograph(_clean(part)) : null;
+    if (!hg) return '';
+    return _unfold(_keyOf(_hgPick(hg, gloss) === hg.name ? hg.word : hg.name)) || '';
+  }
   function _glossKey(part, gloss) {
     if (!gloss) return '';
     var hg = _homograph(part);
@@ -5721,7 +5728,7 @@
   var rootMap = SURFACE_MAP;   // the pages alias RootEngine.rootMap by this name
   window.RootEngine = {
     senseClass: senseClass,
-    getRoot: getRoot, getRoots: getRoots, explain: explain, resolve: resolve, homographNumber: homographNumber,
+    getRoot: getRoot, getRoots: getRoots, explain: explain, resolve: resolve, homographNumber: homographNumber, homographOther: homographOther,
     familyOf: familyOf,   // the family a Strong's number keys to — the card drops a parse that describes another family's word
     isNameEntry: _isNameEntry,   // is this Strong's number a proper name (capitalised transliteration)
     stripPrefixes: stripPrefixes, stripLayers: stripLayers, stripNikkud: stripNikkud,
