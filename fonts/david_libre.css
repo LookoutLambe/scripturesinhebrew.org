@@ -1,15 +1,3 @@
-/* fonts/david_libre.css: WRITTEN BY tools/build_hebrew_font.py. Do not edit.
-
-   One font for the site's text, built by Unicode range under the name
-   'David Libre': the Hebrew is Taamey David CLM (the user, 2026-11-17, so
-   that the defective Jerusalem shows its hiriq as the ArtScroll Tanakh
-   prints it), the Latin is David Libre, and David Libre still draws the few
-   signs Taamey has not got (the shekel). The script says why the name stays.
-
-   Self-hosted since 2026-08-29 (Google Fonts painted a fallback Hebrew and
-   refolded the right-to-left lines when the webfont came); font-display:
-   block since 2026-09-01 (no fallback face may paint); the faces are inline
-   data, so they arrive with this file. */
 @font-face { font-family: 'David Libre'; font-style: normal; font-weight: 400;
   font-display: block; src: url('data:font/woff2;base64,d09GMgABAAAAAAQ4AA4AAAAAB9gAAAPlAAEZmgAAAAAAAAAAAAAAAAAAAAAAAAAAGigbdhwwBmAAQBEICoQAgzkBNgIkAw4LCgAEIAWFPAcgG5IGSJ4FTpkXOyJK0l2NYm1eq2SR4kP8KR6+5sj3d5NcGWE8gWIQjkixvBrHLCurCP7ezt7e5uQIP/AJrqNVtKGrQ9F4+quvaKRSmBiXLySAScYUssTExrhQ4DhfXxpF7fYeOfFEgxwbb+CcvDXYgPa3wQ1Plc2ReEuRiyVW2FvwYg1mB9YPY5c4jL2FpBGgDUySZFkI1Mk9RKCefvrgM2YtbQH3NNsCwL31kBe4OPCXyLdtMW4oI2duhUoTmHoIDTQQWtD0DqVh1BN//xZiRSqV0ZSFkTkHaIHkmHwTAIoCCJxVUg4vHuBCvJ/0wLBZymObAiRXmr1XZ+Eyl7Jvw0b/TQaoczX9IyB/KNeALnAkZLSAC0jPMQCo4kPKCPbtWbnJNfDrP60GYCqQJSH+/9cYFKAOanAN+ECpKPlxUUBM01Heomgkps6+psgme8c/dvY/Oq6cRb71xpv5LPrgdMuXdyWfovn8df2DV5tvr7D8y44z65G/WIdL/HDk7W0MDXKPYz9vd5ax/NnWK2+fAmeBtktbLZfO61dPvBi/eb61ethi9Zl7CrV/IT6MXVz7WpF03nTkvZO8rU3h5nPTqXYuz79q63PkrSqFJf6Ar5Zei8ZG94l9gLavmFvOSIbn+gzbnhaAiuCdwYTrr075WQ/ODH34pGkF36LYb2U55xb2x/W+QU9SuDM9IYWsP7fpe/z027tl1ayOO+T9WMJ84lon84W/85eaChRS2v5C3BGpql/tlZcFtdHb21XcNfqJw+snm5NS470SPae2PGsY33Lff/oRCWtgqpPCdW/UK2wv7jaW/gVDPLxMVHvLw0MGYY5uC3+aia/1AO5rSln6nZHWdLXPHrvmLaBcxbcGgEC0vfC7K41Vayd8rVOLAMDTL2kpAPjcbcf7nyf/n5bRcgFQSSC4WvLyt4s70Qrjxcml0Cu0y4Baqr/nma1wuI8i3qQ61sNFgQSIbiBNhlZ1I5NGoSOzcc0iC706QpZWdJ2s9OjX72tkzHQyieUTF8Cg0EKQDm3a9UC20AjIFKsIhgOyhGETQEDWBLCcCHYhyLiwEBorIAgxoIWE+AQNaNWKwgihhdm0sGN5tPIgMAKCrBysvFo5xiWauTONmiDRnkQo3xBExE0RxBxDJJZ3RiYva+8kojKXGkRTaco3zSJqGxhhBqhMVt5+7kVv07wlei3r/8YNBEqYm1VAuxbt2rQZNGvVqlmDrXmsiWZYygiNEBftrNIUxKyvHo0pQrtsIln3X8ByOoZXiEqktqAvBLroezXr5ujZxjjDwieYy/IhePc55Maw5z5QEKEFK4DSCgf+XzKMBwAA') format('woff2');
   unicode-range: U+0307-0308, U+2010, U+20AA; }

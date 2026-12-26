@@ -1,4 +1,3 @@
-// nt_verses/acts.js — Acts verse data
 (function() {
 var acts_ch1Verses = [
   { num:"א", words:[["בַּמַּאֲמָר","in the treatise"],["הָרִאשׁוֹן","the former"],["כָּתַבְתִּי","I wrote"],["תְּאוֹפִילוֹס","O Theophilus"],["עַל־כֹּל","about all"],["אֲשֶׁר","that"],["הֵחֵל","began"],["יֵשׁוּעַ","Jesus"],["לַעֲשׂוֹת","to do"],["וּלְלַמֵּד","and to teach"],["׃",""]] },

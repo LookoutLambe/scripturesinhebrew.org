@@ -1,40 +1,9 @@
-/* ══════════════════════════════════════════════════════════════════════
-   THE READING SURFACE — panels, selection tools and annotation marks
-   ══════════════════════════════════════════════════════════════════════
-   One implementation, for all six volume pages.
 
-   These twenty-three functions existed TWICE: once in reader_ui.js, which the
-   five shared-engine volumes load, and once inline in bom/bom.html, which
-   loads none of the shared reader. They were not merely similar — every one
-   of them was byte-identical once comments were normalised away, proved at
-   runtime by hashing Function.prototype.toString() on both pages and diffing:
-   23 checked, 0 differing.
-
-   That is the whole case for moving them here. Where bom.html genuinely
-   differs from the shared engine — an in-page jump instead of a cross-volume
-   link, its own panel markup, parseBomRef — the fork stays and
-   tools/check_shared_drift.js holds the two copies to their shared
-   invariants. This file is only for the parts that were never different.
-
-   Loaded BEFORE reader_ui.js on the five, and before the inline blocks on
-   bom.html. Everything here is called at runtime (event handlers, panel
-   toggles), never during parse, so it may reference state each page declares
-   for itself: _annOf, _selWordUnits, _selTier, _currentAnnTab, glossaryIndex,
-   _hideSelToolbar, renderGlossaryList, buildGlossaryIndex, buildSearchIndex,
-   renderAnnotationsList, setWordAnnotation, RootScorecard, SW_SEL_TB_LS.
-   Those are top-level in both, so they are globals by the time anything here
-   runs. Adding a function that runs at PARSE time would break that.
-   ══════════════════════════════════════════════════════════════════════ */
-
-/* The words around the text, in the interface's language (app-shell/ui_lang.js
-   owns them): _swT('Copy verse'), _swT('Book {0} of {1}', 3, 15). Where that
-   file is not loaded (the apps, ?shell=0) the English stands, blanks filled. */
 function _swT(s) {
   var u = window.SW_UI, a = arguments;
   if (u) return u.t.apply(u, a);
   return String(s).replace(/\{(\d)\}/g, function (m, i) { var v = a[+i + 1]; return v == null ? '' : v; });
 }
-/* A place ("Alma 32") in the interface's language; the English label stays the key */
 function _swRef(label) { var u = window.SW_UI; return u ? u.ref(label) : label; }
 
 function closePopup() {
@@ -46,13 +15,9 @@ function _paintWordAnnotation(el, ta) {
   ['hw','tl','gl'].forEach(function(tier) {
     var tierEl = el.querySelector('.' + tier);
     if (!tierEl) return;
-    // Highlights and underlines paint the Hebrew line only (corpus-wide rule);
-    // the loop still visits tl/gl so stale paint from older data is cleaned.
     var on = tier === 'hw';
     if (on && ta.hl) { tierEl.classList.add('ann-hl'); tierEl.style.backgroundColor = ta.hl; tierEl.setAttribute('data-hlc', ta.hl); }
     else { tierEl.classList.remove('ann-hl'); tierEl.style.backgroundColor = ''; tierEl.removeAttribute('data-hlc'); }
-    // Underlines were removed 2026-08-30 — they collided with the nikkud and
-    // made pointed text hard to read. Stale ann-ul paint is still cleaned.
     tierEl.classList.remove('ann-ul'); tierEl.style.textDecorationColor = '';
   });
 }
@@ -77,8 +42,6 @@ function showAnnTab(tab) {
 }
 
 function initFloatingSelToolbarPref() {
-  // The tools rail starts hidden — selecting text pops the highlighter at the
-  // selection (Gospel-Library pattern); the crayon tab opens the full rail.
   document.body.classList.add('hide-sel-toolbar');
   _syncSelToolbarModeButton();
 }
@@ -105,8 +68,6 @@ function hlPopClose() {
   _hideSelToolbar();
 }
 
-// Note editing inside the popover delegates to the rail's note plumbing so the
-// storage/marker logic stays in one place.
 function hlPopNote() {
   var row = document.getElementById('hl-note-row');
   if (!row) return;
@@ -163,10 +124,6 @@ function openGlossary() {
 function closeGlossary() {
   document.getElementById('glossary-panel').classList.remove('open');
   document.getElementById('panel-overlay').classList.remove('open');
-  /* The marks STAY. Closing used to clear them, which made "Highlight all in
-     text" self-defeating: the panel is what covers the text it just marked, so
-     getting out of the way was the point — and doing so wiped the highlight.
-     They are cleared by the next highlight, and by leaving the chapter. */
 }
 
 function setGlossaryTab(btn) {
@@ -190,22 +147,15 @@ function highlightAllForms(rootKey) {
 
 function highlightForm(surfaceForm) {
   return window.SWXref.highlightWords(function (wu, hw) {
-    return _hwText(hw) === surfaceForm;   // the word, never a punctuation mark after it
+    return _hwText(hw) === surfaceForm;
   });
 }
 
 function clearHighlightedWords() { window.SWXref.clearHighlightedWords(); }
 
-// THEME — site_chrome.js is the single owner (light / sepia / dark).
-// This used to keep its own <vol>-dark-mode key AND add the class itself, so
-// there were two owners of one piece of state. The moment a third theme
-// existed that became visible: the shared system set sepia-mode while this
-// restored dark-mode from a stale per-volume key, and the body carried BOTH
-// at once — a cream page painted with dark-mode's rules.
-// Delegates now. The legacy key is migrated once so nobody loses their setting.
 function toggleDarkMode() {
   if (typeof window.toggleDark === 'function') { window.toggleDark(); return; }
-  document.body.classList.toggle('dark-mode');   // only if the shared chrome never loaded
+  document.body.classList.toggle('dark-mode');
 }
 
 function openSearch() { document.getElementById('search-container').classList.add('open'); document.getElementById('search-input').focus(); buildSearchIndex(); }
@@ -217,21 +167,6 @@ function closeSearch() {
 }
 
 
-/* ── Reconciled from two copies (de-fork step 2) ───────────────────────────
-   These three differed between reader_core.js and bom.html for no reason that
-   survived inspection:
-
-     toggleTranslit / setSize   the shared copy wrote localStorage under
-                                READER.vol + '-show-translit'; bom.html wrote
-                                the literal 'bom-show-translit'. Same key once
-                                READER.vol is 'bom', which bom.html now
-                                declares — so no reader loses a saved
-                                preference.
-     populateEnglishDivs        bom.html's took an optional root to repopulate
-                                one panel; the shared one always did the whole
-                                document. The parameter is a superset, so the
-                                five keep working unchanged and the Book of
-                                Mormon keeps the narrower call it needs. */
 function toggleTranslit() {
   _keepVersePosition(function() {
   document.body.classList.toggle('hide-translit');
@@ -244,7 +179,7 @@ function toggleTranslit() {
 function setSize(val) {
   _keepVersePosition(function() {
   document.getElementById('page').style.fontSize = val + '%';
-  if (window.fitGlossLines) window.fitGlossLines(document);   // interlinear_gloss.js: the two-line fit follows the type size
+  if (window.fitGlossLines) window.fitGlossLines(document);
   });
   try { localStorage.setItem(window.READER.vol + '-font-size', val); } catch(e) {}
 }
@@ -256,19 +191,11 @@ function populateEnglishDivs(root) {
   });
 }
 
-/* ── The annotation store (de-fork step 3) ─────────────────────────────────
-   Held twice, over state the two pages named differently: _otAnnotations /
-   _otNotes on the five (an OT-only name for something every volume used)
-   and _bomAnnotations / _bomNotes on bom.html. Both are _swAnnotations /
-   _swNotes now, each page still declaring and loading its own — the store is
-   per volume, only the code is shared. The localStorage keys are untouched:
-   READER.vol + '-annotations' is 'bom-annotations' on that page, which is
-   what its readers already have. */
 function _annOf(wid) {
   var a = _swAnnotations[wid];
   if (!a) return {};
   if (a.hl || a.ul) return { hl: a.hl, ul: a.ul };
-  var out = {};                       // legacy per-tier record — fold it down
+  var out = {};
   ['hw','tl','gl'].forEach(function(t) {
     if (!a[t]) return;
     if (a[t].hl && !out.hl) out.hl = a[t].hl;
@@ -289,16 +216,7 @@ function _saveAnnotations() { try { localStorage.setItem(window.READER.vol + '-a
 
 function _saveNotes() { try { localStorage.setItem(window.READER.vol + '-notes', JSON.stringify(_swNotes)); } catch(e) {} }
 
-/* ── Reconciled from two copies (de-fork step 4) ───────────────────────────
-   Each of these differed in ONE way, and in each case one copy was simply
-   ahead of the other. The winner is named per function; nothing was merged
-   by hand, so each is exactly one of the two that were running.
 
-   _stripNikkud is NOT here and stays forked ON PURPOSE: the two copies strip
-   different Unicode ranges (bom.html keeps the maqqef and the shin/sin dots),
-   which is a deliberate difference, not drift. */
-
-/* buildSearchIndex — from the shared engine: identical semantics; the shared copy is the tighter one */
 function buildSearchIndex() {
   if (searchIndex) return;
   searchIndex = [];
@@ -317,14 +235,12 @@ function buildSearchIndex() {
   }
 }
 
-/* _selVerseKey — from the shared engine: identical semantics */
 function _selVerseKey() {
   if (_selWordUnits.length === 0) return '';
   var wid = _selWordUnits[0].getAttribute('data-wid');
   return wid ? wid.split('|').slice(0, 3).join('|') : '';
 }
 
-/* applyAllAnnotations — from bom.html: bom.html's optional root — a superset, the five pass nothing */
 function applyAllAnnotations(root) {
   (root || document).querySelectorAll('.word-unit[data-wid]').forEach(function(el) {
     var wid = el.getAttribute('data-wid');
@@ -333,13 +249,11 @@ function applyAllAnnotations(root) {
   });
 }
 
-/* _isSelReadingSurface — from bom.html: bom.html also counts .heading-flow as reading surface */
 function _isSelReadingSurface(el) {
   if (!el || !el.closest) return false;
   return !!el.closest('.chapter-panel, .verse, .word-flow, .heading-flow, .word-unit, #main-content, #page, .book-header, .landing-hero, .landing-content');
 }
 
-/* openAnnotationsPanel — from bom.html: bom.html resets panel.scrollTop, so reopening starts at the top */
 function openAnnotationsPanel() {
   renderAnnotationsList();
   var panel = document.getElementById('annotations-panel');
@@ -348,7 +262,6 @@ function openAnnotationsPanel() {
   document.getElementById('panel-overlay').classList.add('open');
 }
 
-/* _hideSelToolbar — from bom.html: bom.html also clears the highlight button's active state */
 function _hideSelToolbar() {
   var tb = document.getElementById('sel-toolbar');
   if (tb) tb.classList.remove('visible');
@@ -365,12 +278,11 @@ function _hideSelToolbar() {
   _selMode = '';
 }
 
-/* _detectTier — from bom.html: bom.html also resolves the chevron column's arr-hw/tl/gl tiers */
 function _detectTier(node) {
   var el = node.nodeType === 3 ? node.parentElement : node;
   while (el && !el.classList.contains('word-unit')) {
     if (el.classList.contains('hw')) return 'hw';
-    if (el.classList.contains('pl') || el.classList.contains('arr-pl')) return 'hw';   // the Paleo line is the Hebrew word in another script
+    if (el.classList.contains('pl') || el.classList.contains('arr-pl')) return 'hw';
     if (el.classList.contains('tl')) return 'tl';
     if (el.classList.contains('gl')) return 'gl';
     if (el.classList.contains('arr-hw')) return 'hw';
@@ -381,13 +293,6 @@ function _detectTier(node) {
   return '';
 }
 
-/* ── The verse deep link, per volume, stated once ──────────────────────────
-   The one genuine difference inside the verse-actions block below: the Book of
-   Mormon addresses a verse as #alma-32:5 and every other volume as
-   #gen-ch1&v=5. That is the same split nav_engine's buildCrossVolumeUrl and
-   root_scorecard's refHref already encode, and it is the reason the block was
-   forked at all. With it behind one function the rest of the block is
-   identical, so the block can live here instead of in two places. */
 function swVerseDeepLink(chapId, verseNum) {
   var base = window.location.origin + (window.swPagePath ? swPagePath() : window.location.pathname);
   if (!chapId || !verseNum) return '';
@@ -399,24 +304,6 @@ function swVerseDeepLink(chapId, verseNum) {
   return base + '#' + chapId + '&v=' + verseNum;
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   VERSE ACTIONS — the number menu, the note modal, per-verse highlights
-   ══════════════════════════════════════════════════════════════════════
-   Thirteen functions and three pieces of closure state, held twice and 99.7%
-   identical. Only three things actually differed, and all three are resolved
-   rather than papered over:
-
-     the deep-link syntax   the BOM addresses a verse as #alma-32:5 and the
-                            others as #gen-ch1&v=5 — now swVerseDeepLink above,
-                            stated once
-     the menu's border      bom.html used --here-chrome, the five --here. The
-                            menu's background is var(--chrome), so the on-navy
-                            gold is the correct one and the five had a border
-                            too dark to see. bom.html's wins.
-     the JST-mark guard     only the five have JST marks in the number column,
-                            but closest('.jst-mark') simply never matches on the
-                            BOM, so the guard is kept for everyone.
-   ══════════════════════════════════════════════════════════════════════ */
 (function() {
   var HIGHLIGHTS_KEY = 'sw-highlights-v1';
   var menu = null;
@@ -595,7 +482,6 @@ function swVerseDeepLink(chapId, verseNum) {
   async function shareVerseOnly(verseEl) {
     var text = getVerseText(verseEl);
     try {
-      // Add a shareable deep link to this verse
       var key = verseKeyOf(verseEl) || '';
       var verseNum = 0;
       if (key) {
@@ -650,11 +536,7 @@ function swVerseDeepLink(chapId, verseNum) {
     currentVerseEl = null;
   }
 
-  // Open verse actions menu on verse number click (does not alter selection)
   document.addEventListener('click', function(e) {
-    /* The JST mark lives INSIDE the number column and is a real link. This
-       listener is on the capture phase and preventDefaults, so without this the
-       link was swallowed and the tap just opened the verse menu. */
     if (e.target.closest('.jst-mark')) return;
     var num = e.target.closest('.verse-num');
     if (!num) return;
@@ -665,7 +547,6 @@ function swVerseDeepLink(chapId, verseNum) {
     showMenuFor(num, verse);
   }, true);
 
-  // Close menu on outside click / Escape
   document.addEventListener('click', function(e) {
     if (menu && menu.style.display === 'block' && !e.target.closest('#verse-action-menu') && !e.target.closest('.verse-num')) hideMenu();
   });
@@ -673,17 +554,7 @@ function swVerseDeepLink(chapId, verseNum) {
     if (e.key === 'Escape') hideMenu();
   });
 
-  // Apply highlights after chapters render / on load
   document.addEventListener('DOMContentLoaded', function() { applySavedHighlights(document); applySavedNotes(document); });
-  /* Apply highlights to a chapter as it renders, by wrapping the renderer.
-     ORDER-INDEPENDENT, because the six pages define _ensureChapterRendered at
-     different points: reader_core.js runs BEFORE this file on the five, but
-     bom.html declares its own several inline blocks AFTER it. The old code
-     read the function once, at parse time, and simply skipped the wrap when it
-     was not there yet — which on bom.html meant newly-rendered chapters
-     silently lost their saved highlights and notes. Try now, and again at
-     DOMContentLoaded when every inline block has run; the flag stops the two
-     attempts from wrapping it twice. */
   function _installRenderHook() {
     var orig = window._ensureChapterRendered;
     if (typeof orig !== 'function' || orig.__swHighlightsWrapped) return !!orig;
@@ -701,36 +572,6 @@ function swVerseDeepLink(chapId, verseNum) {
   }
 })();
 
-/* ══════════════════════════════════════════════════════════════════════
-   CHAPTER IDS ARE DATA, NOT CODE
-   ══════════════════════════════════════════════════════════════════════
-   getBookChapter and getChapterLabel were forked FIVE ways: reader_core.js for
-   ot/nt, and a hand-written prefix→name map inline in dc.html, pgp.html,
-   jst.html and bom.html — each of them twice, once per function, so ten maps
-   describing the same thing.
-
-   None of it is logic. It is each volume describing its own id scheme, so it
-   moves into READER.books and the code below is the same for everyone.
-
-     idPrefix   the literal start of a chapter id. Absent, '-ch' is appended to
-                prefix, which is how ot/nt already declare their books
-                (prefix:'gen' for gen-ch1). The others state it outright:
-                'al-ch' for the BOM's al-ch32, a bare 'ch' for its ch1, 'dc'
-                for the D&C's dc76-ch1, 'jstgen-ch' for the JST's.
-     idSuffix   what follows the number. The D&C's ids are dc76-ch1: the
-                section is the number and '-ch1' is fixed.
-     label      the display name, when it differs from the book identity. The
-                Pearl's ab-fac IS the book 'Abraham-Facsimile' but reads
-                'Facsimile No. 2'.
-     soloLabel  show the book name with no number. PER BOOK, not per volume:
-                the Pearl does it for JS-Matthew and the BOM for Enos, while
-                the Tanakh has Obadiah — one chapter, and it still reads
-                "Obadiah 1".
-     frontTitles (on READER) ids that are not chapters at all.
-
-   Longest prefix wins, so a bare 'ch' cannot swallow '2n-ch', and an id with
-   nothing after the prefix is chapter 1 (the Pearl's pgp-intro).
-   ══════════════════════════════════════════════════════════════════════ */
 function _swBooks() { return (window.READER && window.READER.books) || []; }
 function _swBookName(b) { return (b && (b.en || b.name)) || ''; }
 function _swBookLabel(b) { return (b && (b.label || b.en || b.name)) || ''; }
@@ -741,7 +582,6 @@ function _swBookIdPrefix(b) {
   return /-ch$/.test(p) ? p : (p ? p + '-ch' : '');
 }
 
-/** The book entry whose id scheme matches chId, and the chapter number in it. */
 function _swMatchChapterId(chId) {
   if (!chId) return null;
   var books = _swBooks(), best = null, bestRest = null, bestLen = -1;
@@ -768,19 +608,13 @@ function getBookChapter(chId) {
 
 function getChapterLabel(id) {
   var R = window.READER || {};
-  /* The landing is named for its volume. An edition's HOME lists the edition's whole shelf
-     (reader_core.js buildPanels, window.SW_SHELF: the Hebrew Interlinear Bible app's home is the Old
-     Testament's page and shows both Testaments), so there the bars name the edition, not its first volume. */
   var e = window.SW_EDITION;
   var landing = (e && window.SW_SHELF && window.SW_SHELF.length > 1 && e.home === ((window.swPagePath ? swPagePath() : window.location.pathname).split('/').pop() || '') && e.short) ||
-    /* the page's own name, as it is headed: "Hebrew Old Testament" (2026-12-22, "shouldnt that be Hebrew Book of Mormon?") */
     (R.landingTitle ? (e ? '' : 'Hebrew ') + R.landingTitle : '');
   if (!id) return landing || '';
   var front = R.frontTitles || {};
   if (front[id]) return front[id];
   if (id === 'landing') return landing || id;
-  /* A JST id is a file position: jstmatt-ch1 IS JST Matthew 3, so the id's own
-     number would head it "Matthew 1". jst.html's table names each one. */
   if (window.JST_REF && window.JST_REF[id]) return window.JST_REF[id];
   var m = _swMatchChapterId(id);
   if (!m) return id;
@@ -788,18 +622,6 @@ function getChapterLabel(id) {
   return _swBookLabel(m.book) + ' ' + m.chapter;
 }
 
-/* ── Prefetching the next and previous chapter ─────────────────────────────
-   Forked over two things. isChapter() was a hand-written list of ids that are
-   NOT chapters — 'landing' on the five, and on bom.html also 'intro',
-   'topical-guide', 'print-editions' and everything starting with 'front-'.
-   With the id scheme in READER.books that list is redundant: getBookChapter
-   returns null for exactly those, so asking it IS the test.
-
-   The other was how a book gets loaded before the chapter renders. The five
-   need nothing — reader_core's _ensureChapterRendered fetches the verse file
-   itself — while bom.html's renderer does not, and had to call
-   ensureBomBookForChapId first. A volume that needs it says so in READER,
-   instead of the shared code knowing the Book of Mormon by name. */
 function _swEnsureBook(chapId, cb) {
   var R = window.READER || {};
   if (typeof R.ensureBook === 'function') { R.ensureBook(chapId, cb); return; }
@@ -813,7 +635,7 @@ function scheduleAdjacentPrefetch() {
   var nextId = (idx < fullPageOrder.length - 1) ? fullPageOrder[idx + 1] : null;
   var prevId = (idx > 0) ? fullPageOrder[idx - 1] : null;
   function prefetch(id) {
-    if (!id || !getBookChapter(id)) return;   // landing, front matter, the topical guide
+    if (!id || !getBookChapter(id)) return;
     _swEnsureBook(id, function () { _ensureChapterRendered(id); });
   }
   function run() {
@@ -823,25 +645,6 @@ function scheduleAdjacentPrefetch() {
   else setTimeout(run, 250);
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   SHARE — one implementation for all six volumes
-   ══════════════════════════════════════════════════════════════════════
-   Held twice, and the two were not variants of one design — they disagreed
-   about what getShareContent even returns. The five built a STRING out of the
-   selected Hebrew words; bom.html builds an OBJECT { title, text, url } from
-   the highlighted verse, with the Hebrew, the English and the reference, and
-   shows a preview of it before you send. The BOM's is the better one, so it is
-   the one that survives, and the five gain the preview, the scrim, the icons
-   and the native-share button that only appears where navigator.share exists.
-
-   Two things in it were about the Book of Mormon rather than about sharing,
-   and both now come from READER:
-     the title    was the hardcoded Hebrew name of this volume; it is
-                  READER.shareTitle, which all five already declared.
-     the chapter  was read out of #nav-label's text; it is
-                  getChapterLabel(currentChapterId), which is shared as of
-                  the id-scheme work and does not depend on the chrome.
-   ══════════════════════════════════════════════════════════════════════ */
 var _shareContent = null;
 function _swShareTitle() {
   return (window.READER && window.READER.shareTitle) || document.title || '';
@@ -876,7 +679,7 @@ function _getHighlightedVerse() {
 }
 
 function _getShareUrl() {
-  if (window.SWRoute && SWRoute.mode === 'path') return 'https://scripturesinhebrew.com' + window.location.pathname;   // the chapter's own address, nothing after it
+  if (window.SWRoute && SWRoute.mode === 'path') return 'https://scripturesinhebrew.com' + window.location.pathname;
   var base = window.location.href.split('#')[0];
   var hash = window.location.hash;
   return base + hash;
@@ -913,7 +716,6 @@ function openSharePopup() {
   document.getElementById('share-preview').textContent =
     _shareContent.text.length > 120 ? _shareContent.text.substring(0, 120) + '...' : _shareContent.text;
   document.getElementById('copy-label').textContent = _swT('Copy');
-  // Show native share on mobile
   if (navigator.share) {
     document.getElementById('share-native-btn').style.display = '';
   }
@@ -961,15 +763,6 @@ function shareNative() {
   closeSharePopup();
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   SHARE AS A PICTURE (the redesign, 2026-10-28)
-   ══════════════════════════════════════════════════════════════════════
-   The most recognisable thing the site has is the stacked word: Hebrew,
-   its sound, its meaning. A verse (or a selection of words) is drawn that
-   way, right to left, with its reference and the edition's name, and
-   handed to the phone's share sheet, or saved where a browser cannot share
-   files. The words come from the page as the reader sees them; the canvas
-   only draws. _shareWordEls is set by the two ways into the share popup. */
 var _shareWordEls = null, _shareRef = '';
 function _ensurePictureButton() {
   var row = document.querySelector('#share-popup .share-row');
@@ -1007,7 +800,6 @@ function shareAsPicture() {
       cx.font = font(FG); w = Math.max(w, cx.measureText(u.gl).width);
       return Math.ceil(w);
     };
-    /* lay the stacks out right to left, wrapping like the reader does */
     var rows = [[]], used = 0, inner = W - 2 * M;
     units.forEach(function (u) {
       u.w = Math.min(widthOf(u), inner);
@@ -1024,7 +816,7 @@ function shareAsPicture() {
     }
     rows.forEach(function (row, ri) {
       var total = row.reduce(function (a, u) { return a + u.w; }, 0) + GAP * (row.length - 1);
-      var x = W / 2 + total / 2;                       /* start at the right edge of the centred row */
+      var x = W / 2 + total / 2;
       var y = HEAD + ri * ROW;
       row.forEach(function (u) {
         var c = x - u.w / 2;
@@ -1035,9 +827,6 @@ function shareAsPicture() {
         x -= u.w + GAP;
       });
     });
-    /* the edition's band: the shelf's Hebrew name (site_chrome.js) over the
-       site's address, or, in an edition, which has no site of its own, over
-       the app's name */
     var fy = cv.height - FOOT;
     cx.fillStyle = '#1B2A41'; cx.fillRect(0, fy, W, FOOT);
     cx.fillStyle = '#DDB768'; cx.fillRect(0, fy, W, 4);
@@ -1063,26 +852,6 @@ function shareAsPicture() {
   });
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   THE SELECTION TOOLBAR — one implementation
-   ══════════════════════════════════════════════════════════════════════
-   Eight functions, and in every one of them bom.html's was the fuller copy —
-   not a different design, the same design further along: null guards on
-   elements the five dereferenced blind, the highlight button showing its
-   active state, the note field carrying the verse reference as its
-   placeholder, the selection cleared after an action so the toolbar does not
-   linger over nothing, and clearing an annotation going through
-   setWordAnnotation instead of reaching into the store.
-
-   The five's DOM already has every id these touch — sel-subpanel,
-   sel-note-row, sel-btn-highlight — so they gain the behaviour with no markup
-   change.
-
-   addNoteMarkers and openNoteInXrefPanel exist only on bom.html; they belong
-   to the cross-reference panel, which is still forked. They are called through
-   a typeof guard so this file does not depend on a cluster it has not reached
-   yet — on the five the guard is simply false, which is exactly what those
-   pages did before. */
 
 function _showSelToolbar() {
   var sel = window.getSelection();
@@ -1090,7 +859,6 @@ function _showSelToolbar() {
     _hideSelToolbar();
     return;
   }
-  // Don't trigger on inputs/textareas or inside the toolbar itself
   var anchor = sel.anchorNode && (sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode);
   if (anchor && (anchor.closest('#sel-toolbar') || anchor.closest('#hl-pop') || anchor.closest('input') || anchor.closest('textarea') || anchor.closest('#search-results'))) return;
 
@@ -1106,7 +874,6 @@ function _showSelToolbar() {
   var range = sel.getRangeAt(0);
   var rect = range.getBoundingClientRect();
 
-  // Reset the rail's sub-panels
   var sp = document.getElementById('sel-subpanel');
   if (sp) sp.style.display = 'none';
   var snr = document.getElementById('sel-note-row');
@@ -1114,8 +881,6 @@ function _showSelToolbar() {
   var hlBtn = document.getElementById('sel-btn-highlight');
   if (hlBtn) hlBtn.classList.remove('active');
 
-  // The popover appears at the selection: color rows for word selections,
-  // note/copy/share always; it closes when the selection collapses.
   var pop = document.getElementById('hl-pop');
   if (!pop) return;
   var rowHl = document.getElementById('hl-row-hl');
@@ -1133,7 +898,6 @@ function _loadSelNote() {
   if (!ta) return;
   var vk = _selVerseKey();
   ta.value = vk ? (_swNotes[vk] || '') : '';
-  // Show verse reference as placeholder
   if (vk) {
     var parts = vk.split('|');
     ta.placeholder = 'Note for ' + parts[0] + ' ' + parts[1] + ':' + parts[2] + '...';
@@ -1190,7 +954,6 @@ function selToolbarSaveNote() {
   ta.value = '';
   window.getSelection().removeAllRanges();
   _hideSelToolbar();
-  // Add note marker to the verse and open in xref panel
   if (typeof addNoteMarkers === 'function') addNoteMarkers();
   if (noteText) {
     if (typeof openNoteInXrefPanel === 'function') openNoteInXrefPanel(vk);
@@ -1268,53 +1031,11 @@ function selToolbarShare() {
   document.getElementById('share-overlay').classList.add('visible');
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   ONE WORD UNIT — the hottest function in the reader
-   ══════════════════════════════════════════════════════════════════════
-   Both copies did the same job and each had something the other lacked.
-
-     inert on the five   computeGlossFromHebrew(h, baseGloss) is gated on
-                         window._useStrongsMorphGloss, which reader_core set
-                         to false and nothing ever set true — so it returned
-                         its fallback unchanged. Dropped rather than carried,
-                         and deleted outright on 2026-09-08 with the rest of
-                         the morph-gloss subsystem (see below).
-     missing on the BOM  the exception mark. root_scorecard's registry covers
-                         transliterated names (Adam-ondi-Ahman, Ahman,
-                         Shedolamak) AND Hebrew acronyms — both are words with
-                         no root that the engine must skip — and bom.html
-                         rendered תנ״ך with no mark at all. It gets one now.
-                         The title says both things, because the registry does.
-     data-mgl            REMOVED 2026-09-08. Three pages set it on every
-                         word through READER.wordUnitExtra, and its own
-                         display had been off for a year behind
-                         `if (false && morphGloss)` because the affix peeler
-                         ate lexeme letters. Measured before deleting: on a
-                         chapter rendered after Strong's lands it filled 870
-                         of 1,020 words and the values were WRONG — וְעַתָּה
-                         "and now" came back "and her at this time" (the ה of
-                         עתה read as a "her" suffix), אֲנִי "I" as "my I",
-                         כֹּתֵב "writing" as "as write", אֲשֶׁר־דִּבֶּר "who spoke"
-                         as "subdue". Before the warmup it filled nothing, so
-                         the attribute was empty on a first render and wrong
-                         on every later one. The word card's Parse line
-                         (root_scorecard.js) supersedes it and is correct:
-                         "conjunction + adverb · וְ · עַתָּה". The
-                         READER.wordUnitExtra hook itself stays — it is the
-                         sanctioned way for a page to touch a word unit — but
-                         nothing implements it now, and nothing should put
-                         Strong's-dependent work back on the render path.
-
-   The no-nikkud state is read through _swNoNikkud() because the two pages
-   record it differently — window._noNikkud on the five, a body class on the
-   Book of Mormon — and both are still their own to set. The display rules
-   themselves were already identical, geminated vav and all. */
 function _swNoNikkud() {
   return !!window._noNikkud ||
     !!(document.body && document.body.classList.contains('no-nikkud'));
 }
 function _stripNikkudDisplay(s) {
-  /* geminated vav doubles in plene display: metavvekh -> מתווך, never מתוך */
   return s.replace(/ו(ּ[\u05B0-\u05C7\u05BB]|[\u05B0-\u05C7\u05BB]ּ)/g, 'וו$1')
           .replace(/[\u0591-\u05BD\u05BF-\u05C0\u05C3-\u05C7]/g, '');
 }
@@ -1325,23 +1046,6 @@ function _isTranslitTerm(h) {
   } catch (e) { return false; }
 }
 
-/* \u2500\u2500 What the reader sees of a word \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-   One home for the .hw markup. The render (makeWordUnit) and every switch
-   that redraws the words in place (toggleNoNikkud) draw it here, so a display
-   rule is written once: the pointed Hebrew with qamats qatan marked; in No
-   Nikkud the consonants alone. (The cantillation layer that once laid the
-   Masoretic accents here, teamim.js, was taken off the site on 2026-12-12,
-   the user's choice.) data-h stays the bare word, and every
-   lookup (scorecard, search, transliteration, read-aloud) goes on reading
-   that, never the display.
-
-   THE WORD IS ONE RUN OF TEXT. The "<" stress mark above the Hebrew is gone
-   (user, 2026-10-27: "its not needed since the stress is in the cantillation
-   and in the transliteration now"), and with it the .sacc span it hung on.
-   That span cut the word into three pieces, and the iPhone's WebKit clips a
-   mark that hangs past the edge of its piece: the segolta of אַחַ֒ת, which
-   sits beyond the last letter as the Masoretes set it, lost half a dot
-   (1 Nephi 1:4). Put nothing inside a word that splits it. */
 function _hwHtml(h, wid, pm) {
   var tt = _isTranslitTerm(h)
     ? '<span class="tt-mark" title="transliterated term or acronym: no Hebrew root">*</span>' : '';
@@ -1349,18 +1053,6 @@ function _hwHtml(h, wid, pm) {
   if (_swNoNikkud()) return _stripNikkudDisplay(d) + tt;
   return _swQq(d) + tt;
 }
-/* MODERN PUNCTUATION (bom/punctuation.js, his word 2026-12-19: "i like all these changes plus the
-   punctuations... lets use it for the website"). The comma, colon or period an Israeli reader expects is
-   shown after the word on the Hebrew line, in the same run of text as the word (nothing inside a word
-   splits it). Since 2026-12-24 the marks are graded as sentences are: a semicolon or a full stop inside a verse
-   where a new sentence or a strong turn begins, and ? or ! on a verse's last word (_punctAtSof). It is DISPLAY ONLY: data-h stays the bare word, and the word card, the search, the
-   read-aloud and the cross-references read that; data-pm carries the mark so a redraw keeps it.
-   window.SW_PUNCT[key] = "i<mark><check> ...": key is the verse's verseKey, or containerId|position where
-   a set has none (front matter, colophons); i is the word's index in the verse's words (sof pasuq
-   counted), "i.k" after word k of a two-word cell; check is the word's last two letters, so a mark
-   whose word has since changed is dropped rather than put on the wrong word. The Doctrine and Covenants
-   and the Pearl have theirs in dc_punctuation.js and pgp_punctuation.js (2026-12-22), a summary's under
-   "Book|chapter|heading" (reader_ui.js). The other volumes have none and draw exactly as before. */
 var _swPunctCache = {};
 function _punctFor(pkey, i, h) {
   var T = window.SW_PUNCT, row = pkey && T && T[pkey];
@@ -1377,9 +1069,6 @@ function _punctFor(pkey, i, h) {
   if (!e || h.replace(/[^\u05D0-\u05EA]/g, '').slice(-2) !== e.chk) return '';
   return e.k != null ? e.k + '|' + e.mark : e.mark;
 }
-/* BEFORE A SOF PASUQ ONLY ? AND ! ARE SHOWN (2026-12-24, his word on the sample of 1 Nephi 1: "do it i love it"). The sof
-   pasuq is the verse's full stop, so a comma, a colon, a semicolon or a full stop set on that word is not drawn; a question
-   or an exclamation keeps its sign, and the sof pasuq follows it: 1 Nephi 2:9, 3:31. */
 function _punctAtSof(pm) { return /^(?:\d+\|)?[?!]+$/.test(pm || '') ? pm : ''; }
 function _punctApply(h, pm) {
   if (!pm) return h;
@@ -1390,25 +1079,13 @@ function _punctApply(h, pm) {
   parts[k] += pm.slice(bar + 1);
   return parts.join(' ');
 }
-/* THE PALEO-HEBREW LINE (paleo.js): the word in the letters Lehi's Jerusalem
-   wrote, from data-h. */
-/* the transform lives in translit.js (SWTranslit.paleo) since 2026-11-28, so the
-   home page's Read a verse panel writes the same letters ("Letter by letter") */
 function _paleoText(h) { return window.SWTranslit && SWTranslit.paleo ? SWTranslit.paleo(h) : ''; }
-/* Reading a word back OFF the page — the word card, the cross-reference
-   lookups — goes through here. The display may carry the cantillation layer,
-   and an accent is never part of what a word is: te'amim U+0591–U+05AF and
-   meteg U+05BD are dropped, so a lookup sees exactly the pointed word it saw
-   before the layer existed. */
 function _hwText(hw) {
   var t = ((hw && hw.textContent) || '').replace(/[֑-ֽ֯]/g, '');
-  /* ...and a modern punctuation mark is never part of the word either */
   var u = hw && hw.closest && hw.closest('.word-unit');
   if (u && u.getAttribute('data-pm')) t = t.replace(/[,.:;?!]/g, '');
   return t;
 }
-/* Redraw the words under `root` from their data-h: a display switch changes
-   how a word looks, never what it is. */
 function _redrawHebrewWords(root) {
   (root || document).querySelectorAll('.word-unit[data-h]').forEach(function (unit) {
     var hw = unit.querySelector('.hw');
@@ -1418,16 +1095,16 @@ function _redrawHebrewWords(root) {
 
 function makeWordUnit(h, e, isSof, wid, pm) {
   if (h === '\u05C3') return '';
-  h = h.replace(/\u05C3/g, '');            // embedded sof pasuq: CSS ::after draws it
+  h = h.replace(/\u05C3/g, '');
   var div = document.createElement('div');
   div.className = 'word-unit' + (isSof ? ' sof' : '');
   div.setAttribute('data-h', h);
-  if (wid) div.setAttribute('data-wid', wid);   // the annotation key: verse|word
-  if (pm) div.setAttribute('data-pm', pm);       // the modern punctuation after it (display only)
+  if (wid) div.setAttribute('data-wid', wid);
+  if (pm) div.setAttribute('data-pm', pm);
   var gloss = augmentGlossWithPrefixes(h, e.replace(/-/g, ' '));
   var glCls = 'gl' + ((gloss && gloss.length <= 18 && gloss.split(' ').length <= 3) ? ' gl-nw' : '');
   div.innerHTML = '<span class="hw" lang="he">' + _hwHtml(h, wid, pm) + '</span>' +
-                  '<span class="pl" lang="hbo-Phnx" dir="rtl">' + _paleoText(h) + '</span>' +   // the Paleo-Hebrew line, shown by html.sw-paleo (paleo.js)
+                  '<span class="pl" lang="hbo-Phnx" dir="rtl">' + _paleoText(h) + '</span>' +
                   '<span class="tl"></span><span class="' + glCls + '">' + gloss + '</span>';
   div.setAttribute('tabindex', '0');
   div.setAttribute('role', 'button');
@@ -1435,27 +1112,8 @@ function makeWordUnit(h, e, isSof, wid, pm) {
   return div;
 }
 
-/* ── Moving between chapters, and closing what is open ─────────────────────
-   goNext / goPrev  bom.html consults chapterOrder first when a chapter is
-                    open, because currentPageId can go stale in PWA edge cases
-                    — a navigation triggered from outside the page, or timing
-                    against the service worker's restore — and the page-order
-                    lookup then lands nowhere. The five had only the page-order
-                    path. Keeping the fast path costs them nothing.
-   updateNavButtons bom.html shows reading progress ("Alma 32 · 32/63 · Book 9
-                    of 15") through getBookProgress, which only that page
-                    defines; the call is guarded, so the five keep the plain
-                    label until they define one. The landing label was a
-                    hardcoded 'Book of Mormon' and is READER.navLabelHe now.
-   closeAllPanels   the two had drifted into closing different sets. bom.html
-                    had gained NavEngine.close() and the annotations panel; the
-                    five still closed the share popup by a class it no longer
-                    uses. The union, with .visible — which is the class all six
-                    share since sharing became one implementation. */
 
 function goNext() {
-  // Prefer chapterOrder when reading a chapter; currentPageId can get stale in PWA
-  // edge-cases (e.g., navigation triggered externally / timing with SW restore).
   if (currentChapterId && chapterOrder.indexOf(currentChapterId) >= 0) {
     var cidx = chapterOrder.indexOf(currentChapterId);
     if (cidx >= 0 && cidx < chapterOrder.length - 1) {
@@ -1503,10 +1161,6 @@ function updateNavButtons() {
         label.textContent = _swRef(getChapterLabel(currentChapterId)) + ' \u25BE';
       }
     } else if (window.currentPageId && (((window.READER || {}).frontTitles || {})[window.currentPageId])) {
-      /* Front matter and the topical guide are pages, not chapters, so
-         currentChapterId is null there and the pill fell back to the volume's
-         name — "Book of Mormon" while the Title Page was on screen.
-         getChapterLabel names them, so use it. */
       label.textContent = getChapterLabel(window.currentPageId) + ' \u25BE';
     } else {
       label.textContent = (window.READER && window.READER.navLabelHe ? window.READER.navLabelHe : '') + ' \u25BE';
@@ -1530,24 +1184,6 @@ function closeAllPanels() {
   if (xp && xp.classList.contains('open')) closeXrefPanel();
 }
 
-/* ── Leaving the glossary for a verse, and getting your notes out ──────────
-   goToGlossaryVerse    the five's version is the one that was deliberately
-                        fixed: a dictionary entry lists every verse a root
-                        appears in, so this is the longest jump in the app, and
-                        a bare navTo() CLEARS the return point instead of
-                        setting one — the reader looked a word up from Alma 32,
-                        followed it, and had no way back (and inside the iOS app
-                        there is no browser Back either). It built the chapter
-                        id by hand from the five's scheme, which is why the BOM
-                        could not use it; it goes through the shared id model
-                        now and works for both.
-
-   export / copy        these were not two versions of one function. The five
-                        download a JSON file with the annotations AND the
-                        notes; bom.html copies the notes to the clipboard as
-                        readable text. Both are worth having and each page
-                        promised only one of them in its button, so both are
-                        here and every page gets both buttons. */
 function goToGlossaryVerse(verseKey) {
   closeGlossary();
   swGoToVerseKey(verseKey);
@@ -1582,37 +1218,24 @@ function copyAllNotes() {
   });
 }
 
-/* One word row. The two copies were the same function written twice — the five
-   in ES5, bom.html in ES6 with destructured parameters — and nothing else
-   differed. The ES5 form is kept because that is what the rest of this codebase
-   is; bom.html's comments are kept because they say what the shapes are for. */
 function renderWords(words, container, verseKey, punctKey) {
   var realWords = words.filter(function(w) { return w[0] !== '\u05C3'; });
   var lastRealIdx = realWords.length - 1;
   var realCount = 0;
-  var phrase = null;   // the phrase being gathered, when a word shares the English of the word before it
-  /* the punctuation table's key (bom/punctuation.js): the verse's own key, or, for a lone set such as
-     1 Nephi's colophon, its container */
+  var phrase = null;
   if (punctKey === undefined) punctKey = verseKey || (container && container.id ? container.id + '|1' : '');
   words.forEach(function(w, i) {
     var h = w[0], e = w[1];
     if (h === '\u05C3') return;
-    var isSof = h.indexOf('\u05C3') >= 0 || (i + 1 < words.length && words[i+1][0] === '\u05C3') || (realCount === lastRealIdx);   // its own cell, the next one, or the verse's end
+    var isSof = h.indexOf('\u05C3') >= 0 || (i + 1 < words.length && words[i+1][0] === '\u05C3') || (realCount === lastRealIdx);
     var isLastWord = (realCount === lastRealIdx);
-    /* where the sof pasuq already ends the verse or the sentence, only a question or an exclamation keeps its sign */
     var pm = _punctFor(punctKey, i, h);
     var el = makeWordUnit(h, e, isSof, verseKey ? verseKey + '|' + realCount : '', isSof ? _punctAtSof(pm) : pm);
-    /* Schottenstein-style chevron between words (points left in the RTL flow). */
     var chevron = document.createElement('span');
     chevron.className = 'arr';
-    chevron.setAttribute('aria-hidden', 'true');   // an ornament: read aloud it was "single left-pointing angle quotation mark" after every word (2026-12-24)
+    chevron.setAttribute('aria-hidden', 'true');
     var sym = isLastWord ? '\u00ab' : '\u2039';
-    chevron.innerHTML = /* .arr-pl mirrors the Paleo line as .arr-hw mirrors the Hebrew */ '<span class="arr-hw">\u200B</span><span class="arr-pl">\u200B</span><span class="arr-tl">' + sym + '</span><span class="arr-gl">' + sym + '</span>';
-    /* ONE ENGLISH UNDER A PHRASE (interlinear_gloss.js phraseTail): an idiom's first word carries the English and
-       the words after it carry none. They stand side by side in one group, the English is set once and centred
-       under all of them, and one chevron follows the phrase. Each word keeps its own unit, its own place in the
-       verse (data-wid) and its own English element (hidden, the first word's still holding the text), so the
-       voice, the notes, the word card, copying and sharing find every word exactly as before. */
+    chevron.innerHTML =  '<span class="arr-hw">\u200B</span><span class="arr-pl">\u200B</span><span class="arr-tl">' + sym + '</span><span class="arr-gl">' + sym + '</span>';
     var j = i + 1; while (j < words.length && words[j][0] === '\u05C3') j++;
     var tailNext = j < words.length && window.phraseTail && window.phraseTail(words[j][0], words[j][1]);
     if (el && (phrase || tailNext)) {
@@ -1631,33 +1254,19 @@ function renderWords(words, container, verseKey, punctKey) {
         phrase.appendChild(shared);
       }
       phrase._row.appendChild(el);
-      if (tailNext) { realCount++; return; }            // more of the phrase to come: the chevron waits for its last word
+      if (tailNext) { realCount++; return; }
       if (isSof) phrase.className += ' sof';
       el = phrase; phrase = null; delete el._row;
     }
-    /* Word and chevron wrap as one. */
     var group = document.createElement('span');
     group.className = 'word-group' + (el && el.className.indexOf('ph') === 0 ? ' word-phrase' : '');
     if (el) group.appendChild(el);
     group.appendChild(chevron);
-    appendWordGroup(container, group);   // interlinear_gloss.js — one home for all four builders
+    appendWordGroup(container, group);
     realCount++;
   });
 }
 
-/* ── Which words a selection actually covers ───────────────────────────────
-   Two real differences, and bom.html had the better of both.
-
-   It stops the walk at .heading-flow as well as .verse / .word-flow. That
-   matters more now than it did: without it a selection inside a chapter
-   summary walks all the way up to .chapter-panel and then tests every word in
-   the chapter — hundreds of them — instead of the heading's own. Since the
-   headings became annotatable this is the difference between scoping the
-   selection and scanning the panel.
-
-   And it tests containment through _selRangeContainsNode, which falls back to
-   comparing range boundary points where Selection.containsNode is missing or
-   throws, rather than calling it bare. */
 function _selRangeContainsNode(sel, node) {
   if (!sel || !sel.rangeCount || !node) return false;
   try {
@@ -1685,7 +1294,7 @@ function _getSelectedWordUnits(sel) {
          !container.classList.contains('word-flow') &&
          !container.classList.contains('heading-flow') &&
          !container.classList.contains('chapter-panel')) {
-    if (container.tagName === 'BODY') return [];      // never scan the whole DOM
+    if (container.tagName === 'BODY') return [];
     container = container.parentElement;
   }
   if (!container) return [];
@@ -1699,17 +1308,6 @@ function _getSelectedWordUnits(sel) {
   return result;
 }
 
-/* ── The view mode (Interlinear / Hebrew only / Dual) ──────────────────────
-   Three differences, and the copies disagreed about which buttons the mode
-   owns. The five exclude BOTH #btn-translit and #btn-nikkud from the
-   deactivation sweep; bom.html excluded only #btn-translit — and it has a
-   nikkud button, so switching view mode silently cleared its active state
-   while the vowel points stayed off. The five's selector is the correct one.
-
-   Turning the Dual column on has to fetch this book's English on the Book of
-   Mormon, whose renderer does not; the five's loadEnglishText fetches its own.
-   READER.ensureEnglishFor is the volume saying which it is, the same shape as
-   READER.ensureBook. */
 function setMode(mode) {
   _keepVersePosition(function() {
     document.body.classList.remove('hide-gloss', 'english-only', 'dual-mode');
@@ -1725,7 +1323,7 @@ function setMode(mode) {
       if (typeof R.ensureEnglishFor === 'function' && window.currentChapterId) {
         R.ensureEnglishFor(window.currentChapterId, function () { loadEnglishText(); });
       } else {
-        loadEnglishText();   // idempotent; in chunk mode it also fetches what is on the page
+        loadEnglishText();
       }
     } else {
       document.getElementById('btn-inter').classList.add('active');
@@ -1734,20 +1332,6 @@ function setMode(mode) {
   try { localStorage.setItem((window.READER && window.READER.vol) + '-view-mode', mode || 'inter'); } catch(e) {}
 }
 
-/* ── The English column ────────────────────────────────────────────────────
-   TWO SHAPES OF THE SAME DATA. The five's English chunks call registerEnglish
-   and fill _englishMap as they load, so all this has to do is make sure the
-   chunks for the chapters on the page have arrived. The Book of Mormon's
-   chunks concat rows into _officialVersesData, which have to be folded in
-   here. Both then fill the same divs.
-
-   Folding is idempotent — keyed by book|chapter|verse, so re-processing a
-   verse rewrites it with itself — which matters because this is called again
-   every time a chunk lands.
-
-   bom.html also carried a fetch/XHR fallback to official_verses.json for
-   file:// use. That file does not exist and has not for as long as the repo
-   records, so the branch was unreachable; it is not carried across. */
 function loadEnglishText() {
   var R = window.READER || {};
   var rows = window.defined_verses || window._officialVersesData;
@@ -1772,9 +1356,6 @@ function loadEnglishText() {
   if (window._englishLoaded) return;
   var eng = R.englishData && window[R.englishData];
   if (!eng) {
-    /* The view-mode restore calls this BEFORE the English data script tag has
-       run — without a retry a saved Dual page rendered a permanently empty
-       column. Retry once every page script has executed. */
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadEnglishText);
     return;
   }
@@ -1785,47 +1366,17 @@ function loadEnglishText() {
   populateEnglishDivs();
 }
 
-/* ── The glossary list ─────────────────────────────────────────────────────
-   The two copies were identical apart from ONE thing repeated seven times: how
-   much of the pointing to strip before matching. The five stripped
-   \u0591-\u05C7 — everything; bom.html stripped a narrower range that keeps
-   the maqqef and the shin/sin dots, because ש with the left dot is not the same
-   consonant as ש with the right one and folding them merges roots that are
-   deliberately separate.
-
-   That difference is real and it already has a home: _stripNikkud, which each
-   page declares for itself and which is the one function in this de-fork that
-   stays forked ON PURPOSE. Routing these seven inline regexes through it makes
-   the rest of the function identical, so the list can be shared while each
-   volume keeps its own idea of what a letter is. */
 function renderGlossaryList() {
   var list = document.getElementById('glossary-list');
   var searchVal = (document.getElementById('glossary-search').value || '').trim().toLowerCase();
   var activeTab = document.querySelector('.glossary-tab.active');
   var tab = activeTab ? activeTab.getAttribute('data-tab') : 'all';
   var sortVal = document.getElementById('glossary-sort-select').value;
-  /* THE SEARCH COMPARES BARE CONSONANTS, DOTS OFF, ON BOTH SIDES. _stripNikkud
-     keeps the shin/sin dot where the page asks it to (the Book of Mormon
-     does, to tell שׂ families from שׁ), so a query the root card hands over
-     pointed, שָׁאַן, came out שׁאן and never equalled the key שאן: the
-     "exact root wins" step below never fired, and the list fell through to
-     the forms test, where אֲנִי got in through שֶׁאֲנִי "that I" and נוּחַ
-     through שֶׁאַנִּיחֶנּוּ (user, 2026-10-24: "why am i still seeing ani in
-     with shaan?"). A search is a finding aid: dots off on both sides, and a
-     query that names a root finds that root. */
   function searchKey(x) { return normFinals((x || '').replace(_SW_NIKKUD_ALL, '')); }
   var filtered = glossaryIndex.filter(function(e) {
-    /* Browsing hides the function words; a search must still find them.
-       Match the RAW key, exactly as glossaryEntries() did when it filtered at
-       build time. Do NOT normalise: the exclude set stores its keys with final
-       letters (מן, בין, כן, אין, פן, ען, אכן), so folding ן→נ here silently
-       un-hid all seven of them. */
     if (!searchVal && typeof glossaryExclude !== 'undefined' && glossaryExclude &&
         glossaryExclude.has(e.root)) return false;
     if (searchVal) {
-      // normFinals must be applied to BOTH sides. Folding ם→מ on the search
-      // term only made every word ending in a final letter unfindable —
-      // "שבעים" became "שבעימ" and matched nothing. That is all ־ים plurals.
       var svNorm = searchKey(searchVal);
       var rootNorm = searchKey(e.root);
       var dispNorm = searchKey(e.displayHeb);
@@ -1837,8 +1388,6 @@ function renderGlossaryList() {
     }
     return true;
   });
-  // A search naming a root exactly should return that root, not every root it
-  // is a prefix of: "חלם" listed חַלָּמִישׁ (flint) beside חָלַם.
   if (searchVal) {
     var svExactNarrow = searchKey(searchVal);
     var exactHits = filtered.filter(function(e) {
@@ -1868,17 +1417,6 @@ function renderGlossaryList() {
   list.innerHTML = html;
 }
 
-/* ── Panels the word card launches ─────────────────────────────────────────
-   A click inside one of these is the same study gesture continuing, not "the
-   reader moved on", so the outside-click closer must not treat it as a reason
-   to destroy the card. The list had been written out as a bare
-   closest('#xref-panel') in FOUR places, and the glossary was never added to
-   any of them — so opening the Root Glossary from a word (which is what the
-   root headword and the Strong's number do) left a panel where every click,
-   including its own ✕, closed the card behind it.
-
-   Same set as nav_engine's COEXIST, and stated here so the two cannot drift:
-   nav_engine builds its pairs from this list. */
 window.SW_CARD_PANELS = ['xref-panel', 'glossary-panel'];
 function _swInsideCardPanel(target) {
   if (!target || !target.closest) return false;
@@ -1888,20 +1426,6 @@ function _swInsideCardPanel(target) {
   return false;
 }
 
-/* ── A dictionary entry ────────────────────────────────────────────────────
-   bom.html's was the fuller of the two — it also lists Tanakh cross-references
-   — so it is the one that survives, and the five gain that section.
-
-   EVERY FORM, not the top eight (user's ask). Two caps were hiding them, and
-   the renderer's was the lesser one: tools/build_root_concordance.js kept only
-   the top SIX surface forms per root, so ברא came back with six no matter what
-   the panel did, and 20% of roots were silently truncated in the DATA. Both
-   caps are gone. The cost is real and accepted — root_concordance.js grew
-   5.55 MB → 6.95 MB — and it is an idle-loaded file, not on the reading path.
-
-   A common root can now carry hundreds of forms (max in the corpus: 522), so
-   the list scrolls inside its own box instead of running the panel off the
-   screen, and the heading says how many there are. */
 function renderGlossaryEntry(entry) {
   var formPairs = Object.entries(entry.forms || {}).sort(function(a, b) { return b[1] - a[1]; });
   var formsList = formPairs.map(function(pair) {
@@ -1947,25 +1471,9 @@ function renderGlossaryEntry(entry) {
   '</div>';
 }
 
-/* ── Building the dictionary index ─────────────────────────────────────────
-   Two differences. bom.html read window.rootFreq through a guard where the five
-   read the bare name, which throws if the concordance has not landed — that
-   guard is kept. And bom.html stripped the pointing with its own inline regex
-   where the five call _stripNikkud; routed through _stripNikkud, each page
-   keeps its own idea of which marks are letters (the BOM's spares the maqqef
-   and the shin/sin dots) and the function itself is one. */
 function buildGlossaryIndex() {
   if (glossaryIndex) return;
-  // Cross-volume index from the concordance: every root in the whole corpus,
-  // with total counts — the in-page fallback below only sees this volume.
   if (window.RootScorecard && RootScorecard.ready()) {
-    /* NOT filtered here any more. glossaryExclude holds the 75 function words
-       kept OUT OF THE BROWSE LIST because they carry no theological weight —
-       but baking the exclusion into the index made them unFINDABLE too, and a
-       reader who typed אֲשֶׁר got back only its homograph אָשֵׁר, the name,
-       tagged NAME: the most common word in the Hebrew Bible presented as the
-       Asherah pole. The exclusion is a browsing decision, so it now applies
-       in renderGlossaryList() only when there is no search term. */
     glossaryIndex = RootScorecard.glossaryEntries(null);
     if (glossaryIndex) return;
   }
@@ -1975,7 +1483,6 @@ function buildGlossaryIndex() {
   for (var root in rf) {
     if (glossaryExclude.has(root)) continue;
     var rInfo = rf[root];
-    // For Strong's H-number roots, resolve display info and curated data
     var displayHeb = root, displayTranslit = '';
     var cInfo = curated[root] || {};
     if (/^H\d+$/.test(root) && window._strongsRoots && _strongsRoots[root]) {
@@ -1999,12 +1506,6 @@ function buildGlossaryIndex() {
   }
 }
 
-/* ── The annotations panel ─────────────────────────────────────────────────
-   bom.html's was much the fuller — highlights grouped by verse with their
-   colours, an Underlines tab the five never had, a note editor with a verse
-   picker — so it is the one that survives and the five gain all of it. Its one
-   defect is fixed on the way (see the read below), and its verse links go
-   through swGoToVerseKey, so following one now leaves a return point. */
 function swGoToVerseKey(verseKey) {
   var parts = String(verseKey || '').split('|');
   if (parts.length < 3) return;
@@ -2029,7 +1530,6 @@ function swGoToVerseKey(verseKey) {
   }, 200);
 }
 function renderAnnotationsList() {
-  /* bom.html calls it ann-list, the five annotations-list. */
   var list = document.getElementById('ann-list') || document.getElementById('annotations-list');
   if (!list) return;
   var html = '';
@@ -2037,13 +1537,6 @@ function renderAnnotationsList() {
   if (_currentAnnTab === 'highlights' || _currentAnnTab === 'underlines') {
     var type = _currentAnnTab === 'highlights' ? 'hl' : 'ul';
     var entries = [];
-    /* THROUGH _annOf, NOT THE RAW RECORD. setWordAnnotation writes a FLAT
-       { hl, ul } — it has for as long as _annOf has been folding the older
-       per-tier records down — and this read only ever looked for the per-tier
-       shape. So on this page a highlight was stored, was painted in the text,
-       and the panel still said "No highlights yet". _annOf returns whichever
-       shape the record is in; the tier is recovered separately, and only for
-       choosing the font. */
     Object.keys(_swAnnotations).forEach(function(wid) {
       var a = _annOf(wid);
       if (!a[type]) return;
@@ -2055,7 +1548,6 @@ function renderAnnotationsList() {
     if (entries.length === 0) {
       html = '<p class="ann-empty">No ' + _currentAnnTab + ' yet. Select text to add one.</p>';
     } else {
-      // Group by verse
       var groups = {};
       entries.forEach(function(e) {
         var parts = e.wid.split('|');
@@ -2094,11 +1586,9 @@ function renderAnnotationsList() {
         html += '</div>';
       });
     }
-    // Add new note area
     html += '<div style="margin-top:16px;border-top:1px solid var(--rule);padding-top:12px;">';
     html += '<label style="font-size:0.85em;color:var(--ink-light);">Add note for current verse:</label>';
     html += '<select id="ann-note-verse" style="width:100%;padding:6px;margin:6px 0;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);font-family:\'David Libre\',serif;font-size:0.85em;">';
-    // Populate with visible verses
     var visPanel = document.querySelector('.chapter-panel[style*="block"]');
     if (visPanel) {
       visPanel.querySelectorAll('.verse[data-verse-key]').forEach(function(v) {
@@ -2118,7 +1608,6 @@ function renderAnnotationsList() {
 
   list.innerHTML = html;
 
-  // Load selected note text
   if (_currentAnnTab === 'notes') {
     var sel = document.getElementById('ann-note-verse');
     var ta = document.getElementById('ann-note-text');
@@ -2129,21 +1618,7 @@ function renderAnnotationsList() {
   }
 }
 
-/* ── Search ────────────────────────────────────────────────────────────────
-   Each copy had something the other needed. bom.html preloaded the volume
-   first, which the five did not and badly needed — they are lazy too, so a
-   search from Genesis quietly searched Genesis. And it landed on the VERSE,
-   where the five navigated to the top of the chapter and left the reader to
-   find the line they had just searched for.
-
-   The five escaped the result text and showed the side the query was asked in
-   — Hebrew for a Hebrew query, the translation for an English one — and built
-   the other-volumes list by filtering READER.selfPage out of the six, where
-   bom.html hardcoded five and could not have listed itself. Both kept. */
 function _swVolHref(page) {
-  /* bom.html sits in bom/, so a sibling volume is one level up; from a volume
-     page the Book of Mormon is one level down. The pages are named once, in
-     the list below, and this is the only thing that differs. */
   var self = (window.READER && window.READER.selfPage) || '';
   var inBom = self.indexOf('bom') >= 0 || (window.swPagePath ? swPagePath() : window.location.pathname).indexOf('/bom/') >= 0;
   if (inBom) return page.indexOf('bom/') === 0 ? page.replace('bom/', '') : '../' + page;
@@ -2156,11 +1631,6 @@ function goToSearchResult(chapId, verseIdx) {
   setTimeout(function() {
     var panel = document.querySelector('.chapter-panel[style*="block"]');
     if (!panel) return;
-    /* BY VERSE KEY, NOT BY POSITION. panel.querySelectorAll('.verse')[verseIdx]
-       assumes the nth .verse in the DOM is verse n+1, and on the Book of Mormon
-       it is not — a colophon carries the class too, so clicking "Alma 1:25"
-       landed on Alma 1:24. The key is exact wherever the extra elements are;
-       the positional lookup stays as a fallback for a panel with no keys. */
     var bc = getBookChapter(chapId);
     var v = null;
     if (bc) v = panel.querySelector('[data-verse-key="' + bc.book + '|' + bc.chapter + '|' + (verseIdx + 1) + '"]');
@@ -2168,10 +1638,8 @@ function goToSearchResult(chapId, verseIdx) {
     if (!v) return;
     v.scrollIntoView({ behavior: (window.swScrollBehavior || 'smooth'), block: 'center' });
     v.classList.add('highlighted');
-    /* Stamp the verse into the URL the way THIS volume writes one — the BOM's
-       #alma-32:5 against the others' #gen-ch1&v=5 — instead of appending ':'. */
     var link = (typeof swVerseDeepLink === 'function') ? swVerseDeepLink(chapId, verseIdx + 1) : '';
-    if (window.SWRoute && SWRoute.mode === 'path') SWRoute.stampVerse(verseIdx + 1);   // the verse rides in the entry's state, not in the address
+    if (window.SWRoute && SWRoute.mode === 'path') SWRoute.stampVerse(verseIdx + 1);
     else if (link) { try { history.replaceState(null, '', link); } catch (e) {} }
     setTimeout(function() { v.classList.remove('highlighted'); }, 3000);
   }, 300);
@@ -2180,10 +1648,6 @@ function goToSearchResult(chapId, verseIdx) {
 function doSearch(query) {
   var results = document.getElementById('search-results');
   if (!query || query.trim().length === 0) { results.classList.remove('open'); results.innerHTML = ''; return; }
-  /* THE VOLUME LOADS ONE BOOK AT A TIME, AND SEARCH NEEDS ALL OF IT. Only
-     bom.html did this. On the other five, searching from Genesis searched the
-     1,533 verses of Genesis and said nothing about the rest — no message, no
-     partial-results warning, just a short list that looked complete. */
   if (window.SWSearch && window.SWSearch.needsPreload && window.SWSearch.needsPreload()) {
     results.innerHTML = '<div style="color:var(--ink-light);padding:12px;font-family:David Libre,serif;">Loading the rest of ' +
       ((window.READER && window.READER.readerName) || 'this volume') + '\u2026</div>';
@@ -2197,7 +1661,6 @@ function doSearch(query) {
   for (var i = 0; i < searchIndex.length && matches.length < 100; i++) {
     var si = searchIndex[i];
     var hebStripped = _stripNikkud(si.hebrew);
-    // Hebrew without nikkud, and English from the gloss or the translation
     if (window.SWSearch ? window.SWSearch.matches(si, query.trim())
         : (hebStripped.indexOf(qStripped) >= 0 || si.english.toLowerCase().indexOf(q) >= 0 || si.hebrew.indexOf(q) >= 0)) matches.push(si);
   }
@@ -2207,7 +1670,6 @@ function doSearch(query) {
   }
   var html = '';
   matches.forEach(function(m) {
-    // show the side the query was asked in: Hebrew for Hebrew, translation for English
     var displayText, _rtl = true;
     if (window.SWSearch) {
       displayText = window.SWSearch.snippet(m, query.trim(), 78);
@@ -2223,7 +1685,7 @@ function doSearch(query) {
   html += '<div style="padding:12px 16px;border-top:2px solid var(--rule);direction:ltr;font-family:David Libre,serif;font-size:0.85em;color:var(--ink-light);">';
   html += '<div style="font-weight:600;margin-bottom:6px;">Search other volumes:</div>';
   [{vol:'ot',name:'Old Testament',page:'ot.html'},{vol:'nt',name:'New Testament',page:'nt.html'},{vol:'bom',name:'Book of Mormon',page:'bom/bom.html'},{vol:'dc',name:'D&C',page:'dc.html'},{vol:'pgp',name:'Pearl of Great Price',page:'pgp.html'},{vol:'jst',name:'JST',page:'jst.html'}].filter(function(v) {
-    return v.page !== window.READER.selfPage && (typeof window.swInEdition !== 'function' || window.swInEdition(v.vol));   /* the edition's volumes only */
+    return v.page !== window.READER.selfPage && (typeof window.swInEdition !== 'function' || window.swInEdition(v.vol));
   }).forEach(function(v) {
     html += '<a href="' + _swVolHref(v.page) + '?q=' + encodeURIComponent(query.trim()) + '" style="display:inline-block;margin:3px 4px;color:var(--accent);text-decoration:none;padding:4px 10px;border:1px solid var(--accent);border-radius:3px;font-size:0.9em;">' + v.name + '</a>';
   });
@@ -2232,25 +1694,11 @@ function doSearch(query) {
   results.classList.add('open');
 }
 
-/* ── The address bar ───────────────────────────────────────────────────────
-   Both copies parsed a hash into a chapter, each with its own hand-written
-   table of friendly book names — "alma" -> al-ch on bom.html, "genesis" -> gen
-   on the five — and each understood only its own verse syntax. Neither table
-   is needed now: READER.books carries the id scheme, and nav_engine already
-   owns the BOM's friendly-hash mapping in BOM_HASHES (it has to, because
-   buildHash writes those links).
-
-   BOTH verse syntaxes are accepted here rather than one per page. #alma-32:5
-   and #gen-ch1&v=5 are the two this app emits, a link is a thing people paste,
-   and neither form is ambiguous — the colon form has no '&v=', the other has
-   no trailing ':N'. */
 function _swScrollToVerseNum(n) {
   if (!n || n < 1) return;
   setTimeout(function() {
     var panel = document.querySelector('.chapter-panel[style*="block"]');
     if (!panel) return;
-    /* By key where the panel has them: a colophon carries .verse on the Book of
-       Mormon, so the nth .verse is not verse n there. */
     var v = null, bc = getBookChapter((_config_currentChapterId()) || '');
     if (bc) v = panel.querySelector('[data-verse-key="' + bc.book + '|' + bc.chapter + '|' + n + '"]');
     if (!v) v = panel.querySelectorAll('.verse')[n - 1];
@@ -2288,26 +1736,19 @@ function handleHash() {
   }
 
   var R = window.READER || {};
-  /* Ids that are not chapters: the front matter, the topical guide. Declared in
-     READER.frontTitles, which is also what names them in the chapter pill. */
   var front = R.frontTitles || {};
   if (front[hash]) { go(hash); return; }
 
-  /* A volume with its own hash grammar (the D&C's #dc/109, #section-109). */
   if (R.parseHash) {
     var custom = R.parseHash(hash);
     if (custom) { go(custom); return; }
   }
 
-  /* nav_engine translates the BOM's #alma-32 to al-ch32 and returns every
-     other volume's hash unchanged. */
   var mapped = (typeof window.NavEngineParseHash === 'function')
     ? window.NavEngineParseHash(R.vol || '', hash) : hash;
   if (chapterOrder.indexOf(mapped) >= 0) { go(mapped); return; }
   if (chapterOrder.indexOf(hash) >= 0) { go(hash); return; }
 
-  /* Friendly book name, with or without a chapter: #genesis/1, #gen-1,
-     #alma-32, #psalms. Matched against READER.books instead of a table. */
   function bookByFriendly(name) {
     var want = String(name || '').toLowerCase().replace(/[\s_]+/g, '-').replace(/-/g, '');
     var books = _swBooks();
@@ -2335,22 +1776,9 @@ function handleHash() {
 }
 
 
-/* ── Two more that were identical in both copies ───────────────────────────
-   Proved at runtime, not on disk: _keepVersePosition hashed the same on
-   ot.html and bom/bom.html, and openGlossaryAtRoot did NOT — the disk scan
-   said 100% and was wrong. The one real difference was that bom.html
-   null-guards #panel-overlay and reader_ui.js did not; the guarded copy is
-   the one kept, since a page without that element threw. */
 
-// (The Mechon-Mamre audio feature was removed entirely on 2026-08-29 —
-// user ruling: no audio anywhere in this.)
 
-// === MODE CONTROLS ===
 
-// Switching view mode (or translit/nikkud) reflows every verse above the
-// reading point, so a raw pixel scroll position lands somewhere else — the
-// verse being read must stay put. Pin the topmost visible verse across the
-// relayout and scroll by however far it moved.
 function _keepVersePosition(apply) {
   var yRef = 4;
   var bar = document.querySelector('.sw-top-bar');
@@ -2359,9 +1787,6 @@ function _keepVersePosition(apply) {
   for (var i = 0; i < verses.length; i++) {
     var r = verses[i].getBoundingClientRect();
     if (r.height > 0 && r.bottom > yRef) {
-      // A verse straddling the header line anchors by its BOTTOM edge — the
-      // boundary being read — so its own height change (interlinear verses
-      // are far taller than dual ones) cannot drag the next verse away.
       var straddle = r.top < yRef;
       anchor = { el: verses[i], pos: straddle ? r.bottom : r.top, straddle: straddle };
       break;
@@ -2385,15 +1810,6 @@ function openGlossaryAtRoot(rootKey) {
       if (document.getElementById('glossary-panel').classList.contains('open')) renderGlossaryList();
     });
   }
-  /* THE CARD IS NOT A RIVAL — IT IS WHERE THIS TAP CAME FROM. This closed the
-     word card before opening the glossary, so tapping the root headword or the
-     Strong's number destroyed the card that offered them and left nothing to
-     come back to: the same defect the cross-reference link had, in a second
-     doorway. SWLayers in nav_engine.js owns which surfaces may sit together
-     (COEXIST pairs word-popup with the panels the card launches) and
-     #word-popup is already one z-rank under any panel, so the card stays open
-     behind the glossary and is there again when it closes. Nothing here should
-     be deciding that on its own. */
   buildGlossaryIndex();
   var searchTerm = rootKey;
   if (/^H\d+$/.test(rootKey) && window._strongsRoots && _strongsRoots[rootKey]) {
@@ -2402,7 +1818,7 @@ function openGlossaryAtRoot(rootKey) {
   document.getElementById('glossary-search').value = searchTerm;
   renderGlossaryList();
   document.getElementById('glossary-panel').classList.add('open');
-  var _po = document.getElementById('panel-overlay'); if (_po) _po.classList.add('open');   // click-off closes the glossary
+  var _po = document.getElementById('panel-overlay'); if (_po) _po.classList.add('open');
   setTimeout(function() {
     var entries = document.querySelectorAll('#glossary-list .glossary-entry');
     for (var i = 0; i < entries.length; i++) {
@@ -2417,21 +1833,6 @@ function openGlossaryAtRoot(rootKey) {
 }
 
 
-/* ── The reference list under a glossary entry ─────────────────────────────
-   This was forked, and the two copies were not two spellings of one feature —
-   they were two different features, and the five had the worse one.
-
-   reader_ui.js listed at most 10 verses per book and stopped entirely after
-   30, with nothing on screen to say a reference had been dropped: a root with
-   400 occurrences showed 30 and looked complete. It also ordered the books
-   ALPHABETICALLY, so the Tanakh read Amos, Chronicles, Daniel.
-
-   bom.html showed every reference in canonical order behind a "Show all N"
-   expander. That is the one kept — a silent cap is exactly the defect the
-   Root Glossary's forms list was fixed for. The book order now comes from
-   READER.books instead of a hardcoded list, so it is each volume's own
-   canonical order; a book the volume does not name (a cross-volume key) is
-   still listed, after the ones it does, alphabetically. */
 function buildVerseRefsHtml(verseRefs) {
   var keys = Object.keys(verseRefs);
   if (keys.length === 0) return '';
@@ -2447,7 +1848,6 @@ function buildVerseRefsHtml(verseRefs) {
     byBook[b].sort(function (a, c) { return a.ch !== c.ch ? a.ch - c.ch : a.vs - c.vs; });
   }
 
-  /* Canonical first, in this volume's own order, then anything else. */
   var canonical = ((window.READER && window.READER.books) || []).map(function (bk) { return bk.en; });
   var order = canonical.filter(function (n) { return byBook[n]; });
   var extra = Object.keys(byBook).filter(function (n) { return canonical.indexOf(n) < 0; }).sort();
@@ -2466,8 +1866,6 @@ function buildVerseRefsHtml(verseRefs) {
           r.key.replace(/'/g, "\\'") + '\')">' + r.ch + ':' + r.vs + '</span>';
       }).join(', ') + '</div>';
     shown += refs.length;
-    /* A book is never split across the fold — once past the initial count,
-       every remaining book goes behind it. */
     if (!overflowing && shown <= INITIAL_SHOW) html += bookHtml;
     else { overflowing = true; hidden += bookHtml; }
   });
@@ -2486,8 +1884,6 @@ function toggleRefsOverflow(el) {
   if (!overflow || !overflow.classList.contains('glossary-refs-overflow')) return;
   var showing = overflow.style.display !== 'none';
   overflow.style.display = showing ? 'none' : 'block';
-  /* Collapsing used to drop the count and read "Show all references" — the
-     number is the whole point of the label, so it is carried on the element. */
   var total = el.getAttribute('data-refs-total');
   el.textContent = showing
     ? _swT('Show all {0} references', total || '') + ' ▼'
@@ -2495,66 +1891,24 @@ function toggleRefsOverflow(el) {
 }
 
 
-/* ── Where every verse file lands ──────────────────────────────────────────
-   Each <vol>_verses/<book>.js calls this as it loads. reader_core.js and
-   bom.html both had it; the BOM's is a strict superset, because only the Book
-   of Mormon has book colophons and on the five the two extra lines are no-ops
-   (a containerId with no '-colophon' in it makes the replace and the test
-   both do nothing). One copy, the superset.
-
-   A SET LANDS ONCE. A verse file can run twice on one page: verse_loader.js
-   fetches a book again to show one of its verses in a cross-reference, and
-   hands every set on to this function. Pushed a second time, the set sat in
-   _pendingRenders twice, and the next chapter of that book to be opened was
-   drawn twice, verse 31 running straight on into verse 1 (Alma 13, the user,
-   2026-11-22); the registry held it twice too, which doubled that book in
-   every count built from _verseRegistry. A container seen before keeps its
-   one registry entry and its one queued drawing, and takes the newer data. */
 var _verseSetLanded = {};
 function renderVerseSet(verseData, containerId) {
   var landed = _verseSetLanded[containerId];
   if (landed) {
     landed.reg.verses = verseData;
-    landed.pend.verseData = verseData;   // harmless once it has been drawn
+    landed.pend.verseData = verseData;
     return;
   }
-  /* A set named '<chapter>-app-verses' is the second part of that chapter,
-     drawn in its own panel after the first: the Brief Explanation's
-     paragraphs about the app (frontmatter.js frontBriefApp). They are kept a
-     set apart so that the print and ebook extractors, which take the sets
-     they list by name, never carry them into a book (the user, 2026-11-17). */
   var chId = containerId.replace('-verses', '').replace('-colophon', '').replace(/-app$/, '');
   var reg = { chapId: chId, verses: verseData };
   _verseRegistry.push(reg);
-  /* A book colophon is displayed inside that book's chapter-1 panel (the way
-     1 Nephi does it), so its DOM has to be built when chapter 1 is built —
-     nobody ever navigates to a bare book id like '2n'. */
   var renderAt = /-colophon-verses$/.test(containerId) ? chId + '-ch1' : chId;
-  /* Deferred: the DOM is built on the first navTo, which is what keeps a
-     whole volume out of memory on a phone. */
   var pend = { verseData: verseData, containerId: containerId, chapId: renderAt };
   _pendingRenders.push(pend);
   _verseSetLanded[containerId] = { reg: reg, pend: pend };
 }
 
 
-/* ── Stripping the pointing ────────────────────────────────────────────────
-   _stripHebrewMarks existed FOUR times, byte-identical: reader_core.js and
-   inline in dc.html, pgp.html and bom/bom.html. One line, four homes.
-
-   _stripNikkud is the one that genuinely differed, and the difference is real
-   linguistics, not drift, so it is declared as data instead of being copied:
-
-     the five  [\u0591-\u05C7]                              everything
-     the BOM   [\u0591-\u05BD\u05BF-\u05C0\u05C3-\u05C7]  spares U+05BE maqqef,
-                                                        U+05C1/2 shin & sin dots
-
-   The BOM keeps the maqqef because a consonantal pattern written with one can
-   never match a string the maqqef has been stripped from, and keeps the shin
-   and sin dots because folding them merges שׂ with שׁ — two different letters,
-   and two different roots (חפשׂ against חפשׁ). Changing the Tanakh's root
-   extraction is a corpus decision, not a refactor, so the five keep what they
-   have; READER.keepMaqqefAndSinDots says which a volume wants. */
 function _stripHebrewMarks(s) { return (s || '').replace(/[\u0591-\u05C7]/g, ''); }
 
 var _SW_NIKKUD_ALL  = /[\u0591-\u05C7]/g;
@@ -2565,27 +1919,6 @@ function _stripNikkud(s) {
 }
 
 
-/* ── Building one chapter's verses ─────────────────────────────────────────
-   _doRenderVerses was the last renderer that was two functions, and they were
-   two halves rather than two versions: each carried features the other simply
-   did not have, and every one of them is a no-op where its data is absent.
-
-     from reader_core.js   the Psalm 119 acrostic stanza headers
-                           the gold JST marks beside and below a verse
-     from bom.html         book colophons (a headnote, so no verse number)
-                           superscriptions (v.num "*"), which must not consume
-                             an Arabic verse number — Mosiah is the only
-                             chapter in the six volumes that has one
-                           v.english, the inline English of front matter
-
-   Both additions guard themselves. _appendAcrosticStanza returns unless the
-   chapter is psa-ch119; _appendJstMark returns unless window._jstCrossrefs has
-   that id, and bom.html does not even load jst_crossrefs.js. The colophon and
-   superscription tests are false for every chapter in the five. So the merged
-   function is each page's own behaviour, unchanged, from one copy.
-
-   _PS119, _appendAcrosticStanza and _appendJstMark come along because they
-   were in reader_core.js, which bom.html does not load. */
 
 var _PS119 = [
   ['א','alef'], ['ב','bet'],   ['ג','gimel'], ['ד','dalet'], ['ה','he'],
@@ -2613,12 +1946,6 @@ function _appendAcrosticStanza(container, chId, verseNo) {
   container.appendChild(d);
 }
 
-/* THE CHURCH'S HEADING OVER EACH JST EXCERPT: "JST, Matthew 3:4–6. Compare Matthew
-   2:4–6" (his word 2026-11-03: the JST side "should show the compare"). A JST panel
-   holds every excerpt of a chapter, so the heading is what says where each run of
-   verses stands in the Bible. Only jst.html loads jst_compare.js, so this returns at
-   once on the other five. References go through NavEngineFollow, as a reference does
-   everywhere, so the reader gets the way back. */
 function _appendJstCompare(container, chId, pos) {
   var rows = window._jstCompare && window._jstCompare[chId];
   if (!rows) return;
@@ -2647,12 +1974,11 @@ function _appendJstCompare(container, chId, pos) {
 function _appendJstMark(host, chapId, verseNum, wantAdded) {
   var X = window._jstCrossrefs;
   if (!X || !chapId) return;
-  /* an edition without the JST (the Hebrew Bible app) has no page to send it to */
   if (typeof window.swInEdition === 'function' && !window.swInEdition('jst')) return;
   var e = X[chapId] && X[chapId][verseNum];
   if (!e) return;
   var isAdded = !!e[2];
-  if (isAdded !== !!wantAdded) return;          // the other placement will take it
+  if (isAdded !== !!wantAdded) return;
   var a = document.createElement('a');
   a.className = 'jst-mark' + (isAdded ? ' jst-mark--added' : '');
   a.href = 'jst.html#' + e[0] + '&v=' + e[1];
@@ -2661,17 +1987,11 @@ function _appendJstMark(host, chapId, verseNum, wantAdded) {
     ? 'The Joseph Smith Translation continues past this verse'
     : verseNum === 0 ? 'Joseph Smith Translation of the book\u2019s title'
     : 'Joseph Smith Translation of this verse';
-  /* A tap opens the JST verse in the study panel and the reader stays on this
-     page (his word, 2026-12-07: "so that it doesnt jump to the JST but keeps it
-     also on the same page"); crossrefs_engine.js openJstPanel. The panel's "Go to
-     verse" opens the JST page. A modified click, or a page without the panel,
-     still follows the link, marking the return point first, since inside the
-     iOS app there is no browser Back. */
   a.addEventListener('click', function (ev) {
     if (!(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) &&
         typeof window.openJstPanel === 'function' && window.openJstPanel(e[0], e[1])) {
       ev.preventDefault();
-      ev.stopPropagation();          // the study panel's click-outside close must not take it
+      ev.stopPropagation();
       return;
     }
     try {
@@ -2681,11 +2001,6 @@ function _appendJstMark(host, chapId, verseNum, wantAdded) {
   host.appendChild(a);
 }
 
-/* A GOSPEL'S TITLE IN THE JST ("The Testimony of St. Matthew"; his yes 2026-12-07). The
-   site prints no book title over a chapter, so the mark for it sits in chapter 1's
-   heading, after "Chapter 1": key 0 in window._jstCrossrefs (build_jst_crossrefs.js).
-   Inside the English label, because every other child of the heading folds away with
-   the chapter summary. */
 function _appendJstTitleMark(chId) {
   var X = window._jstCrossrefs;
   if (!X || !X[chId] || !X[chId][0]) return;
@@ -2694,11 +2009,6 @@ function _appendJstTitleMark(chId) {
   _appendJstMark(label, chId, 0, false);
 }
 
-/* The row a verse's English AND its footnotes are keyed by: its number among the numbered verses, not its place in
-   the array. A ∗ before the numbered verses is a superscription and has no row (Mosiah 9's headnote: keyed by place,
-   9:1's English and footnotes fell on the headnote and every verse after took the next one's). A ∗ after them is a
-   footnote the book prints (JS-History's note on 1:71), keyed by its place. One rule for the English tables
-   (_doRenderVerses) and the cross-reference data (crossrefs_engine.js), which both count verses this way. */
 function numberedRow(verseData, idx) {
   var n = 0;
   for (var i = 0; i <= idx; i++) if (verseData[i].num !== '∗') n++;
@@ -2712,27 +2022,13 @@ function _doRenderVerses(verseData, containerId) {
   if (!container) return;
   var bkInfo = getBookChapter(chId);
 
-  /* A book colophon is a headnote, not a numbered verse — 1 Nephi's renders
-     through renderWords and carries no number, so these must not either. */
   var isColophon = /-colophon-verses$/.test(containerId);
 
-  /* The English tables are keyed by NUMBERED verse, so a superscription must
-     not consume a row: keyed on idx + 1, Mosiah 9's headnote took verse 1's
-     English and every verse after it read the next verse's, with 19 left
-     blank. This runs its own counter and is separate from verseKey on
-     purpose — verseKey is the annotation and navigation key (data-wid is
-     verseKey + '|' + n) and renumbering it would orphan saved highlights. */
   var enPos = 0;
   _appendJstTitleMark(chId);
   verseData.forEach(function (v, idx) {
     var verseKey = bkInfo ? (bkInfo.book + '|' + bkInfo.chapter + '|' + (idx + 1)) : '';
     if (v.num !== '∗') enPos++;
-    /* A ∗ before the numbered verses is a superscription and has no row. A ∗ after
-       them is a footnote the book prints (JS-History's note on 1:71): printed text,
-       its row keyed by its position, the same number verseKey gives it. */
-    /* ...except in the JST, whose English is kept by position like everything else there
-       (jst_english.js, the search index, the plain pages): its ∗ verses, a Gospel's
-       title and the pointers to Joseph Smith—Matthew, carry English of their own. */
     var enRow = (window.READER && window.READER.vol === 'jst') ? idx + 1 : numberedRow(verseData, idx);
     var enKey = (bkInfo && enRow) ? (bkInfo.book + '|' + bkInfo.chapter + '|' + enRow) : '';
     _appendAcrosticStanza(container, chId, idx + 1);
@@ -2740,87 +2036,48 @@ function _doRenderVerses(verseData, containerId) {
 
     var verseDiv = document.createElement('div');
     verseDiv.className = 'verse';
-    /* Where the numbered verses end and a footnote the book prints begins: the dark rule in reader.css. */
     if (v.num === '∗' && enPos && verseData[idx - 1].num !== '∗') verseDiv.classList.add('verse-note-start');
     if (verseKey) verseDiv.setAttribute('data-verse-key', verseKey);
-    /* the footnotes' key, where it is not the place (numberedRow): only a chapter that opens with a headnote */
     if (verseKey && enKey !== verseKey) verseDiv.setAttribute('data-ref-key', enKey);
 
     var numDiv = document.createElement('div');
     numDiv.className = 'verse-num';
-    /* ∗ is a superscription or a footnote, not a verse. A footnote runs over
-       several paragraphs (JS-History's Oliver Cowdery note) and carries the mark once. */
     numDiv.textContent = (v.num === '∗' && idx > 0 && verseData[idx - 1].num === '∗') ? '' : v.num;
     var arabicNum = document.createElement('span');
     arabicNum.className = 'verse-num-arabic';
     if (v.num !== '∗' && !isColophon) {
-      /* THE JST PRINTS EXCERPTS, so a verse's place in the panel is not its number:
-         JST Matthew 3:24 (כד) is the fourth verse here and read "4". Its own Hebrew
-         numeral says which verse it is. The key below stays the position, as it must:
-         saved highlights and "&v=" hang on it. */
-      var shownNum = enPos;   // numbered verses only: a ∗ entry before or after moves nothing
-      /* ...and so does the second part of a chapter ('<chapter>-app-verses', see
-         renderVerseSet): it numbers on from the first, so position 1 there is
-         the Brief Explanation's כו, verse 26. */
+      var shownNum = enPos;
       if (((window.READER && window.READER.vol === 'jst') || /-app-verses$/.test(containerId)) && typeof window.hebNumToArabic === 'function') {
         var ownNum = window.hebNumToArabic(v.num);
         if (ownNum > 0) shownNum = ownNum;
       }
       arabicNum.textContent = shownNum;
-      /* A VERSE IS A GROUP WITH A NAME (2026-12-24): its words are buttons, and to a screen reader or to anything that
-         reads the page as a tree they ran on from one verse into the next with a bare "א1" between them. */
       verseDiv.setAttribute('role', 'group');
       verseDiv.setAttribute('aria-label', (window.SW_UI ? window.SW_UI.t('Verse') : 'Verse') + ' ' + shownNum);
     }
     numDiv.appendChild(arabicNum);
     verseDiv.appendChild(numDiv);
-    _appendJstMark(numDiv, chId, idx + 1, false);   // a revision OF this verse
+    _appendJstMark(numDiv, chId, idx + 1, false);
 
     var flowDiv = document.createElement('div');
     flowDiv.className = 'word-flow';
     renderWords(v.words, flowDiv, verseKey, verseKey || (containerId + '|' + (idx + 1)));
     verseDiv.appendChild(flowDiv);
 
-    // Hidden English for Dual mode, populated on first activation — except
-    // front matter, which carries its English in the verse itself.
     var engDiv = document.createElement('div');
     engDiv.className = 'verse-english';
     if (enKey) engDiv.setAttribute('data-key', enKey);
     if (v.english) engDiv.textContent = v.english;
     verseDiv.appendChild(engDiv);
 
-    _appendJstMark(verseDiv, chId, idx + 1, true);  // material added AFTER this verse
+    _appendJstMark(verseDiv, chId, idx + 1, true);
     container.appendChild(verseDiv);
   });
 }
 
-/* ── Where the accent falls ────────────────────────────────────────────────
-   The stress is shown by the transliteration's capitals (horu-NI, ME-lekh)
-   and, with the layer on, by the Masoretic accents themselves; the voice
-   reads the same table. The "<" that used to sit above the stressed vowel
-   was removed on the user's word (2026-10-27). The placement comes from the
-   Masoretic accents, read out of the Westminster Leningrad Codex by
-   tools/build_stress_map.py into SW_STRESS, which holds only the exceptions:
-   83% of the corpus is stressed on its last vowel, Hebrew's default. The one
-   definition of a vowel and of where the accent falls is translit.js
-   (SWTranslit.vowelSlots, SWTranslit.stressSlot). Nothing here touches the
-   verse data. */
 
-/* ── Back to top ───────────────────────────────────────────────────────────
-   A chapter of Alma runs to a hundred screens and the only way back up was a
-   swipe or the scroll bar. The control appears once the reader is a screen
-   and a half down and goes quiet again near the top, so it is never in the
-   way of someone who is already there.
-
-   IT LISTENS FOR 'scroll' AND THAT IS SAFE HERE, unlike the read-aloud
-   follower, which must not: that one distinguishes the reader's own gesture
-   from its own scrolling, and 'scroll' fires for both. This only asks how far
-   down the page is, which is the same answer whoever did the scrolling. */
 var _ttEl = null, _ttTick = false;
 
-/* The chapter on screen: all its panels are in the document at once and only
-   one is rendered, which offsetParent answers on every page — .active is set
-   on some and not others. Same test read_aloud.js uses to find its chapter. */
 function _swFirstVerse() {
   var ps = document.querySelectorAll('.chapter-panel');
   for (var i = 0; i < ps.length; i++) {
@@ -2834,19 +2091,12 @@ function _swToTop() {
   var b = document.createElement('button');
   b.id = 'sw-totop';
   b.type = 'button';
-  /* its words from the interface's language (app-shell/ui_lang.js); English where that is not loaded */
   var ui = window.SW_UI;
   b.setAttribute('aria-label', ui ? ui.t('Back to top') : 'Back to top');
   b.innerHTML = '<span class="tt-arrow" aria-hidden="true">\u2191</span><span>' + (ui ? ui.t('Top') : 'Top') + '</span>';
   b.addEventListener('click', function () {
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var how = reduce ? 'auto' : 'smooth';
-    /* TO VERSE ONE, NOT TO THE TOP OF THE DOCUMENT. Above the first verse sit
-       the chapter heading, the summary and the summary's own interlinear
-       flow — on the Book of Mormon, the book's colophon as well — and none of
-       that is what someone means by "back to the top" of a chapter they are
-       reading. The anchor is the same one the reading control uses: the first
-       KEYED verse of the chapter on screen. */
     var v = _swFirstVerse();
     if (v) v.scrollIntoView({ behavior: how, block: 'start' });
     else window.scrollTo({ top: 0, behavior: how });
@@ -2859,12 +2109,6 @@ function _swToTop() {
 function _swToTopSync() {
   _ttTick = false;
   var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-  /* MEASURED FROM WHERE IT TAKES YOU, not from the top of the document. Every
-     chapter panel lives in the same document, so 1 Nephi 1 verse 1 sits 3,000
-     pixels down behind the front matter — against the document top the button
-     was still showing the moment after it had done its job, which reads as a
-     control that did not work. The distance that matters is how far below
-     verse one the reader is. */
   var v = _swFirstVerse(), from = 0;
   if (v) from = v.getBoundingClientRect().top + y;
   _swToTop().classList.toggle('open', y - from > window.innerHeight * 1.5);
@@ -2879,57 +2123,12 @@ function _swEscape(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-/* Escape, then wrap the qamats qatan the same way makeWordUnit does — ONE
-   pattern, so the red can never again be lost by something that redraws a
-   word. */
 function _swQq(s) {
   return _swEscape(s).replace(/([\u05D0-\u05EA][\u0591-\u05C6]*\u05C7[\u0591-\u05C6]*)/g,
                               '<span class="qq">$1</span>');
 }
 
-/* THE OUTGOING LEAF IS NOT HERE, AND THIS IS WHY.
 
-   A fold needs the page you are LEAVING, which means getting hold of it
-   before navTo hides it — and the only hook is navTo itself. The Book of
-   Mormon stacks FIVE wrappers around it (four in bom.html, one in
-   nav_engine.js) over a base that re-enters window.navTo from inside its own
-   lazy book loader, passing a third argument, _bookReady, to say the book has
-   already arrived. Adding a sixth wrapper reopened that cycle: the callback
-   came back through the whole chain, the flag was lost somewhere in it, the
-   book loaded again, and the stack overflowed. The Book of Mormon would not
-   open at all. Forwarding every argument through this wrapper was necessary
-   and was not sufficient.
-
-   So the turn is CSS only: the arriving page flips in 3-D, hinged on the
-   spine, in reader.css. That part is real and works in all six volumes.
-   Folding the departing leaf needs the panel swap to expose a proper hook —
-   a single navTo that reports what it is replacing — not another wrapper
-   guessing at the arity of five it cannot see. */
-
-/* ── THE TURN MUST NOT HAND THE COMPOSITOR A WHOLE CHAPTER ───────────────
-   Chromium caps a composited layer's texture at about 8,192 px per dimension
-   on most GPUs. A chapter panel is one continuous column — Alma 32 is 12,805
-   px — so promoting it for a 3-D transform overflows the texture and drops to
-   tiling or software raster: the turn sticks. WebKit takes the oversize case
-   differently, which is why it is smooth in Safari and not in Brave, and why
-   the browser pane here (WebKit) could not reproduce it.
-
-   Gating by height was the obvious answer and it is wrong: at a phone's width
-   the crossover is near 250 words, which is most of the edition, so the flip
-   would be switched off almost everywhere it is seen.
-
-   Instead the panel is clipped to ONE SCREEN while it turns — reader.css does
-   that on .slide-left / .slide-right — so whatever the chapter's length, the
-   layer is viewport-sized and inside every cap. The navigation has already
-   scrolled to the top by then, so the screen being clipped is exactly the one
-   being shown.
-
-   THE CLASS MUST COME OFF AGAIN OR THE CHAPTER STAYS ONE SCREEN LONG. navTo
-   only clears it on the NEXT navigation, which would leave every chapter
-   truncated in between. This listens on the document rather than wrapping
-   navTo — bom.html stacks five wrappers over a re-entrant base and a sixth
-   stops the volume opening (see the note above). A timeout backs the event
-   up, because a clipped chapter is far worse than a missed animation. */
 (function () {
   var TURN_ANIMS = { 'sw-leaf-next': 1, 'sw-leaf-prev': 1, 'sw-leaf-settle': 1 };
 
@@ -2938,12 +2137,11 @@ function _swQq(s) {
   }
 
   document.addEventListener('animationend', function (e) {
-    if (!TURN_ANIMS[e.animationName]) return;          /* not one of ours */
+    if (!TURN_ANIMS[e.animationName]) return;
     var el = e.target;
     if (el && el.classList && el.classList.contains('chapter-panel')) unclip(el);
   }, true);
 
-  /* the belt: if animationend never arrives, nothing stays clipped */
   document.addEventListener('animationstart', function (e) {
     if (!TURN_ANIMS[e.animationName]) return;
     var el = e.target;
@@ -2952,8 +2150,6 @@ function _swQq(s) {
   }, true);
 })();
 
-/* ── A name looks like a name: the rule lives in translit.js (SWTranslit.nameCapAt,
-   glossHasName), moved 2026-11-28 so the home page's Read a verse panel shares it. ── */
 
 function applyNameCaps(root) {
   var units = (root || document).querySelectorAll('.word-unit');
@@ -2962,8 +2158,6 @@ function applyNameCaps(root) {
     var tlEl = wu.querySelector('.tl');
     if (!tlEl || !tlEl.textContent || !window.SWTranslit) continue;
     if (wu.getAttribute('data-named') === '1') continue;
-    /* A PHRASE (one English under several words): the English may name somebody, and the capital goes to the word that
-       is the name, not to the first word because the English is kept on it (translit.js phraseNameCaps). */
     var ph = wu.closest ? wu.closest('.ph') : null;
     if (ph) {
       var shared = ph.querySelector('.ph-gl'), phUnits = ph.querySelectorAll('.word-unit'), k;
@@ -2984,12 +2178,6 @@ function applyNameCaps(root) {
   }
 }
 
-/* The table is deferred, so it arrives after the first chapter has rendered.
-   It calls this when it lands; the render hook covers every chapter after. */
-/* THE TRANSLITERATION READS THE SAME TABLE. It is written at render, which on
-   a first visit is before the deferred table lands, so the capitals it marked
-   were the default's; once the table is here every line is written again and
-   the name capitals put back (refreshTranslit clears data-named). */
 function refreshTranslit(root) {
   if (typeof transliterate !== 'function') return;
   var units = (root || document).querySelectorAll('.word-unit[data-h]');
@@ -3003,19 +2191,12 @@ function refreshTranslit(root) {
 }
 window.__swStressArrived = function () { refreshTranslit(document); applyNameCaps(document); };
 
-/* ANYTHING THAT REDRAWS A WORD UNIT WIPES WHAT WAS APPLIED OVER IT, because
-   it rewrites the unit wholesale: the name capitals go with it (the stress
-   mark did too, until it was removed, 2026-10-27: 1,217 marks went to 0 the
-   first time). Rather than teaching each of those functions about this one,
-   wrap them here — the same order-independent pattern the highlights use,
-   since the six pages define them at different times. */
 (function () {
   function wrap(name) {
     var orig = window[name];
     if (typeof orig !== 'function' || orig.__swStressWrapped) return !!orig;
     var wrapped = function () {
       var r = orig.apply(this, arguments);
-      /* after the redraw, not during it */
       setTimeout(function () { applyNameCaps(document); }, 0);
       return r;
     };

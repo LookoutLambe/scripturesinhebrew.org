@@ -1,4 +1,3 @@
-// ot_verses/lev.js — Leviticus verse data
 (function() {
 var lev_ch1Verses = [
   { num:"א", words:[["וַיִּקְרָא","and called"],["אֶל־מֹשֶׁה","to Moses"],["וַיְדַבֵּר","and spoke"],["יְהוָה","the LORD"],["אֵלָיו","to him"],["מֵאֹהֶל","from the tent of"],["מוֹעֵד","meeting"],["לֵאמֹר","saying"],["׃",""]] },

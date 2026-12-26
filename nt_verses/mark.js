@@ -1,4 +1,3 @@
-// nt_verses/mark.js — Mark verse data
 (function() {
 var mark_ch1Verses = [
   { num:"א", words:[["תְּחִלַּת","the beginning of"],["בְּשׂוֹרַת","the gospel of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["בֶּן־הָאֱלֹהִים","the Son of God"],["׃",""]] },

@@ -1,4 +1,3 @@
-// nt_verses/jude.js — Jude verse data
 (function() {
 var jude_ch1Verses = [
   { num:"א", words:[["יְהוּדָה","Jude"],["עֶבֶד","a servant of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["וַאֲחִי","and the brother of"],["יַעֲקֹב","James"],["אֶל־הַמְקֻדָּשִׁים","to the sanctified"],["בֵּאלֹהִים","in God"],["הָאָב","the Father"],["וְהַשְּׁמוּרִים","and the preserved"],["בְּיֵשׁוּעַ","in Jesus"],["הַמָּשִׁיחַ","the Messiah"],["וְהַמְקֹרָאִים","and the called"],["׃",""]] },

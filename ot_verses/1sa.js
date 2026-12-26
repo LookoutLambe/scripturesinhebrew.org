@@ -1,4 +1,3 @@
-// ot_verses/1sa.js — 1 Samuel verse data
 (function() {
 var _1sa_ch1Verses = [
   { num:"א", words:[["וַיְהִי","and there was"],["אִישׁ","a man"],["אֶחָד","one"],["מִן־הָרָמָתַיִם","from Ramathaim-"],["צוֹפִים","zophim"],["מֵהַר","of the hill country of"],["אֶפְרָיִם","Ephraim"],["וּשְׁמוֹ","and his name"],["אֶלְקָנָה","Elkanah"],["בֶּן־יְרֹחָם","the son of Jeroham"],["בֶּן־אֱלִיהוּא","the son of Elihu"],["בֶּן־תֹּחוּ","the son of Tohu"],["בֶן־צוּף","the son of Zuph"],["אֶפְרָתִי","an Ephrathite"],["׃",""]] },

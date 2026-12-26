@@ -1,26 +1,3 @@
-/**
- * xref_common.js — cross-reference helpers shared by every volume.
- *
- * bom.html and crossrefs_engine.js each carried their own stemmer, and they
- * were not the same algorithm. bom's was a single regex alternation with no
- * length guard and no protection for a doubled -ss, so it reduced "bless" to
- * "b", "waters" to "wat", "press" to "pres" and "faithful" to "faith".
- * Cross-reference keyword matching on the Book of Mormon page ran on those.
- *
- * The implementation below is the engine's, which is the correct one: it
- * applies at most one suffix rule, guards on length, and never strips the
- * second s of a doubled ending.
- *
- * parseScriptureRef WAS deliberately left out, on the grounds that both copies
- * were already identical so it caused no divergence. That reasoning does not
- * survive contact with time: "identical today" is not a property a codebase
- * keeps by itself, and the abbreviation map it depends on had ALREADY drifted
- * by the time anyone looked — the engine knew 87 books, bom.html 72. (The 15
- * missing ones are the Book of Mormon's own, which bom.html routes through
- * parseBomRef for in-page navigation instead; that split is deliberate and is
- * preserved below.) Both now live here, and the split is expressed as data
- * rather than as two tables that have to be kept in step by hand.
- */
 (function() {
   'use strict';
 
@@ -37,15 +14,6 @@
     return w;
   }
 
-  /* ── The abbreviation map ──────────────────────────────────────────────
-     Every book EXCEPT the Book of Mormon's own fifteen. Both the engine and
-     bom.html need exactly these; the engine layers the BOM's fifteen on top
-     (BOM_BOOK_ABBREV below) because a BOM reference from another volume is a
-     cross-volume link, while bom.html deliberately does NOT, because there a
-     BOM reference is an in-page jump handled by parseBomRef. That difference
-     is the ONLY thing the two are allowed to disagree about, and it is now
-     stated once, here, instead of being the accidental residue of two tables
-     that fell out of step. */
   var BOOK_ABBREV = {
     'Gen.': 'Genesis', 'Ex.': 'Exodus', 'Lev.': 'Leviticus', 'Num.': 'Numbers',
     'Deut.': 'Deuteronomy', 'Josh.': 'Joshua', 'Judg.': 'Judges', 'Ruth': 'Ruth',
@@ -74,10 +42,6 @@
     'Morm.': 'Mormon', 'Ether': 'Ether', 'Moro.': 'Moroni'
   };
 
-  /* "Isa. 53:5" -> "Isaiah|53|5". The table is passed in rather than closed
-     over, so the one implementation serves both callers and their different
-     book sets. Non-breaking spaces are normalised first: crossrefs.json uses
-     U+00A0 inside "2 Kgs." and friends. */
   function parseScriptureRefWith(table, refText) {
     var norm = String(refText == null ? '' : refText).replace(/\u00a0/g, ' ');
     for (var abbr in table) {
@@ -90,19 +54,6 @@
     return null;
   }
 
-  /* THE FOOTNOTE COUNTS AS THE ENGLISH DOES, THE HEBREW AS THE MASORETES DO. The
-     Church's footnotes cite the Old Testament as the KJV numbers it; the Hebrew on this
-     site is numbered as the Masoretes number it. Until 2026-11-04 nothing turned one into
-     the other ("Mal. 4:1" opened a chapter that is not there); then only the chapters of
-     Malachi and Joel were turned. The rest still opened the wrong verse: Matthew 2:6's
-     "Mic. 5:2" opened the verse after Bethlehem, "Isa. 9:6" the verse after the Prince of
-     Peace, every psalm with a title one or two verses late (user, 2026-12-03: "yeah fix
-     micah then", after "fix it you know what the hebrew says"). Now every verse is turned
-     by the table the KJV column itself is aligned with (tools/build_ot_english_kjv.py
-     writes it below), so a reference opens the verse whose English it quotes.
-     The label keeps the Church's numbering; the key says where the verse is. */
-  /* BEGIN KJV_TO_MT: written by tools/build_ot_english_kjv.py from the alignment above; never by hand.
-     [kjvChapter, fromVerse, toVerse, hebrewChapter, hebrewFromVerse] */
   var KJV_TO_MT = {
     "Genesis": [[31,55,55,32,1],[32,1,32,32,2]],
     "Exodus": [[8,1,4,7,26],[8,5,32,8,1],[20,14,14,20,13],[20,15,15,20,13],[20,16,26,20,13],[22,1,1,21,37],[22,2,31,22,1]],
@@ -133,7 +84,6 @@
     "Zechariah": [[1,18,21,2,1],[2,1,13,2,5]],
     "Malachi": [[4,1,6,3,19]]
   };
-  /* END KJV_TO_MT */
   function masoreticKey(key) {
     var p = key.split('|'), rows = KJV_TO_MT[p[0]];
     if (!rows) return key;
@@ -144,34 +94,13 @@
     }
     return key;
   }
-  /* THE SITE'S OWN NOTES ARE NUMBERED AS THE HEBREW IS. A Hebrew echo (bom/crossrefs.js,
-     "hebrew-echo", tools/find_hebrew_echoes.js) was found in the Hebrew and names the
-     Hebrew verse ("Micah 5:1", "Psalms 51:19"), so it is not turned, except in Joel and
-     Malachi, where its labels have always been written in the KJV chapters (Malachi 4,
-     Joel 3) for this rule to turn back. The print's notes.py reads them the same way. */
   function referenceKey(key, hebrewNumbered) {
     if (!hebrewNumbered) return masoreticKey(key);
     var b = key.split('|')[0];
     return (b === 'Joel' || b === 'Malachi') ? masoreticKey(key) : key;
   }
 
-  /* "Isa. 53:5" or "Isa 53:5" or "Isaiah 53:5" -> "Isaiah|53|5".
-
-     Three ways of writing the same reference, and until now three different
-     amounts of support for them. The engine matched the abbreviation table
-     exactly and separately accepted a full book name; bom.html matched the
-     table exactly and then retried with a period appended, because the data is
-     not consistent about it — "Gen 15:6" sits beside "Gen. 15:6" and only the
-     second one resolved, so the first rendered as an inert span with no way to
-     follow it. Each copy had a trick the other lacked. This has both. */
   function resolveRefKey(table, label, hebrewNumbered) {
-    /* "JST Gen. 9:15" is a reference to the Joseph Smith Translation, a volume
-       this app ships — and not one of them was followable: 184 across the
-       corpus rendered as inert text, because the prefix made the rest fail to
-       parse. The prefix is stripped, the remainder resolved normally, and the
-       key marked so nav_engine can send it to the JST's own page rather than
-       to the book of the same name in the OT or NT. The JST is numbered as the
-       KJV it revises, so its key is never turned to the Hebrew's numbers. */
     var jst = String(label == null ? '' : label).match(/^JST[,]?\s+(.+)$/);
     if (jst) {
       var inner = refKeyAsWritten(table, jst[1]);
@@ -187,7 +116,6 @@
               .match(/^(.+?)\s+(\d+):(\d+)/);
     if (!m) return null;
     var book = m[1].trim();
-    // the table's own value (a full book name) is accepted as written
     var full = table[book] || table[book + '.'] || null;
     if (!full) {
       for (var k in table) { if (table[k] === book) { full = book; break; } }
@@ -195,21 +123,6 @@
     return full ? full + '|' + m[2] + '|' + m[3] : null;
   }
 
-  /* ── The reference heading ─────────────────────────────────────────────
-     The gold reference, and the "Go to verse" chip beside it, on every card in
-     every volume. Both panels built this themselves in near-identical code —
-     one with a <span role="link">, one with an <a>, and each with its own copy
-     of the keyboard handling and the class names.
-
-     What genuinely differs is only WHERE a reference goes: on bom.html a Book
-     of Mormon reference is an in-page jump through parseBomRef, everywhere
-     else it is a cross-volume trip through nav_engine. So the caller resolves
-     the destination and passes it in; the row itself is built once, here.
-
-     `dest` is null for a label with nowhere to go (a Topical Guide topic, say)
-     — the heading is then plain text, which is what keeps "TG Faith" from
-     pretending to be a link. Otherwise { href, go }: href for a real, copyable
-     anchor when there is one, go() for what actually happens on activation. */
   function buildRefTitleRow(label, dest) {
     var row = document.createElement('div');
     row.className = 'xref-ref-title';
@@ -225,8 +138,8 @@
     var el;
     if (dest.href) {
       el = document.createElement('a');
-      el.href = dest.href;                       // copyable, and survives a
-      el.onclick = function (e) {                // handler that never runs
+      el.href = dest.href;
+      el.onclick = function (e) {
         e.preventDefault();
         dest.go();
       };
@@ -251,26 +164,6 @@
     return row;
   }
 
-  /* ── A verse rendered as interlinear, inside a reference card ──────────
-     Both panels turned a verse's word array into the same markup, in their own
-     code: crossrefs_engine.renderInterlinearHtml and, inline, bom.html's
-     getExternalVerseHtml. Two differences, both preserved here as options
-     rather than silently picked, because either choice changes what a reader
-     sees on one of the volumes:
-
-       · `sep` — the engine emits <span class="xref-ref-arr">‹</span> between
-         words and bom.html does not. Invisible either way today: reader.css
-         hides .xref-ref-arr inside #xref-panel. Kept because the markup is
-         the engine's and something else may rely on it.
-       · `dehyphen` — "in-the-beginning" shown as "in the beginning". The
-         engine now always asks for it (2026-12-07): the reading surface
-         writes every gloss with spaces, so the panel does too, and the
-         Book of Mormon panel has its spaces back. */
-  /* AN IDIOM IS ONE UNIT HERE TOO (2026-12-23; interlinear_gloss.js phraseTail): a word whose English is empty shares the
-     English of the word before it, so the words stand side by side in one .xref-ref-word (.xref-ref-ph-w) and the English is
-     written once under them, as on the reading page. Every word's .hw carries its number in the verse (data-i, counted as
-     this function has always counted: the bare sof pasuq not a word), so a word an echo rests on is found by its number
-     whatever unit holds it (markStudied). `opts.mark(hebrew)`: marks the unit that holds a word it answers true for. */
   function renderInterlinear(words, opts) {
     if (!words || !words.length) return '';
     opts = opts || {};
@@ -279,7 +172,7 @@
     for (var i = 0; i < words.length; i++) {
       var w = words[i] || [];
       var hw = String(w[0] == null ? '' : w[0]).replace(/\u05C3/g, '');
-      if (!hw || hw === '\u05BE') continue;              // sof pasuq carries no word
+      if (!hw || hw === '\u05BE') continue;
       var gl = String(w[1] == null ? '' : w[1]);
       if (opts.dehyphen) gl = gl.replace(/-/g, ' ');
       var mark = false;
@@ -299,7 +192,6 @@
     }
     return html + '</div>';
   }
-  /* `hits`: the numbers, in the verse, of the words to mark as the ones being studied */
   function markStudied(container, hits) {
     if (!container || !hits || !hits.length) return;
     for (var i = 0; i < hits.length; i++) {
@@ -308,14 +200,6 @@
     }
   }
 
-  /* ── The study links under the word card ───────────────────────────────
-     "View Cross-References (2)" and the root link beneath it. Both pages built
-     this row themselves, and every bug in it this week had to be fixed twice —
-     the count that named markers instead of references, the handler that closed
-     the card, the Strong's link that left the app. They also disagreed on what
-     to call the same thing: five volumes said "Cross-References for root", the
-     Book of Mormon "View Root Cross-References". One row, one wording, the
-     parallel construction the direct link already uses. */
   function studyLinksHtml(o) {
     o = o || {};
     var h = '';
@@ -328,17 +212,6 @@
     return h;
   }
 
-  /* ── Highlighting a root's forms in the chapter ────────────────────────
-     "Highlight all in text", from the glossary card. It marked every matching
-     word and then did nothing else — so the reader was left looking at the
-     glossary panel while the highlights sat somewhere off-screen behind it,
-     and the button appeared to do nothing at all unless a match happened to
-     be in view. Marking is not showing.
-
-     Now it closes whatever is covering the page and brings the first match
-     into the middle of it. Written once: reader_ui.js and bom.html each had
-     their own copy, identical but for a null-guard, and their own copy of the
-     other two functions besides. */
   function clearHighlightedWords() {
     var els = document.querySelectorAll('.glossary-highlighted');
     for (var i = 0; i < els.length; i++) els[i].classList.remove('glossary-highlighted');
@@ -348,8 +221,6 @@
     return document.querySelector('.chapter-panel[style*="block"]');
   }
 
-  /* Mark every word the test accepts, then SHOW the first one. Returns the
-     count so a caller can say "12 in this chapter" rather than guess. */
   function highlightWords(test) {
     clearHighlightedWords();
     var panel = currentChapterPanel();
@@ -364,9 +235,6 @@
       n++;
     }
     if (first) {
-      /* The glossary is what the reader clicked from, and it covers the text
-         it just marked. Close it, and anything else over the page, before
-         scrolling — otherwise the highlight is revealed behind a panel. */
       ['closeGlossary', 'closePopup', 'closeXrefPanel'].forEach(function (fn) {
         if (typeof window[fn] === 'function') { try { window[fn](); } catch (e) {} }
       });
@@ -374,31 +242,16 @@
         try { first.scrollIntoView({ behavior: (window.swScrollBehavior || 'smooth'), block: 'center' }); }
         catch (e) { first.scrollIntoView(); }
       };
-      /* after the panel's own close transition, or the scroll lands against a
-         layout that is still moving */
       setTimeout(go, 60);
       setTimeout(go, 340);
     }
     return n;
   }
 
-  /* ── Which word a footnote sits on ─────────────────────────────────────
-     A Church footnote names the printed English word; the reader finds it on the gloss line, as a WORD of the
-     gloss before anything looser: the note on "an epistle" (Alma 59:3) stood on "and he sent", because "an" is
-     letters of "and"; "ship" stood on "and they worshiped" (1 Nephi 18:1), "hear" on "the heart of the people"
-     (2 Nephi 16:10). 2026-11-27: whole words first, the letters alone last; 324 markers moved in the five
-     volumes, every one read, every one onto the note's own word. The engine
-     (crossrefs_engine.js addCrossRefMarkers) places the marker by this, and tools/find_hebrew_echoes.js asks by
-     it whether the note's own word shares its Hebrew root with the verse the note cites, so both read one rule.
-     glossList: each word's gloss as shown, lower-cased, hyphens as spaces. k, n: the note's place among the
-     verse's notes and how many there are (the last resort spreads unplaced notes along the verse). free(i):
-     whether word i can still take this note. byWordOnly: no last resort (the finder asks only where the note's
-     own word is). -> the word's index, or -1. */
   var PRINTED_TO_MODERN = { spake: 'spoke', hath: 'has', hast: 'have', doth: 'does', dost: 'do', art: 'are',
     wilt: 'will', shalt: 'shall', wast: 'were', didst: 'did', thou: 'you', thee: 'you', ye: 'you',
     thy: 'your', thine: 'your', mine: 'my', shew: 'show', shewed: 'showed', shewn: 'shown',
-    lord: 'adonai' };   // the gloss on יְהוָה and אֲדֹנָי is Adonai (2026-11); the print's notes.py forms() reads it the same way
-  /* a word of the gloss, not letters inside one: "an" is in "an epistle" and is not in "and he sent" */
+    lord: 'adonai' };
   function holdsWords(hay, needle) {
     var at = -1, edge = /[a-z0-9'\u2019]/;
     while ((at = hay.indexOf(needle, at + 1)) !== -1) {
@@ -413,20 +266,17 @@
     var searchText = String(text).toLowerCase().trim();
     var searchWords = searchText.split(/[\s-]+/);
     var searchStems = searchWords.map(simpleStem).filter(function (s) { return s.length >= 3; });
-    // 1. the gloss holds the note's word, as a word
     for (i = 0; i < N; i++) {
       if (!free(i)) continue;
       gl = glossList[i];
       if (!gl || gl.length < 2) continue;
       if (gl === searchText || holdsWords(gl, searchText)) return i;
     }
-    // 1b. or the note holds the gloss, as a word ("gall of bitterness" on "of bitterness")
     for (i = 0; i < N; i++) {
       if (!free(i)) continue;
       gl = glossList[i];
       if (gl && gl.length >= 3 && holdsWords(searchText, gl)) return i;
     }
-    // 2. a stem in common
     if (searchStems.length > 0) {
       for (i = 0; i < N; i++) {
         if (!free(i)) continue;
@@ -439,8 +289,6 @@
         if (hit) return i;
       }
     }
-    // 2b. the footnote quotes the printed word and the gloss line reads in modern English: "spake" is "spoke",
-    // "hath" is "has", "sorroweth" is "sorrows"
     var modernStems = [];
     searchWords.forEach(function (sw) {
       var mw = PRINTED_TO_MODERN[sw] || (/.{2}eth$/.test(sw) ? sw.slice(0, -3) : '');
@@ -451,15 +299,12 @@
       var gw3 = (glossList[i] || '').split(/[\s-]+/).map(simpleStem);
       if (modernStems.some(function (ms) { return gw3.indexOf(ms) !== -1; })) return i;
     }
-    // 2c. the letters alone, inside a longer word ("lasting" in "everlasting"). Last, because letters are the
-    // weakest sign: read first, they put "an" on "and he sent" and "ship" on "and they worshiped"
     for (i = 0; i < N; i++) {
       if (!free(i)) continue;
       gl = glossList[i];
       if (!gl || gl.length < 2) continue;
       if (gl.indexOf(searchText) !== -1 || (gl.length >= 3 && searchText.indexOf(gl) !== -1)) return i;
     }
-    // 3. by position, the note's place among the verse's notes
     if (byWordOnly) return -1;
     var idx = Math.min(Math.round(k / n * N), N - 1);
     for (var off = 0; off <= 3; off++) {

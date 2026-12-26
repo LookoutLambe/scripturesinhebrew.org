@@ -1,4 +1,3 @@
-// nt_verses/2co.js — 2 Corinthians verse data
 (function() {
 var _2co_ch1Verses = [
   { num:"א", words:[["פּוֹלוֹס","Paul"],["שְׁלוּחַ","an apostle of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["בִּרְצוֹן","by the will of"],["אֱלֹהִים","God"],["וְטִימוֹתִיּוֹס","and Timothy"],["אָחִינוּ","our brother"],["אֶל־קְהִלַּת","to the church of"],["אֱלֹהִים","God"],["אֲשֶׁר","which"],["בְּקוֹרִנְתּוֹס","in Corinth"],["עִם","with"],["כׇּל־הַקְּדֹשִׁים","all the saints"],["אֲשֶׁר","who"],["בְּכׇל־אֲכַיָּא","in all Achaia"],["׃",""]] },

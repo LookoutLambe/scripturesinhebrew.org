@@ -1,4 +1,3 @@
-// ot_verses/psa.js — Psalms verse data
 (function() {
 var psa_ch1Verses = [
   { num:"א", words:[["אַשְׁרֵי־הָאִישׁ","blessed is the man"],["אֲשֶׁר","who"],["לֹא","has not"],["הָלַךְ","walked"],["בַּעֲצַת","in the counsel of"],["רְשָׁעִים","the wicked"],["וּבְדֶרֶךְ","and in the path of"],["חַטָּאִים","sinners"],["לֹא","nor"],["עָמָד","stood"],["וּבְמוֹשַׁב","and in the seat of"],["לֵצִים","the scornful"],["לֹא","nor"],["יָשָׁב","sat"],["׃",""]] },

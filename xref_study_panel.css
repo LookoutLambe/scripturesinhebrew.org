@@ -1,4 +1,3 @@
-/* Tabbed Study panel (cross-refs + bookmarks + notes + more) — loaded with scripture volumes */
 
 
 .xref-study-tabs {
@@ -126,16 +125,8 @@ body.dark-mode .study-btn-row button {
   .xref-study-tab { min-width: 64px; font-size: 0.76em; padding: 7px 4px; }
 }
 
-/* Interlinear-only policy: referenced verses always render as Hebrew interlinear,
-   never as plain English text (site-wide kill switch for legacy render paths). */
 .xref-ref-english { display: none !important; }
 
-/* ── Panel chrome matches the rest of the site ──────────────────────────────
-   The header and tab row are chrome, like the top bar, the footer dock and the
-   nav drawer's search bar — navy with gold. They were reading as plain beige
-   because they inherited the parchment --bg meant for the reading surface.
-   The pane below stays parchment: the cross-references render as Hebrew
-   interlinear, which is designed against that background.                    */
 
 
 #xref-panel .xref-panel-header h3 { color: var(--here-chrome); }
@@ -149,11 +140,11 @@ body.dark-mode .study-btn-row button {
 .xref-study-tabs {
   background: var(--chrome);
   border-bottom: 1px solid color-mix(in srgb, var(--here-chrome) 28%, transparent);
-  gap: 8px;                 /* adjacent touch targets need 8px between them */
+  gap: 8px;
   padding: 8px 10px;
 }
 .xref-study-tab {
-  min-height: 44px;         /* iOS 44pt minimum */
+  min-height: 44px;
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--here-chrome) 50%, transparent);
   color: var(--here-chrome);
@@ -167,7 +158,6 @@ body.dark-mode .study-btn-row button {
 }
 
 
-/* Dark mode keeps the same relationship, one step deeper */
 body.dark-mode #xref-panel .xref-panel-header,
 body.dark-mode .xref-study-tabs {
   background: #0a0a0a;
@@ -184,5 +174,5 @@ body.dark-mode .xref-study-tab.active {
 }
 
 @media (pointer: coarse) {
-  .xref-study-tab { min-height: 48px; }   /* Android 48dp */
+  .xref-study-tab { min-height: 48px; }
 }

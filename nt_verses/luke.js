@@ -1,4 +1,3 @@
-// nt_verses/luke.js — Luke verse data
 (function() {
 var luke_ch1Verses = [
   { num:"א", words:[["אַחֲרֵי","after"],["אֲשֶׁר","that"],["רַבִּים","many"],["הוֹאִילוּ","have undertaken"],["לְחַבֵּר","to compose"],["סִפּוּר","an account of"],["הַמַּעֲשִׂים","the works"],["אֲשֶׁר","that"],["נֶאֶמְנוּ","were confirmed"],["בִשְׁלֵמוּת","in fullness"],["בְּתוֹכֵנוּ","among us"],["׃",""]] },

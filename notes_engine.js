@@ -1,8 +1,3 @@
-/* ══════════════════════════════════════════════════════
-   NOTES ENGINE — Per-verse notes backed by IndexedDB
-   - Stable key: data-verse-key ("Book|Chapter|Verse")
-   - iOS-ready: export/import JSON
-   ══════════════════════════════════════════════════════ */
 (function() {
   'use strict';
 
@@ -114,7 +109,7 @@
   }
 
   async function importAll(payload, opts) {
-    var mode = (opts && opts.mode) || 'merge'; // merge | replace
+    var mode = (opts && opts.mode) || 'merge';
     if (!payload || !payload.notes || !Array.isArray(payload.notes)) throw new Error('Invalid import payload');
     var db = await openDb();
     try {

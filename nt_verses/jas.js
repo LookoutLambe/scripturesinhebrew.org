@@ -1,4 +1,3 @@
-// nt_verses/jas.js — James verse data
 (function() {
 var jas_ch1Verses = [
   { num:"א", words:[["יַעֲקֹב","James"],["עֶבֶד","a servant of"],["אֱלֹהִים","God"],["וְהָאָדוֹן","and the Lord"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["שֹׁאֵל","greets"],["לִשְׁלוֹם",""],["שְׁנֵים־עָשָׂר","the twelve"],["הַשְּׁבָטִים","the tribes"],["אֲשֶׁר","which"],["נָפֹצוּ","are scattered"],["׃",""]] },

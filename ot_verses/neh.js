@@ -1,4 +1,3 @@
-// ot_verses/neh.js — Nehemiah verse data
 (function() {
 var neh_ch1Verses = [
   { num:"א", words:[["דִּבְרֵי","the words of"],["נְחֶמְיָה","Nehemiah"],["בֶּן־חֲכַלְיָה","the son of Hachaliah"],["וַיְהִי","it came to pass"],["בְחֹדֶשׁ־כִּסְלֵו","in the month Chisleu"],["שְׁנַת","in the year"],["עֶשְׂרִים","twenty"],["וַאֲנִי","and I"],["הָיִיתִי","was"],["בְּשׁוּשַׁן","in Shushan"],["הַבִּירָה","the citadel"],["׃",""]] },

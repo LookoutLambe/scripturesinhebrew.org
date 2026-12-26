@@ -1,4 +1,3 @@
-// ot_verses/num.js — Numbers verse data
 (function() {
 var num_ch1Verses = [
   { num:"א", words:[["וַיְדַבֵּר","and spoke"],["יְהוָה","the LORD"],["אֶל־מֹשֶׁה","to Moses"],["בְּמִדְבַּר","in the wilderness of"],["סִינַי","Sinai"],["בְּאֹהֶל","in the tent of"],["מוֹעֵד","meeting"],["בְּאֶחָד","on the first"],["לַחֹדֶשׁ","of the month"],["הַשֵּׁנִי","second"],["בַּשָּׁנָה","in the year"],["הַשֵּׁנִית","second"],["לְצֵאתָם","after they came out"],["מֵאֶרֶץ","out of the land of"],["מִצְרַיִם","Egypt"],["לֵאמֹר","saying"],["׃",""]] },

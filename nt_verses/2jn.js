@@ -1,4 +1,3 @@
-// nt_verses/2jn.js — 2 John verse data
 (function() {
 var _2jn_ch1Verses = [
   { num:"א", words:[["הַזָּקֵן","the elder"],["אֶל־הַגְּבִירָה","to the lady"],["הַבְּחִירָה","the chosen"],["וְאֶל־בָּנֶיהָ","and to her children"],["אֲשֶׁר","whom"],["אֲנִי","I"],["אֹהֵב","love"],["אֹתָם","them"],["בֶּאֱמֶת","in truth"],["וְלֹא־אֲנִי","and not I"],["לְבַדִּי","alone"],["כִּי","but"],["אִם־גַּם","rather also"],["כׇּל־אֲשֶׁר","all who"],["יָדְעוּ","have known"],["אֶת־הָאֱמֶת","the truth"],["׃",""]] },

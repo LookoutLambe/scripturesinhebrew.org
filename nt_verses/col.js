@@ -1,4 +1,3 @@
-// nt_verses/col.js — Colossians verse data
 (function() {
 var col_ch1Verses = [
   { num:"א", words:[["פּוֹלוֹס","Paul"],["שְׁלוּחַ","an apostle of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["בִּרְצוֹן","by the will of"],["אֱלֹהִים","God"],["וְטִימוֹתִיּוֹס","and Timotheus"],["אָחִינוּ","our brother"],["׃",""]] },

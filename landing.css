@@ -1,53 +1,16 @@
-/* THE LANDING'S SHARED STYLES: the type scale, the title plate (the mark, the
-   name, the headline, the lede), the app-store row, the follow link and the
-   shelf of book covers with their Start/Continue reading links. ONE owner for
-   both landings (his word 2026-12-07 about the Hebrew landing: "if youre going
-   to have the links it needs the same logo the same book decks but in hebrew"):
-   index.html and he.html load this file; neither page restyles these in its
-   own <style>. Moved here word for word from index.html's <style>, in the
-   order they stood there; the computed style of every element on index.html
-   was compared before and after the move (light, dark, desktop, phone). The
-   primary button (.landing-start) lives in reader.css. */
 
-/* THE HUB'S TYPE SCALE. One face, so the hierarchy is carried by size
-   alone, and it was carried by twenty-six sizes on this page at phone
-   width (2026-10-02): 15, 15.2, 16, 16.3, 16.7, 16.8 px sitting side by side
-   read as six slightly different mistakes, not as levels. Every type size on
-   the hub names one of these steps. Hebrew set inline with English at the
-   same step reads small in David Libre, so it takes the one optical
-   correction, --hub-body-he, instead of a private size of its own. */
 :root {
-  --hub-display:  clamp(2.4rem, 7vw, 3.5rem);    /* the Hebrew name */
-  --hub-headline: clamp(1.45rem, 4.4vw, 2.05rem);/* the English headline under it, the h1 */
-  --hub-section:  clamp(1.35rem, 3.6vw, 1.75rem);/* always under the h1. EVERY section heading of the hub: Read a verse, Search, How it works, To the Reader, Questions (they were five sizes until 2026-12-11) */
-  --hub-specimen: clamp(1.9rem, 5.4vw, 2.7rem);  /* the specimen, at reading size */
-  --hub-heading:  clamp(1.15rem, 2.8vw, 1.45rem);/* the English title line, the signature line */
-  --hub-body:     1.05rem;                       /* prose, the shelf line, search, buttons, cover titles */
-  --hub-body-he:  calc(var(--hub-body) * 1.12);  /* Hebrew inline at the body step */
-  --hub-small:    0.9rem;                        /* labels, glosses, notes, continue links */
-  --hub-micro:    0.8rem;                        /* transliteration, references, hints, imprints */
+  --hub-display:  clamp(2.4rem, 7vw, 3.5rem);
+  --hub-headline: clamp(1.45rem, 4.4vw, 2.05rem);
+  --hub-section:  clamp(1.35rem, 3.6vw, 1.75rem);
+  --hub-specimen: clamp(1.9rem, 5.4vw, 2.7rem);
+  --hub-heading:  clamp(1.15rem, 2.8vw, 1.45rem);
+  --hub-body:     1.05rem;
+  --hub-body-he:  calc(var(--hub-body) * 1.12);
+  --hub-small:    0.9rem;
+  --hub-micro:    0.8rem;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════
-   THE TITLE PAGE.
-
-   This is not a landing page about a book; it is the book's own title page.
-   The plate and the specimen are CENTRED, which is what a title page has
-   always done — the tell of a generated page was never a centred title, it
-   was centring EVERYTHING, body prose included, until nothing had a reading
-   edge. So the display centres and the prose below sets left, at a measure
-   you can actually read.
-
-   Three things were removed rather than restyled, each a documented tell of
-   a generated page: a rounded navy badge that said the title a third time
-   (the "eyebrow pill"), a ✦✦✦ rule that encoded nothing, and the centring
-   of every element on the page. What is left is the specimen.
-   ═══════════════════════════════════════════════════════════════════════ */
-/* THE PARTNER NOTICE: one line across the top of the two landings, under the bar (2026-12-16). It shows itself
-   until the date in its data-until and only on the website; the mark gives up the strip's height (--note-h) so
-   the first covers stay where they were on a short screen. It is the first thing in .page, which clears the bar
-   with 8px to spare; the shadow, clipped to the strip's own height, carries its colour to both edges of the
-   window without widening the page. */
 .partner-note {
   margin: -8px 0 0;
   background: var(--paper-2);
@@ -62,56 +25,24 @@
 .partner-note a { display: inline-block; padding: 11px 2px; color: var(--ink); font-weight: 700; text-decoration-color: var(--accent-deep); text-underline-offset: 3px; }
 html.sw-partner-note { --note-h: 46px; }
 
-/* THE WORDS STRETCH WITH THE BROWSER (his word 2026-12-12: "remember the words should be able to stretch
-   with the length of the webbrowser right now its just centered"; the same ruling as 2026-09-02 "compress
-   or span out like the scriptures", 2026-10-08 "all of it should expand" and 2026-10-28 "open the width of
-   the computer"). CENTRED means the plate's alignment, the mark on top, the name under it; it never meant a
-   narrow column. So nothing here carries a max-width: the plate, the headline and the page's sentences are
-   as wide as the window, and a sentence that fits on one line stands on one line. Never put a reading
-   measure back on this page. */
 .landing-header {
   margin: 0 auto 0;
   padding: 18px 0 22px;
   position: relative;
   isolation: isolate;
 }
-/* JERUSALEM STONE behind the mark and the name (his choice 2026-12-17, "E", of six backgrounds shown): a warm
-   limestone, mottled as the city's stone is, a soft light behind the mark, and a grain the eye feels more than
-   sees, the window's full width. Both textures are SVG noise drawn in the page, no picture to download. The dark
-   theme keeps its own night: the stone is a daylight thing. */
 .landing-header::before {
   content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
-  /* 2026-12-18: the stone gave way to the site's one ground, the cool grey of the reading page (his word: "that cool
-     grey needs to go to the landing page too you cant have two separate kinds of color schemes"); a soft light
-     still stands behind the mark */
   background-color: var(--paper);
   background-image: radial-gradient(50% 60% at 50% 25%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 75%);
 }
 body.dark-mode .landing-header::before { background: none; }
-/* the stone's edge is the divide: the area right under it draws no line of its own */
 :is(#panel-landing, .page) .landing-header + .hub-area { border-top: 0; }
 .lh-plate {
   text-align: center;
   direction: ltr;
   padding-bottom: 4px;
 }
-/* The site mark above the title: two scrolls opening into one book, the
-   mountains, the tower, the day star. Since 2026-12-11 it is his picture of
-   the mark in hammered gold and blue enamel, on its own clear ground, so it
-   has no square on the page (2026-12-07: "No square on the page") and stands
-   on every theme's paper as it is. tools/build_mark_icons.py writes it as
-   icons/page-mark.webp and puts an <img> of it between the MARK-SVG markers
-   (since 2026-12-12; it was a data: URI inside the page, downloaded again
-   with every visit). Never edit that markup by hand. */
-/* THE MARK FOLLOWS THE WINDOW'S WIDTH (2026-12-18, his word: "i want it to shrink when the pane is skinner but
-   bigger when its wider"). It is 126px on a 390px phone, 170 at 768, 230 at 1280, 305 at 1920 and 360 at the
-   most, and it only ever grows as the window widens.
-   The rule this replaces (2026-12-12) sized the mark to leave the first row of covers on the first screen: the
-   screen's height less the rest of the plate less one cover. A cover grows with the window, so the mark SHRANK
-   as the window widened (230px at 1280, 176 at 1700, 120 at 2000, measured at 900 high). And since the verse
-   band went in between the plate and the covers (2026-12-17) the covers are not on the first screen at any
-   size, so that rule kept nothing. What is kept of it: on a short window the mark is no taller than about a
-   third of the screen (svh: the height with the browser's bars showing, so nothing jumps as they fold). */
 .landing-mark {
   --mark-min: 120px;
   width: clamp(120px, calc(80px + 11.7vw), 360px);
@@ -121,11 +52,6 @@ body.dark-mode .landing-header::before { background: none; }
 }
 @media (max-width: 600px) { .landing-mark { --mark-min: 84px; } }
 .landing-mark svg, .landing-mark img { display: block; width: 100%; height: auto; }
-/* THE ™ ON THE LOGO (his word 2026-12-20, "do that instead": on the logo itself, not after the name). A logo with no
-   words takes its ™ at the upper right corner, small, beside the top knob of the right-hand scroll (the knob's tip is
-   at 89.5% across and 21.8% down page-mark.webp; the drawing ends at 97.6%). It scales with the mark, never below
-   fine print. The ™ needs no filing (the USPTO filing, serial 50280374, is the logo with its two lines of words);
-   the ® waits for a registration. The aria-label of the mark is its name, so the ™ adds nothing to a screen reader. */
 .landing-mark { position: relative; container-type: inline-size; }
 .landing-mark::after {
   content: "\2122";
@@ -137,14 +63,6 @@ body.dark-mode .landing-header::before { background: none; }
   line-height: 1;
   color: var(--ink);
 }
-/* THE NAME, THE CLAIM, THE WAY IN (design audit, 2026-10-27). The first
-   screen used to carry the name in Hebrew, "The Holy Scriptures" and
-   "Interlinear Edition": a visitor learned neither that this is Hebrew nor
-   what to do, and the page's two largest things sent them to the app
-   stores. Now: the one name (ספר מורמון, Scriptures in Hebrew in the
-   bar), an English headline that says what the site is (the h1, the page's
-   strongest on-page signal), one sentence, and one button that opens the
-   book here. The store links follow, smaller. */
 .landing-name {
   font-family: 'David Libre', serif;
   font-size: var(--hub-display);
@@ -167,26 +85,11 @@ body.dark-mode .landing-header::before { background: none; }
 }
 .landing-or { margin: 14px auto 20px; font-size: var(--hub-small); text-align: center; }
 .landing-or a { color: var(--accent-deep); text-underline-offset: 3px; position: relative; }
-/* A FINGER TALL (2026-12-12): the link is one line of small type, 14px high, under the page's main button.
-   Its touch area reaches 15px above and below the words; nothing on the page moves or looks different. */
 .landing-or a::after { content: ""; position: absolute; inset: -15px -12px; }
 [dir="rtl"] .landing-header { margin-bottom: 20px; }
 [dir="rtl"] .landing-start { direction: rtl; }
-/* THE PAGE'S OWN WORDS AND ITS BUTTON, under the books since 2026-12-12 (his word: "cards first"): until
-   then they stood in the title plate, above the covers. Centred like the plate, as wide as the window. */
 .landing-intro { text-align: center; direction: ltr; margin: 24px auto var(--area-gap); padding: 0 8px; }
 
-/* ONE DIVIDER FOR THE WHOLE PAGE (2026-12-12). His words: "the dividers to the different areas theres some some
-   are full length others are not... nothing is consistent some are missing". Measured that day, the home page
-   had lines in four colours and five lengths (1377, 1345, 900 and two of 200 px under headings), and seven
-   places between areas with none. Now every area of a landing page carries the class hub-area, and this is
-   the only rule that draws a line between areas or sets the space above and below one:
-     the same hairline, the page's full width, the same gap over it and under it.
-   An area never has a max-width of its own (a picture row that must stay narrow caps an inner element), so
-   the line always runs the full width. An area that needs a different gap sets --area-top or --area-bottom
-   and nothing else; it never writes its own margin, padding-top/bottom or border.
-   :is() takes the weight of the id, on he.html too (which has no #panel-landing), so no area's older rule,
-   in any file or media query, can outweigh this one. */
 :root { --area-gap: 36px; }
 @media (max-width: 600px) { :root { --area-gap: 30px; } }
 :is(#panel-landing, .page) .hub-area {
@@ -198,19 +101,12 @@ body.dark-mode .landing-header::before { background: none; }
   border-top: 1px solid color-mix(in srgb, var(--accent-deep, var(--here)) 28%, transparent);
   border-bottom: 0;
 }
-/* The covers are not an area (they stand under the title plate with no line between), so they leave the
-   same gap over the first line themselves. */
 :is(#panel-landing, .page) #volumes.card-grid { margin-bottom: var(--area-gap); }
-/* THE DOWNLOADS UNDER THE PLATE stand close to it and to the covers (2026-12-19). With today's verse under the
-   books again (index.html), the plate, the two buttons and the top of the first covers share the first screen of
-   a laptop and a phone: 57% of a visit's attention is on that screen (the layout research, reports/ in his
-   folder). The area keeps its line; only its gaps are smaller (the one-divider rule's --area-top/--area-bottom). */
 .landing-header + .landing-apps { --area-top: 16px; --area-bottom: 14px; }
 .landing-header + .landing-apps .landing-app-store { margin-top: 4px; margin-bottom: 0; }
 [dir="rtl"] .landing-intro { direction: rtl; }
 .landing-purpose { font-size: calc(var(--hub-body) * 1.15); line-height: 1.5; color: var(--ink); margin: 0 auto 10px; text-wrap: balance; }
 .landing-lede.landing-books { margin-bottom: 10px; text-wrap: balance; }
-/* the plate's last sentence: the covers follow it (the button it used to stand over is lower, 2026-12-12) */
 .lh-text > .landing-lede:last-child { margin-bottom: 8px; }
 .landing-lede {
   direction: ltr;
@@ -220,18 +116,8 @@ body.dark-mode .landing-header::before { background: none; }
   margin: 0 auto 20px;
   text-wrap: pretty;
 }
-/* The primary button (.landing-start) is styled in reader.css, the one
-   home it shares with every volume's Start/Continue reading button. */
 
 .landing-app-store, .landing-app-more {
-  /* Under the button and above the books, where a reader arriving on a
-     phone sees it without scrolling (user, 2026-10-02: "I need the download
-     the app towards the top"). The App Store, and Google Play since Google
-     granted production access (2026-10-03). Since the design audit of
-     2026-10-27 they are the second action, not the first: the website's
-     own door is the button above, and these say where else it can be read.
-     .landing-app-more is the other apps (the Bible, Spanish and Samoan apps) under the covers: the same layout, its own
-     class, because .landing-app-store is hidden inside the apps and these show in the iPhone app (2026-12-19). */
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -250,12 +136,8 @@ html.sw-in-app .landing-app-store { display: none; }
   color: var(--ink);
   text-wrap: balance;
 }
-.landing-app-store-cap b { font-weight: 700; white-space: nowrap; }  /* an app's name never breaks */
+.landing-app-store-cap b { font-weight: 700; white-space: nowrap; }
 .landing-app-store-cap .lac-ask { display: block; }
-/* The store badges themselves are store_badges.css, the one owner for every page that offers an app. */
-/* The other apps (2026-12-07): the Bible app, then the Spanish and Samoan ones, each row its own caption and
-   buttons, a gap above so the apps read as separate apps. The captions name the apps, so they are in the full ink (his word: small grey is hard
-   to read), the name in bold. */
 .landing-app-bible {
   flex-basis: 100%;
   display: flex;
@@ -264,12 +146,6 @@ html.sw-in-app .landing-app-store { display: none; }
   gap: 10px 12px;
   margin-top: 14px;
 }
-/* The follow link under the store buttons: a quiet text link in the footer's
-   link colour, not a third button competing with the two downloads. */
-/* No negative margin to tuck it under the store links: the iPhone app hides
-   those, and the pull put the link inside the Continue reading button (user,
-   2026-10-28: "the facebook follow is leaking into the continue read button").
-   The store links keep a small foot instead. */
 .landing-follow {
   text-align: center;
   margin: 14px 0 14px;
@@ -280,8 +156,6 @@ html.sw-in-app .landing-app-store { display: none; }
   align-items: center;
   gap: 8px;
   padding: 10px 8px;
-  /* Facebook's own blue, the mark in its brand colour (the user: "shouldnt
-     that be blue?"); the text a shade deeper so it reads on the paper. */
   color: #0A5BD3;
   font-weight: 600;
   text-decoration: none;
@@ -298,9 +172,6 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
   direction: rtl;
 }
 
-/* ========== CARD GRID ========== */
-/* Links into the page (the volumes, To the Reader and its sections, the
-   Questions) land below the fixed bar, not under it. */
 #volumes, #front-title, #to-the-reader, .tr-sec { scroll-margin-top: calc(var(--sw-chrome-h, 56px) + 16px); }
 .card-grid {
   display: grid;
@@ -310,19 +181,14 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
   margin: 0 auto;
   padding: 0 8px;
 }
-/* Second row (DC / PGP / JST) uses the same 3-column tracks */
 @media (min-width: 601px) {
   .card-grid {
     grid-template-columns: repeat(3, 1fr);
   }
 }
-/* The three Root Concordances after the six (2026-12-16; one until then): a row of their own, three to a row like the
-   volumes above them; on a phone two and the third centred under them */
 @media (max-width: 600px) {
   .scripture-card.conc:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 8px); }
 }
-/* Wide screens: the six volumes in one row, spanning like a verse, and the three concordances centred under them
-   (twelve half-covers across, a cover on two) */
 @media (min-width: 1200px) {
   .card-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -331,7 +197,6 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
   .scripture-card[data-vol="conc"] { grid-column: 4 / span 2; }
 }
 
-/* ========== SCRIPTURE CARD ========== */
 .scripture-card {
   display: flex;
   flex-direction: column;
@@ -348,9 +213,6 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
   color: inherit;
   text-decoration: none;
   width: 100%;
-  /* Square since the design audit (2026-10-27): the 3:4 book tiles took a
-     phone screen and a half for six names. One rule between the two
-     scripts, and the name is said once, on the tile. */
   aspect-ratio: 1 / 1;
   border-radius: 4px;
   display: flex;
@@ -372,7 +234,6 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
   box-shadow: 0 8px 28px rgba(0,0,0,0.25), 0 2px 8px rgba(0,0,0,0.12);
 }
 
-/* Volume tiles — unified medium blue (matches Interlinear badge) */
 .card-cover.ot,
 .card-cover.nt,
 .card-cover.bom,
@@ -380,11 +241,6 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
 .card-cover.pgp,
 .card-cover.jst,
 .card-cover.conc {
-  /* Was a blue three-stop gradient (--volume-card-blue-top/mid/deep) whose
-     definitions were deleted when blue was ruled out — the whole background
-     shorthand silently failed on the undefined vars, so every volume tile
-     rendered as an invisible box with white text on white. Chrome tones,
-     same three-stop structure. */
   background: linear-gradient(
     170deg,
     var(--chrome-2) 0%,
@@ -395,14 +251,9 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
 }
 
 
-/* No uppercasing. Hebrew has no capitals, so a Latin caps treatment beside
-   תנ״ך leaves one script shouting and the other structurally unable to
-   answer — the same mismatch the title badge had. Size and weight carry it. */
 .card-cover-title {
   font-family: 'David Libre', serif;
   font-size: var(--hub-body);
-  /* No forced line breaks: "The / Book of / Mormon" was three lines on a
-     160px phone cover. Balanced, it sets in two wherever two fit. */
   text-wrap: balance;
   font-weight: 600;
   color: #ffffff;
@@ -430,14 +281,11 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
   margin-top: 4px;
   text-align: center;
 }
-/* the concordances' longer names on a phone's cover: a step smaller, so "Pearl of Great Price" stands on one line in both scripts */
 @media (max-width: 600px) {
   .card-cover.conc { padding: 10px 4px; }
   .card-cover.conc .card-cover-hebrew { font-size: 1rem; }
   .card-cover.conc .card-cover-title { font-size: var(--hub-small); }
 }
-/* iPhone touch polish: no gray tap flash on the hub's tappable chrome,
-   pressed states instead (hover does not exist on touch) */
 .scripture-card, .card-continue, .gs-result-link, #gs-filter,
 .global-search-input, .landing-app-store a, .landing-app-more a {
   -webkit-tap-highlight-color: transparent;
@@ -452,23 +300,9 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
   padding: 8px 10px;
   font-family: 'David Libre', serif;
   font-size: var(--hub-body);
-  border-radius: 6px;  /* its colours: index.html, GLOBAL SEARCH, with the field's */
+  border-radius: 6px;
 }
 
-/* Per-volume Continue-reading button under each card — same yellow as the
-   old landing bar */
-/* Filled with --accent (deep green on paper, brightens to mint in dark
-   mode) and paired with --header-bg (always dark chrome) as text — correct
-   in dark mode by luck (mint bg wants dark text), wrong in light mode
-   (dark-on-deep-green, 2.35:1). --on-accent flips with the same rule the
-   background does, so it is right in both. The hover/active fill used to be
-   --accent-light — always bright mint, and this card sits on PAPER, so it
-   flashed the chrome tone onto a paper surface. It is --accent-hover now,
-   derived from --accent, so the text stays --on-accent in both states. */
-/* A quiet link, not a sixth gold button. Filled and bordered, these six
-   carried the same visual weight as the six covers above them, so the shelf
-   read as twelve competing objects instead of six books you can resume.
-   Padding keeps the touch target at 44px. */
 .card-continue {
   display: block;
   margin: 8px auto 0;
@@ -508,10 +342,7 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
 }
 .card-continue .cc-ref { font-weight: 700; white-space: nowrap; }
 
-/* phone widths (from index.html's RESPONSIVE block) */
 @media (max-width: 600px) {
-  /* The button, not a card: the old card padding here squeezed it until the
-     Apple mark wrapped onto a line of its own above the label. */
   .landing-app-store-he { font-size: 1.35rem; }
   .card-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -526,20 +357,11 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
   .scripture-card.conc:last-child { width: calc(50% - 6px); }
 }
 
-/* THE HEBREW LANDING (he.html, inside <div dir="rtl">): the same plate, read
-   right to left. The English landing sets its plate ltr around the one
-   Hebrew line; the Hebrew one turns that round. The covers' grid follows
-   the direction by itself (the first cover on the right). */
 [dir="rtl"] .lh-plate,
 [dir="rtl"] .landing-headline,
 [dir="rtl"] .landing-lede { direction: rtl; }
 
 
-/* ═══ THE SHELF IS A SHELF OF BOOKS (2026-12-17) ═══════════════════════════
-   His word: "i want the website to look spectacular", then yes to the design: each volume is its own leather
-   book (images/covers/, drawn by Local BOM Masters/generator/leather_cover, books w_*), its English name under it.
-   A Hebrew book's spine is on its right, so the light catches that edge. Three across on a phone (two made the
-   shelf five screens long), six across on a computer as before; the three concordances a step smaller. */
 .card-cover.cov {
   aspect-ratio: 2 / 3;
   padding: 0;
@@ -574,12 +396,6 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
   .card-continue { font-size: var(--hub-micro); padding: 8px 2px; }
 }
 
-/* ═══ THE HOME PAGE IN BANDS (2026-12-17) ════════════════════════════════
-   Under the shelf the page had thirteen areas, each the same weight and each under the same hairline. Now
-   they stand in five bands, paper and a deeper paper in turn, each the window's full width: try it (search,
-   read a verse); how it reads and works, and the way in; readers' words; about this edition (To the Reader and
-   the English edition, the Questions beside them on a wide screen); and more (the other apps, Facebook, the
-   Egyptian). Inside a band the areas keep their order and lose their lines; the band's colour does that work. */
 .hub-band { position: relative; isolation: isolate; padding: clamp(44px, 6vw, 84px) 0; }
 .hub-band::before {
   content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
@@ -596,18 +412,14 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
   .hub-band.about > .about-side { margin-top: 0; position: sticky; top: calc(var(--sw-chrome-h, 56px) + 24px); }
   .hub-band.about .about-main > * + * { margin-top: 48px; }
 }
-/* the specimen opens its band at display size: the one verse that shows what every page of the site looks like */
 .hub-band .landing-lis .lis-hw { font-size: clamp(2.2rem, 5.5vw, 3.6rem); }
 .hub-band .landing-lis .lis-tl { font-size: var(--hub-small); }
 .hub-band .landing-lis .lis-gl { font-size: var(--hub-body); }
-/* he.html's words about the site, in their band: two columns on a wide screen (wide = columns, not long lines),
-   the headings at the hub's heading step */
 .hub-band .he-page h2 { font-size: var(--hub-heading); break-after: avoid; }
 @media (min-width: 1100px) {
   .hub-band .he-page { columns: 2; column-gap: clamp(40px, 5vw, 80px); }
   .hub-band .he-page > p, .hub-band .he-page > h2 { break-inside: avoid; }
   .hub-band .he-page > .he-only { column-span: all; margin-bottom: 18px; }
 }
-/* the second link under a volume's cover: its title page and chapter list (2026-12-17), quieter than the first */
 .card-continue.card-chapters { margin-top: 0; padding-top: 2px; font-weight: 400; color: var(--ink-light); }
 .card-continue.card-chapters:hover { color: var(--accent-deep, var(--here)); }

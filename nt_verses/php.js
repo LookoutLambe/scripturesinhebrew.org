@@ -1,4 +1,3 @@
-// nt_verses/php.js — Philippians verse data
 (function() {
 var php_ch1Verses = [
   { num:"א", words:[["פּוֹלוֹס","Paul"],["וְטִימוֹתִיּוֹס","and Timotheus"],["עַבְדֵי","the servants of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["אֶל־כׇּל־הַקְּדוֹשִׁים","to all the saints"],["בַּמָּשִׁיחַ","in the Messiah"],["יֵשׁוּעַ","Jesus"],["אֲשֶׁר","who"],["בְּפִילִפִּי","in Philippi"],["עִם־הַפְּקִידִים","with the overseers"],["וְהַשַּׁמָּשִׁים","and the deacons"],["׃",""]] },

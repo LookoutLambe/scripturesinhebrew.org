@@ -1,4 +1,3 @@
-// nt_verses/2pe.js — 2 Peter verse data
 (function() {
 var _2pe_ch1Verses = [
   { num:"א", words:[["שִׁמְעוֹן","Simon"],["פֶּטְרוֹס","Peter"],["עֶבֶד","a servant of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["וּשְׁלוּחוֹ","and his apostle"],["אֶל־אֲשֶׁר","to those who"],["הִשִּׂיגוּ","have obtained"],["אֱמוּנָה","faith"],["יְקָרָה","precious"],["כָמוֹנוּ","like us"],["בְּצִדְקַת","by the righteousness of"],["אֱלֹהִים","God"],["וּמוֹשִׁיעֵנוּ","and our Savior"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["׃",""]] },

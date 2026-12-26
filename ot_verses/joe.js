@@ -1,4 +1,3 @@
-// ot_verses/joe.js — Joel verse data
 (function() {
 var joe_ch1Verses = [
   { num:"א", words:[["דְּבַר־יְהוָה","the word of the LORD"],["אֲשֶׁר","which"],["הָיָה","was"],["אֶל־יוֹאֵל","to Joel"],["בֶּן־פְּתוּאֵל","son of Pethuel"],["׃",""]] },

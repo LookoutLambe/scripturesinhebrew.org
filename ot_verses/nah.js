@@ -1,4 +1,3 @@
-// ot_verses/nah.js — Nahum verse data
 (function() {
 var nah_ch1Verses = [
   { num:"א", words:[["מַשָּׂא","the burden of"],["נִינְוֵה","Nineveh"],["סֵפֶר","the book of"],["חֲזוֹן","the vision of"],["נַחוּם","Nahum"],["הָאֶלְקֹשִׁי","the Elkoshite"],["׃",""]] },

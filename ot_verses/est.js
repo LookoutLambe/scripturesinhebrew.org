@@ -1,4 +1,3 @@
-// ot_verses/est.js — Esther verse data
 (function() {
 var est_ch1Verses = [
   { num:"א", words:[["וַיְהִי","it came to pass"],["בִּימֵי","in the days of"],["אֲחַשְׁוֵרוֹשׁ","Ahasuerus"],["הוּא","that is"],["אֲחַשְׁוֵרוֹשׁ","Ahasuerus"],["הַמֹּלֵךְ","who reigned"],["מֵהֹדּוּ","from India"],["וְעַד־כּוּשׁ","even to Cush"],["שֶׁבַע","seven"],["וְעֶשְׂרִים","and twenty"],["וּמֵאָה","and a hundred"],["מְדִינָה","provinces"],["׃",""]] },

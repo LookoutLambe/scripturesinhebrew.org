@@ -1,8 +1,8 @@
 (function () {
-  if (window.speechSynthesis) return;                 // iOS: leave it alone
+  if (window.speechSynthesis) return;
   var port = window.webkit && window.webkit.messageHandlers
              && window.webkit.messageHandlers.swSpeech;
-  if (!port) return;                                  // no bridge: no control
+  if (!port) return;
 
   var seq = 0, live = Object.create(null);
 
@@ -14,8 +14,6 @@
     this.onstart = null;
   }
 
-  /* One entry, because that is what the page asks of getVoices(): a
-     Hebrew voice to exist. The native side does the real picking. */
   var VOICES = [{ name: 'Carmit', lang: 'he-IL',
                   localService: true, default: true, voiceURI: 'he-IL' }];
 
@@ -43,8 +41,6 @@
     addEventListener: function () {}, removeEventListener: function () {}
   };
 
-  /* Native calls this. A boundary for an utterance already cancelled is
-     dropped, so a stale word never lights up in the next chapter. */
   window.__swSpeechEvent = function (id, type, charIndex) {
     var u = live[id];
     if (!u) return;

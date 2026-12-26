@@ -1,4 +1,3 @@
-// nt_verses/eph.js — Ephesians verse data
 (function() {
 var eph_ch1Verses = [
   { num:"א", words:[["פּוֹלוֹס","Paul"],["שְׁלוּחַ","an apostle of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["בִּרְצוֹן","by the will of"],["אֱלֹהִים","God"],["אֶל־הַקְּדוֹשִׁים","to the saints"],["אֲשֶׁר","who are"],["בְּאֶפְסוֹס","in Ephesus"],["וְאֶל־הַנֶּאֱמָנִים","and to the faithful"],["בַּמָּשִׁיחַ","in the Messiah"],["יֵשׁוּעַ","Jesus"],["׃",""]] },

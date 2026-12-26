@@ -1,4 +1,3 @@
-// ot_verses/jos.js — Joshua verse data
 (function() {
 var jos_ch1Verses = [
   { num:"א", words:[["וַיְהִי","it came to pass"],["אַחֲרֵי","after"],["מוֹת","the death of"],["מֹשֶׁה","Moses"],["עֶבֶד","the servant of"],["יְהוָה","the LORD"],["וַיֹּאמֶר","and said"],["יְהוָה","the LORD"],["אֶל־יְהוֹשֻׁעַ","to Joshua"],["בִּן־נוּן","the son of Nun"],["מְשָׁרֵת","the minister of"],["מֹשֶׁה","Moses"],["לֵאמֹר","saying"],["׃",""]] },

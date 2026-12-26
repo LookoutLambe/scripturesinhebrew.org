@@ -1,4 +1,3 @@
-// nt_verses/john.js — John verse data
 (function() {
 var john_ch1Verses = [
   { num:"א", words:[["בְּרֵאשִׁית","in the beginning"],["הָיָה","was"],["הַדָּבָר","the Word"],["וְהַדָּבָר","and the Word"],["הָיָה","was"],["אֵת","with"],["הָאֱלֹהִים","God"],["וֵאלֹהִים","and God"],["הָיָה","was"],["הַדָּבָר","the Word"],["׃",""]] },

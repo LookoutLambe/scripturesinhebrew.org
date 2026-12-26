@@ -1,4 +1,3 @@
-// ot_verses/jon.js — Jonah verse data
 (function() {
 var jon_ch1Verses = [
   { num:"א", words:[["וַיְהִי","and came"],["דְּבַר־יְהוָה","the word of the LORD"],["אֶל־יוֹנָה","to Jonah"],["בֶן־אֲמִתַּי","son of Amittai"],["לֵאמֹר","saying"],["׃",""]] },

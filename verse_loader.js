@@ -1,20 +1,3 @@
-/**
- * verse_loader.js — one verse-loading and interlinear layer for every volume.
- *
- * bom.html and crossrefs_engine.js each grew their own copy of this, and they
- * diverged: bom's book map listed 71 books and omitted the Book of Mormon's own,
- * while the engine's getExternalVerseHtml was a stub returning ''. Fixes landed
- * in one and not the other, which is how a root's verses rendered on five pages
- * and silently vanished on the sixth.
- *
- * The map below is the engine's — 87 books, a strict superset, Book of Mormon
- * and D&C included. Capture is scoped to this file's own loads: renderVerseSet
- * is shimmed only while a file it requested is executing, so a host page's own
- * rendering pipeline is never intercepted.
- *
- *   SWVerses.get(book, chapter, verse, cb)  -> cb(words|null)
- *   SWVerses.interlinearHtml(words)         -> Hebrew-over-gloss markup
- */
 (function() {
   'use strict';
 
@@ -158,8 +141,8 @@
 
   window._extVerseRegistry = window._extVerseRegistry || {};
   var registry = window._extVerseRegistry;
-  var loaded = {};            // url -> true | 'pending'
-  var waiting = {};           // url -> [cb]
+  var loaded = {};
+  var waiting = {};
   var prefixToBook = {};
   for (var bn in BOOKS) {
     var pfx = BOOKS[bn].chPfx;
@@ -186,12 +169,8 @@
     return basePath() + info.dir + '/' + info.file + '.js';
   }
 
-  // Capture is active only while a file this module requested is executing.
   var capturing = 0;
   var hostRVS = null, hostRW = null;
-  // The book whose file is currently being fetched. Container ids are ambiguous:
-  // 1 Nephi has an empty chapter prefix, so "ch3-verses" would otherwise be
-  // credited to it no matter which book's file produced it.
   var loadingBook = null;
   function beginCapture() {
     if (capturing++ > 0) return;
@@ -214,11 +193,6 @@
           registry[book + '|' + chapter + '|' + (i + 1)] = verses[i].words;
         }
       }
-      // ALWAYS hand it on. Loading is asynchronous, so the page may be
-      // rendering its own chapter while one of ours is in flight — swallowing
-      // it here left the reader blank, intermittently in a browser and every
-      // time in the bundled app. If the container is not on the page the
-      // host's renderer simply finds nothing, so delegating is safe.
       if (typeof hostRVS === 'function') {
         try { hostRVS(verses, containerId); } catch (e) {}
       }
@@ -271,14 +245,8 @@
     if (!url) { cb(null); return; }
     loadUrl(url, book, function() { cb(words(book, chapter, verse)); });
   }
-  /* markFn(hebrewWord) -> true marks that word as the one being studied. The
-     references panel lists whole verses, and without a mark the reader has to
-     hunt for the word the card is about — in 2 Nephi 8:3 that is
-     כָּל־חָרְבֹתֶיהָ, six words in. Optional: every other caller is unchanged. */
   function interlinearHtml(ws, markFn) {
     if (!ws || !ws.length) return '';
-    /* one builder for every reference card (xref_common.js renderInterlinear: an idiom is one unit there); this file
-       loads before it on some pages, so it is asked for when a card is drawn */
     if (window.SWXref && window.SWXref.renderInterlinear) return window.SWXref.renderInterlinear(ws, { sep: true, dehyphen: true, escape: true, mark: markFn });
     var esc = function(s) {
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

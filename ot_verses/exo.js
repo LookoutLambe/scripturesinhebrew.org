@@ -1,4 +1,3 @@
-// ot_verses/exo.js — Exodus verse data
 (function() {
 var exo_ch1Verses = [
   { num:"א", words:[["וְאֵלֶּה","and these"],["שְׁמוֹת","the names of"],["בְּנֵי","the sons of"],["יִשְׂרָאֵל","Israel"],["הַבָּאִים","who came"],["מִצְרָיְמָה","to Egypt"],["אֵת",""],["יַעֲקֹב","with Jacob"],["אִישׁ","every man"],["וּבֵיתוֹ","and his house"],["בָּאוּ","came"],["׃",""]] },

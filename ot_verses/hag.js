@@ -1,4 +1,3 @@
-// ot_verses/hag.js — Haggai verse data
 (function() {
 var hag_ch1Verses = [
   { num:"א", words:[["בִּשְׁנַת","in the year of"],["שְׁתַּיִם","two"],["לְדָרְיָוֶשׁ","of Darius"],["הַמֶּלֶךְ","the king"],["בַּחֹדֶשׁ","in the month"],["הַשִּׁשִּׁי","the sixth"],["בְּיוֹם","in the day of"],["אֶחָד","one"],["לַחֹדֶשׁ","of the month"],["הָיָה","was"],["דְבַר־יְהוָה","the word of the LORD"],["בְּיַד־חַגַּי","by the hand of Haggai"],["הַנָּבִיא","the prophet"],["אֶל־זְרֻבָּבֶל","to Zerubbabel"],["בֶּן־שְׁאַלְתִּיאֵל","son of Shealtiel"],["פַּחַת","the governor of"],["יְהוּדָה","Judah"],["וְאֶל־יְהוֹשֻׁעַ","and to Joshua"],["בֶּן־יְהוֹצָדָק","son of Jehozadak"],["הַכֹּהֵן","the priest"],["הַגָּדוֹל","the high"],["לֵאמֹר","saying"],["׃",""]] },

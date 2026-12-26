@@ -1,4 +1,3 @@
-// ot_verses/jdg.js — Judges verse data
 (function() {
 var jdg_ch1Verses = [
   { num:"א", words:[["וַיְהִי","it came to pass"],["אַחֲרֵי","after"],["מוֹת","the death of"],["יְהוֹשֻׁעַ","Joshua"],["וַיִּשְׁאֲלוּ","asked"],["בְּנֵי","the children of"],["יִשְׂרָאֵל","Israel"],["בַּיהוָה","of the LORD"],["לֵאמֹר","saying"],["מִי","who"],["יַעֲלֶה־לָּנוּ","shall go up for us"],["אֶל־הַכְּנַעֲנִי","against the Canaanites"],["בַּתְּחִלָּה","first"],["לְהִלָּחֶם","to fight"],["בּוֹ","against them"],["׃",""]] },

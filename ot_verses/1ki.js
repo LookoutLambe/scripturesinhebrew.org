@@ -1,4 +1,3 @@
-// ot_verses/1ki.js — 1 Kings verse data
 (function() {
 var _1ki_ch1Verses = [
   { num:"א", words:[["וְהַמֶּלֶךְ","and the king"],["דָּוִד","David"],["זָקֵן","old"],["בָּא","stricken in years"],["בַּיָּמִים",""],["וַיְכַסֻּהוּ","and they covered him"],["בַּבְּגָדִים","with garments"],["וְלֹא","but not"],["יִחַם","it was warm"],["לוֹ","to him"],["׃",""]] },

@@ -1,4 +1,3 @@
-// ot_verses/mic.js — Micah verse data
 (function() {
 var mic_ch1Verses = [
   { num:"א", words:[["דְּבַר־יְהוָה","the word of the LORD"],["אֲשֶׁר","which"],["הָיָה","was"],["אֶל־מִיכָה","to Micah"],["הַמֹּרַשְׁתִּי","the Morasthite"],["בִּימֵי","in the days of"],["יוֹתָם","Jotham"],["אָחָז","Ahaz"],["יְחִזְקִיָּה","Hezekiah"],["מַלְכֵי","the kings of"],["יְהוּדָה","Judah"],["אֲשֶׁר־חָזָה","which he saw"],["עַל־שֹׁמְרוֹן","concerning Samaria"],["וִירוּשָׁלָ͏ִם","and Jerusalem"],["׃",""]] },

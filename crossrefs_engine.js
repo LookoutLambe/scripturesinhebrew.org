@@ -1,37 +1,14 @@
-/**
- * crossrefs_engine.js
- *
- * Shared cross-reference engine for all Standard Works pages.
- * Each page loads its own crossrefs data file (e.g. pgp_crossrefs.js)
- * which sets window._volumeCrossrefsData, then includes this script.
- *
- * Expected globals from the page:
- *   - window._volumeCrossrefsData  (set by the data file)
- *   - getRoot(hebrewWord)          (from the page's Hebrew utils)
- *   - transliterateHtml(hebrewWord) (translit.js: the line as the page shows it, stress in bold)
- *   - window._rootGlossaryData     (from roots_glossary.js)
- *   - window._scriptureVerses      (from scripture_verses.js, optional)
- */
 
 (function() {
   'use strict';
 
-  // ── State ──
   window._crossrefsLoaded = false;
   window._crossrefMap = {};
   window._rootXrefs = {};
 
-  // ── Scripture abbreviation to full book name ──
-  /* Shared with bom.html through xref_common.js. The engine adds the Book of
-   Mormon's own fifteen: from the other five volumes a BOM reference is a
-   cross-volume link, so it must resolve here. bom.html deliberately does not
-   add them — there the same reference is an in-page jump through parseBomRef. */
 var _abbrToFullBook = Object.assign({}, (window.SWXref || {}).BOOK_ABBREV,
                                         (window.SWXref || {}).BOM_BOOK_ABBREV);
-  // ── Book name to volume page + hash builder ──
-  // Maps full book names to their volume page and friendly hash format
   var _bookToVolume = {
-    // OT
     'Genesis': { page: 'ot.html', hash: function(c) { return 'genesis-' + c; } },
     'Exodus': { page: 'ot.html', hash: function(c) { return 'exodus-' + c; } },
     'Leviticus': { page: 'ot.html', hash: function(c) { return 'leviticus-' + c; } },
@@ -71,7 +48,6 @@ var _abbrToFullBook = Object.assign({}, (window.SWXref || {}).BOOK_ABBREV,
     'Haggai': { page: 'ot.html', hash: function(c) { return 'haggai-' + c; } },
     'Zechariah': { page: 'ot.html', hash: function(c) { return 'zechariah-' + c; } },
     'Malachi': { page: 'ot.html', hash: function(c) { return 'malachi-' + c; } },
-    // NT
     'Matthew': { page: 'nt.html', hash: function(c) { return 'matthew-' + c; } },
     'Mark': { page: 'nt.html', hash: function(c) { return 'mark-' + c; } },
     'Luke': { page: 'nt.html', hash: function(c) { return 'luke-' + c; } },
@@ -99,7 +75,6 @@ var _abbrToFullBook = Object.assign({}, (window.SWXref || {}).BOOK_ABBREV,
     '3 John': { page: 'nt.html', hash: function(c) { return '3john-' + c; } },
     'Jude': { page: 'nt.html', hash: function(c) { return 'jude-' + c; } },
     'Revelation': { page: 'nt.html', hash: function(c) { return 'revelation-' + c; } },
-    // BOM
     '1 Nephi': { page: 'bom/bom.html', hash: function(c) { return '1-nephi-' + c; } },
     '2 Nephi': { page: 'bom/bom.html', hash: function(c) { return '2-nephi-' + c; } },
     'Jacob': { page: 'bom/bom.html', hash: function(c) { return 'jacob-' + c; } },
@@ -115,9 +90,7 @@ var _abbrToFullBook = Object.assign({}, (window.SWXref || {}).BOOK_ABBREV,
     'Mormon': { page: 'bom/bom.html', hash: function(c) { return 'mormon-' + c; } },
     'Ether': { page: 'bom/bom.html', hash: function(c) { return 'ether-' + c; } },
     'Moroni': { page: 'bom/bom.html', hash: function(c) { return 'moroni-' + c; } },
-    // D&C
     'D&C': { page: 'dc.html', hash: function(c) { return 'dc' + c; } },
-    // PGP
     'Moses': { page: 'pgp.html', hash: function(c) { return 'moses-' + c; } },
     'Abraham': { page: 'pgp.html', hash: function(c) { return 'abraham-' + c; } },
     'JS-H': { page: 'pgp.html', hash: function(c) { return 'js-history-' + c; } },
@@ -125,10 +98,6 @@ var _abbrToFullBook = Object.assign({}, (window.SWXref || {}).BOOK_ABBREV,
     'A-of-F': { page: 'pgp.html', hash: function(c) { return 'articles-of-faith-' + c; } }
   };
 
-  /**
-   * Build a cross-volume URL with return navigation params.
-   * Returns null if book not found or same volume.
-   */
   function buildCrossVolumeUrl(refKey, sourceVerseKey) {
     if (!refKey) return null;
     var parts = refKey.split('|');
@@ -137,19 +106,14 @@ var _abbrToFullBook = Object.assign({}, (window.SWXref || {}).BOOK_ABBREV,
     var vol = _bookToVolume[book];
     if (!vol) return null;
 
-    /* nav_engine owns the book table and the chapter-id scheme. Ask it. The
-       local table below emits hashes ('#genesis-3') that no reader page has
-       ever recognised, so it is a last resort, not the answer. */
     if (typeof window.NavEngineRefHref === 'function') {
       var href = window.NavEngineRefHref(book, chapter, parts[2]);
       if (href) return href;
     }
 
-    // Don't link if we're already on that page
     var currentPage = (window.swPagePath ? swPagePath() : window.location.pathname).split('/').pop() || '';
     if (currentPage === vol.page || currentPage === vol.page.replace('bom/', '')) return null;
 
-    // Adjust relative path when navigating from the bom/ subdirectory
     var pagePath = vol.page;
     var basePath = (window.swPagePath ? swPagePath() : window.location.pathname).replace(/[^/]*$/, '');
     if (basePath.match(/\/bom\/$/)) {
@@ -160,35 +124,18 @@ var _abbrToFullBook = Object.assign({}, (window.SWXref || {}).BOOK_ABBREV,
       }
     }
 
-    /* THE VERSE MUST TRAVEL WITH THE CHAPTER. This returned a bare chapter
-       hash, so "D&C 20:5" opened the top of section 20 and left the reader to
-       hunt for verse 5 — the reference had done half its job. The deep-link
-       syntax is per-volume and must match what nav_engine's _returnHref and
-       root_scorecard's refHref emit: the BOM takes chapter:verse, every other
-       volume chapter&v=verse. */
     var verse = parseInt(parts[2], 10) || 0;
     var deep = vol.hash(chapter);
     if (deep && verse) deep += (_volKeyOf(vol) === 'bom' ? ':' + verse : '&v=' + verse);
     return pagePath + '#' + deep;
   }
 
-  /* _bookToVolume stores the volume OBJECT with no key on it, and the deep-link
-     syntax differs by volume, so the key is read back off the page name. */
   function _volKeyOf(vol) {
     var page = String((vol && vol.page) || '');
     if (page.indexOf('bom') >= 0) return 'bom';
     return page.replace(/^.*\//, '').replace(/\.html?$/, '');
   }
 
-  /* THE GOLD REFERENCE IS THE LINK. Every card headed "D&C 20:5" used to be
-     inert, with the way through buried in an "Open Full Chapter" line under
-     the interlinear — and that line opened the chapter without the verse. The
-     heading itself now carries the jump, in one shape for both the references
-     that live in this volume and the ones that do not, and it marks a return
-     point first so there is a way back. */
-  /* The row is built by SWXref.buildRefTitleRow, shared with bom.html. All this
-     decides is WHERE the reference goes — which is the only thing the two
-     volumes genuinely differ about. */
   function buildRefTitleRow(fullRef, refKey, isInternal, sourceVerseKey) {
     return window.SWXref.buildRefTitleRow(fullRef, refDest(refKey, isInternal, sourceVerseKey));
   }
@@ -197,8 +144,6 @@ var _abbrToFullBook = Object.assign({}, (window.SWXref || {}).BOOK_ABBREV,
     var kp = refKey.split('|');
     var href = (typeof window.NavEngineRefHref === 'function')
       ? window.NavEngineRefHref(kp[0], kp[1], kp[2]) : '';
-    /* nav_engine owns the book table, the return point and the landing — one
-       trip, one implementation, for near and far references alike. */
     if (href && typeof window.NavEngineGoRef === 'function') {
       return { href: href, go: function () { closeXrefPanel(); window.NavEngineGoRef(kp[0], kp[1], kp[2]); } };
     }
@@ -214,25 +159,11 @@ var _abbrToFullBook = Object.assign({}, (window.SWXref || {}).BOOK_ABBREV,
     } };
   }
 
-  /* One implementation, in xref_common.js, over this volume's book table. */
 function parseScriptureRef(refText) {
     return window.SWXref.parseScriptureRefWith(_abbrToFullBook, refText);
   }
 
-  // Accept full book names too (e.g. "1 John 3:4")
-  /* Folded into SWXref.resolveRefKey, which accepts the abbreviation, the same
-   name without its period, and the full book name in one pass. */
 
-  /* ONE WALK OVER A FOOTNOTE'S REFERENCES. A bare "49:1" continues the book
-     named before it ("Isa. 53:4; 49:1"), so a list is read in order and each
-     item comes back whole, with its classification. Items the edition does
-     not carry are dropped HERE (see _clsInEdition), after the continuation is
-     resolved, so dropping "Alma 32:21" cannot hand its "39:5" to Isaiah. The
-     panel, the root panel and the markers all read the list through this.
-     `state` carries the running book across lists when a caller wants that
-     (the root panel always has). `note` is the footnote the list belongs to:
-     a Hebrew echo names the Hebrew's verse numbers, a Church note the KJV's
-     (SWXref.resolveRefKey turns those). */
   function _resolveRefs(list, state, note) {
     var hebrewNumbered = !!(note && (note.category === 'hebrew-echo' || note.category === 'key-word'));
     state = state || { prefix: '' };
@@ -246,17 +177,12 @@ function parseScriptureRef(refText) {
       }
       var fullRef = rNorm;
       if (foundPrefix) state.prefix = foundPrefix;
-      // only a bare chapter:verse continues the book before it: "2 Nephi 9:53" after "Alma 42:15" is a book of its own
       else if (/^\d+:\d/.test(rNorm) && state.prefix) fullRef = state.prefix + ' ' + rNorm;
       var cls = classifyRefText(fullRef, hebrewNumbered);
       if (_clsInEdition(cls)) out.push({ full: fullRef, cls: cls });
     });
     return out;
   }
-  /* THE EDITION (swInEdition, nav_engine.js). A reference into a volume the
-     edition does not carry is not offered; nor are the JST's notes, nor the
-     Topical Guide and Bible Dictionary, which live in the Book of Mormon's
-     page. With no edition set, everything is kept, as it always was. */
   function _clsInEdition(cls) {
     if (!window.SW_EDITION || typeof window.swInEdition !== 'function') return true;
     if (cls.type === 'tg' || cls.type === 'bd') return window.swInEdition('bom');
@@ -265,9 +191,6 @@ function parseScriptureRef(refText) {
     var vol = _bookToVolume[String(cls.key || '').split('|')[0]];
     return !vol || window.swInEdition(_volKeyOf(vol));
   }
-  /* A footnote with references, none of which this edition carries, has
-     nothing to show: its marker is not placed. A note with no references (a
-     Hebrew or Greek gloss, an alternate translation) always is. */
   function _footnoteInEdition(ref) {
     if (!window.SW_EDITION || !ref || !ref.refs || !ref.refs.length) return true;
     return _resolveRefs(ref.refs, null, ref).length > 0;
@@ -279,20 +202,15 @@ function parseScriptureRef(refText) {
     if (norm.indexOf('TG ') === 0) return { type: 'tg', text: norm.substring(3).trim() };
     if (norm.indexOf('BD ') === 0) return { type: 'bd', text: norm.substring(3).trim() };
     if (norm.indexOf('Bible Dictionary ') === 0) return { type: 'bd', text: norm.substring('Bible Dictionary '.length).trim() };
-    // Scripture: abbreviation, the same without its period, or the full name.
-    // Shared with bom.html — see xref_common.js.
     var k = window.SWXref.resolveRefKey(_abbrToFullBook, norm, hebrewNumbered);
     if (k) return { type: 'scripture', key: k, text: norm };
     return { type: 'other', text: norm };
   }
 
 
-  // ── Verse file mapping for dynamic interlinear loading ──
-  var _verseFileCache = {}; // url → { targetId → [verseArray] }
+  var _verseFileCache = {};
 
-  // Map full book name → { dir, file, chPfx } or { dir, chPfx, isDC }
   var _bookToVerseFile = {
-    // OT
     'Genesis': { dir: 'ot_verses', file: 'gen', chPfx: 'gen' },
     'Exodus': { dir: 'ot_verses', file: 'exo', chPfx: 'exo' },
     'Leviticus': { dir: 'ot_verses', file: 'lev', chPfx: 'lev' },
@@ -332,7 +250,6 @@ function parseScriptureRef(refText) {
     'Haggai': { dir: 'ot_verses', file: 'hag', chPfx: 'hag' },
     'Zechariah': { dir: 'ot_verses', file: 'zec', chPfx: 'zec' },
     'Malachi': { dir: 'ot_verses', file: 'mal', chPfx: 'mal' },
-    // NT
     'Matthew': { dir: 'nt_verses', file: 'matt', chPfx: 'matt' },
     'Mark': { dir: 'nt_verses', file: 'mark', chPfx: 'mark' },
     'Luke': { dir: 'nt_verses', file: 'luke', chPfx: 'luke' },
@@ -360,7 +277,6 @@ function parseScriptureRef(refText) {
     '3 John': { dir: 'nt_verses', file: '3jn', chPfx: '3jn' },
     'Jude': { dir: 'nt_verses', file: 'jude', chPfx: 'jude' },
     'Revelation': { dir: 'nt_verses', file: 'rev', chPfx: 'rev' },
-    // BOM
     '1 Nephi': { dir: 'bom/verses', file: '1nephi', chPfx: '' },
     '2 Nephi': { dir: 'bom/verses', file: '2nephi', chPfx: '2n' },
     'Jacob': { dir: 'bom/verses', file: 'jacob', chPfx: 'jc' },
@@ -376,9 +292,7 @@ function parseScriptureRef(refText) {
     'Mormon': { dir: 'bom/verses', file: 'mormon', chPfx: 'mm' },
     'Ether': { dir: 'bom/verses', file: 'ether', chPfx: 'et' },
     'Moroni': { dir: 'bom/verses', file: 'moroni', chPfx: 'mr' },
-    // D&C
     'D&C': { dir: 'dc_verses', chPfx: 'dc', isDC: true },
-    // PGP
     'Moses': { dir: 'pgp_verses', file: 'moses', chPfx: 'ms' },
     'Abraham': { dir: 'pgp_verses', file: 'abraham', chPfx: 'ab' },
     'JS-H': { dir: 'pgp_verses', file: 'js_history', chPfx: 'jsh' },
@@ -386,9 +300,6 @@ function parseScriptureRef(refText) {
     'A-of-F': { dir: 'pgp_verses', file: 'articles_of_faith', chPfx: 'aof' }
   };
 
-  // Hebrew number to Arabic for verse lookup
-  /* 15 and 115 are טו and קטו, as every verse file writes them (יה, the Name's letters, is never
-     used for a number): with יה here, JST 1 Chronicles 21:15 printed its position, "1". */
   var _hebNums = {
     '\u05D0':1,'\u05D1':2,'\u05D2':3,'\u05D3':4,'\u05D4':5,'\u05D5':6,'\u05D6':7,'\u05D7':8,'\u05D8':9,
     '\u05D9':10,'\u05D9\u05D0':11,'\u05D9\u05D1':12,'\u05D9\u05D2':13,'\u05D9\u05D3':14,'\u05D8\u05D5':15,
@@ -435,7 +346,6 @@ function parseScriptureRef(refText) {
 
   function hebNumToArabic(h) {
     if (_hebNums[h] !== undefined) return _hebNums[h];
-    // Fallback: try matching by position (verse index + 1)
     return -1;
   }
 
@@ -461,7 +371,6 @@ function parseScriptureRef(refText) {
   function getVerseFileUrl(book, chapter) {
     var info = _bookToVerseFile[book];
     if (!info) return null;
-    // Normalize base path to project root (strip bom/ if on BOM page)
     var basePath = (window.swPagePath ? swPagePath() : window.location.pathname).replace(/[^/]*$/, '');
     if (basePath.match(/\/bom\/$/)) basePath = basePath.replace(/bom\/$/, '');
     if (info.isDC) {
@@ -481,17 +390,6 @@ function parseScriptureRef(refText) {
     return pfx + '-ch' + chapter + '-verses';
   }
 
-  // Load via <script> injection rather than fetch(): WKWebView blocks fetch() of
-  // file:// resources, so in the bundled iOS/macOS app fetch always failed and
-  // OT/NT/PGP cross-references fell back to a bare title list. Script injection
-  // works under both file:// and https. The verse files call the global
-  // renderVerseSet(data, targetId) (and 1nephi.js calls renderWords for its
-  // colophon), so we temporarily shim both to capture without touching host state.
-  //
-  // Loads MUST be serialized: a verse with several references injects multiple
-  // files at once, and they all share the one global renderVerseSet — running them
-  // concurrently clobbered the shim so only one card captured its verse. A queue
-  // keeps exactly one override active at a time.
   var _verseLoadQueue = [];
   var _verseLoadActive = false;
   function _drainVerseLoadQueue() {
@@ -528,20 +426,12 @@ function parseScriptureRef(refText) {
     _drainVerseLoadQueue();
   }
 
-  /* Shared with bom.html — see xref_common.js. `sep` keeps this volume's
-     between-word marker, which reader.css hides inside the panel but which is
-     the markup other volumes have always emitted. `dehyphen`: a gloss in the
-     panel reads as it reads under the word on the page (reader_surface.js
-     writes "and he said", never "and-he-said"), on every volume and in the
-     JST cards alike. */
   function renderInterlinearHtml(verseData) {
     return (verseData && verseData.words)
       ? window.SWXref.renderInterlinear(verseData.words, { sep: true, dehyphen: true })
       : '';
   }
 
-  /* `hits`: the words of that verse a Hebrew echo rests on, counted as renderInterlinear counts them; they
-     get the studied-word wash, so the reader sees the same Hebrew in both verses. */
   function loadExternalInterlinear(refKey, container, hits) {
     if (!refKey) return;
     var parts = refKey.split('|');
@@ -551,7 +441,6 @@ function parseScriptureRef(refText) {
     var targetId = getChapterTargetId(book, chapter);
     if (!url || !targetId) return;
 
-    // Insert loading indicator after the title (children[1] slot), not before everything
     var insertPoint = container.children[1] || null;
     var loadingEl = document.createElement('div');
     loadingEl.className = 'xref-ref-loading';
@@ -560,7 +449,6 @@ function parseScriptureRef(refText) {
     container.insertBefore(loadingEl, insertPoint);
 
     loadVerseFileAsync(url, function(data) {
-      // Remember insertion point before removing loading indicator
       var afterLoading = loadingEl.nextSibling;
       if (loadingEl.parentNode) loadingEl.parentNode.removeChild(loadingEl);
       if (!data || !data[targetId]) return;
@@ -578,16 +466,13 @@ function parseScriptureRef(refText) {
         if (html) {
           var div = document.createElement('div');
           div.innerHTML = html;
-          // Insert where loading indicator was — after title, before English text
           container.insertBefore(div, afterLoading);
-          if (hits && hits.length) window.SWXref.markStudied(div, hits);   // by the word's number in the verse (xref_common.js): an idiom's words share one unit
+          if (hits && hits.length) window.SWXref.markStudied(div, hits);
         }
       }
     });
   }
 
-  // Interlinear-only policy: referenced verses are always shown as Hebrew
-  // interlinear (loaded on demand), never as plain English text.
   function getExternalVerseHtml(refText) {
     return '';
   }
@@ -597,8 +482,6 @@ function parseScriptureRef(refText) {
     if (!verseDiv) return '';
     var wordUnits = verseDiv.querySelectorAll('.word-unit');
     if (wordUnits.length === 0) return '';
-    /* the verse's words as the page holds them, drawn by the one builder of a reference card (xref_common.js): a word of
-       an idiom after its first carries no English on the page either, so the card sets the idiom as one unit too */
     var words = [];
     wordUnits.forEach(function(wu) {
       var hwEl = wu.querySelector('.hw');
@@ -608,20 +491,12 @@ function parseScriptureRef(refText) {
     return window.SWXref.renderInterlinear(words, { sep: true });
   }
 
-  // ── Load cross-references ──
-  /* THE MAP ARRIVES A BOOK AT A TIME. It used to be one whole-corpus file per
-     volume, so this ran once over everything and latched _crossrefsLoaded.
-     tools/build_crossref_chunks.js splits it per book now, which means this is
-     called again each time a chunk lands — it must fold the new keys in
-     without rebuilding what is already here, and without dropping the markers
-     already drawn. Keys only ever arrive; a chunk never revises one. */
   var _foldedKeys = Object.create(null);
   function loadCrossRefs() {
     if (!window._volumeCrossrefsData) {
       console.warn('Cross-refs: No data found (window._volumeCrossrefsData not set)');
       return;
     }
-    // Filter out TG (Topical Guide) entries and TG refs within other entries
     var raw = window._volumeCrossrefsData;
     var filtered = window._crossrefMap || (window._crossrefMap = {});
     var added = 0;
@@ -649,27 +524,14 @@ function parseScriptureRef(refText) {
       if (kept.length > 0) filtered[key] = kept;
     }
     window._crossrefsLoaded = true;
-    if (!added) return;                 // nothing new: the markers already stand
+    if (!added) return;
     console.log('Cross-references loaded:', Object.keys(window._crossrefMap).length, 'verses',
                 '(+' + added + ')');
-    seedRootXrefsFromData();            // idempotent per verse: only new keys are indexed
+    seedRootXrefsFromData();
     addCrossRefMarkers();
   }
-  /* Each chunk calls this as it lands — see tools/build_crossref_chunks.js. It
-     is defined on window so a chunk that arrives before this file has run can
-     simply skip it: the idle kick below folds in whatever has accumulated. */
   window.__swCrossrefsArrived = function () { if (adoptVolumeData()) loadCrossRefs(); };
 
-  // ── Seed the root→refs index from the full verse DATA (not just rendered DOM) ──
-  // Makes "Cross-References for root" in the word popup deterministic on first
-  // load instead of depending on which chapters the session happened to render.
-  /* Seeded PER VERSE, not once for the volume. Two things arrive late now — a
-     book's verses (VolumeLoader) and its cross-reference chunk — so this runs
-     again on each, and a boolean latch would either freeze the index at
-     whatever was loaded first or, if simply reset, push every root entry a
-     second time. Recording the verse keys already folded in makes re-running
-     exact and cheap. A verse is marked only once its refs are actually in
-     hand, so one that is rendered before its chunk lands is picked up later. */
   var _seededVerseKeys = Object.create(null);
   function seedRootXrefsFromData() {
     if (!window._verseRegistry || !window.getBookChapter || !window.getRoot) return;
@@ -697,8 +559,6 @@ function parseScriptureRef(refText) {
             if (!ref.text) continue;
             var st = ref.text.toLowerCase().trim();
             var hit = -1;
-            // a note that names its word (`w`, counted as the word-units are: every word but a bare sof pasuq):
-            // every Hebrew echo, and a Church note pinned by tools/pin_note_words.js
             if (ref.w && ref.w.length) {
               for (var wj = 0, wc = 0; wj < words.length; wj++) {
                 if (words[wj][0] === '׃') continue;
@@ -721,13 +581,9 @@ function parseScriptureRef(refText) {
     } catch (e) { console.warn('CrossRefs: root seed failed', e); }
   }
 
-  // ── Simple English stemmer for matching ──
-  // simpleStem lives in xref_common.js, shared with bom.html.
   var simpleStem = window.simpleStem;
 
 
-  // ── Add cross-reference markers to all rendered verses ──
-  /** Top glosses actually used for this lexeme in this site's own translation. */
   function siteGlossFor(hNum) {
     try {
       var rf = window.rootFreq && window.rootFreq[hNum];
@@ -744,14 +600,10 @@ function parseScriptureRef(refText) {
   }
   window.siteGlossFor = siteGlossFor;
 
-  /** The word's OWN Strong's entry (lemma), as opposed to getRoot's parent root. */
   function getLemmaStrongs(hw) {
     if (!window._strongsLookup || !hw) return '';
     var bare = function(s) { return String(s).replace(/[\u0591-\u05C7]/g, ''); };
     var L = window._strongsLookup;
-    // Shallowest peel first (longest remainder wins): the one-prefix form must
-    // be tried before the two-prefix strip can reach a shorter look-alike
-    // (\u05D1\u05B7\u05BC\u05D1\u05B0\u05BC\u05DB\u05D5\u05B9\u05E8 stops at \u05D1\u05B0\u05BC\u05DB\u05D5\u05B9\u05E8, never falls through to \u05DB\u05D5\u05B9\u05E8).
     var layers = (window.RootEngine && window.RootEngine.stripLayers) ? window.RootEngine.stripLayers(hw)
       : [hw, (typeof window.stripPrefixes === 'function') ? window.stripPrefixes(hw) : hw];
     var s = '', i;
@@ -767,7 +619,6 @@ function parseScriptureRef(refText) {
     var allVerses = document.querySelectorAll('[data-verse-key]');
     allVerses.forEach(function(verseDiv) {
       var key = verseDiv.getAttribute('data-verse-key');
-      /* the data is keyed by the verse's number (numberedRow, reader_surface.js); the page by its place */
       var refKey = verseDiv.hasAttribute('data-ref-key') ? verseDiv.getAttribute('data-ref-key') : key;
       if (!refKey) return;
       var refs = window._crossrefMap[refKey];
@@ -779,26 +630,21 @@ function parseScriptureRef(refText) {
       var wordUnits = wordFlow.querySelectorAll('.word-unit');
       if (wordUnits.length === 0) return;
 
-      // Skip if already processed
       if (wordFlow.getAttribute('data-xrefs-applied')) return;
       wordFlow.setAttribute('data-xrefs-applied', '1');
 
-      // Build gloss list
       var glossList = [];
       for (var gi = 0; gi < wordUnits.length; gi++) {
         var glEl = wordUnits[gi].querySelector('.gl');
         glossList.push(glEl ? glEl.textContent.toLowerCase().replace(/-/g, ' ').trim() : '');
       }
 
-      // Helper: attach marker to a word-unit
       function attachMarker(wu, ref) {
         var sup = document.createElement('sup');
         sup.className = 'xref-marker';
         sup.setAttribute('data-marker', ref.marker);
         sup.textContent = ref.marker;
         var hwEl = wu.querySelector('.hw');
-        // Panel header should show this word's own lexeme (e.g. בֵּן "son"),
-        // not its etymological parent root (בָּנָה "build") — lemma first.
         var wuRoot = '';
         if (hwEl) {
           wuRoot = getLemmaStrongs(_hwText(hwEl)) ||
@@ -813,15 +659,11 @@ function parseScriptureRef(refText) {
         wu.appendChild(sup);
         wu.classList.add('xref-linked');
 
-        // Store xref data on word-unit for popup integration
         if (!wu.getAttribute('data-xref-ref')) {
           wu.setAttribute('data-xref-ref', JSON.stringify(ref));
           wu.setAttribute('data-xref-key', key);
         }
 
-        // Index by Hebrew root (legacy fallback — skipped when the data seed
-        // ran, which indexes every verse once and keeps counts stable). The
-        // seed is per verse now, so the test is too: this verse, not the volume.
         if (!_seededVerseKeys[refKey] && hwEl && window.getRoot) {
           var root = window.getRoot(_hwText(hwEl));
           if (root) {
@@ -831,15 +673,8 @@ function parseScriptureRef(refText) {
         }
       }
 
-      // Place markers on matching words
       refs.forEach(function(ref) {
-        /* A note that names the word it rests on: `w` is that word's place among the verse's word-units, so it
-           is never guessed from the gloss. A Hebrew echo always does (tools/find_hebrew_echoes.js); a Church note
-           does once tools/pin_note_words.js has pinned it, while the gloss line still carried its printed word. */
         if (ref.w && ref.w.length && wordUnits[ref.w[0]]) { attachMarker(wordUnits[ref.w[0]], ref); return; }
-        /* The word a Church note sits on: the gloss holds its printed word, a stem in common, the printed word in
-           modern English, else by position. One rule, SWXref.placeNote (xref_common.js), which the echo finder
-           reads too when it asks whether the note's own word shares its Hebrew root with what the note cites. */
         var at = window.SWXref.placeNote(glossList, ref.text, refs.indexOf(ref), refs.length, function (wi) {
           return !wordUnits[wi].querySelector('.xref-marker[data-marker="' + ref.marker + '"]');
         });
@@ -848,9 +683,6 @@ function parseScriptureRef(refText) {
     });
   }
 
-  // A consonantal root key ("רעד") has no pointed surface of its own, and the
-  // bare consonants transliterate to junk ("rd") — show the Strong's lemma.
-  // Cache only once the data file exists (it loads lazily).
   var _lemmaByConsCache = null;
   function _deFinal(s) {
     return String(s).replace(/ך/g, 'כ').replace(/ם/g, 'מ').replace(/ן/g, 'נ').replace(/ף/g, 'פ').replace(/ץ/g, 'צ');
@@ -864,24 +696,13 @@ function parseScriptureRef(refText) {
         if (!e || !e.w) continue;
         var c = _deFinal(String(e.w).replace(/[֑-ׇ]/g, ''));
         var prev = _lemmaByConsCache[c];
-        // prefer the verb entry (.p) — the same disambiguation the root engine uses
         if (!prev || (e.p !== undefined && prev.p === undefined)) _lemmaByConsCache[c] = e;
       }
     }
     return _lemmaByConsCache[_deFinal(consRoot)] || null;
   }
 
-  // ── Open cross-reference panel ──
 
-  /* ── Cited in Standard Works footnotes ────────────────────────────────────
-     The other direction: not what THIS verse cites, but which verses in the
-     other volumes cite it. Only bom.html had this, because only the Book of
-     Mormon ships the inverse index — bom/inverse_crossrefs/<book>.js. The
-     guard is the data, so this is inert on a volume that has none, and the
-     section moves here rather than staying behind in the fork.
-
-     The title row goes through the shared builder, so the citing verse is a
-     working link out to its own volume instead of the bare span bom.html drew. */
   function appendInverseCitationCards(refsContainer, verseKeys) {
     var data = window._bomInverseXrefsData;
     if (!data || !refsContainer) return;
@@ -900,7 +721,6 @@ function parseScriptureRef(refText) {
 
     var heading = document.createElement('div');
     heading.className = 'xref-cat-heading';
-    /* The shelf's name: the website's, or the app's edition (SW_EDITION.short). */
     heading.textContent = 'Cited in ' + ((window.SW_EDITION && window.SW_EDITION.short) || 'Standard Works') + ' footnotes (' + collected.length + ')';
     refsContainer.appendChild(heading);
 
@@ -916,7 +736,7 @@ function parseScriptureRef(refText) {
       if (row.anchorText) bits.push('\u201c' + row.anchorText + '\u201d');
       if (bits.length) {
         var meta = document.createElement('div');
-        meta.className = 'xref-ref-meta';      /* was a hardcoded #9aa3bc */
+        meta.className = 'xref-ref-meta';
         meta.textContent = bits.join(' \u00b7 ');
         card.appendChild(meta);
       }
@@ -931,13 +751,6 @@ function parseScriptureRef(refText) {
     });
   }
 
-  /* The four kinds tools/find_hebrew_echoes.js finds, a rare pair told apart from a rare word, and his own
-     links through a shared root; the line under the label says in plain words why each is a link. */
-  /* THE KEY-WORD NOTES (tools/build_keyword_notes.js, his question of 2026-12-14: "where are the cross references for
-     it in the book?"). A note in every verse that holds חֶסֶד, בְּרִית, גְּאֻלָּה or כַּפָּרָה names only its word
-     (kw); the word's threads are kept once, in bom/key_words.js (pgp_key_words.js on the Pearl's page and dc_key_words.js
-     on the D&C's, each with a thread of its own volume; window._bomKeyWords in all three). The note takes them here,
-     without the verse it stands in: the references, the threads they fall in (groups), the words to wash (tw). */
   function _keyWordNote(e, verseKey) {
     if (!e || e.category !== 'key-word' || e.groups) return e;
     var K = window._bomKeyWords && window._bomKeyWords[e.kw];
@@ -950,9 +763,9 @@ function parseScriptureRef(refText) {
       if (!list.length) return;
       groups.push([g[0], list]); refs = refs.concat(list);
     });
-    e.refs = refs; e.groups = groups; e.tw = K.tw; e.he = K.he; e.en = K.en; e.conc = K.conc; e.n = K.n; e.own = K.own; e.page = K.page;   // own: [verses, volume] of the page's volume when it is not the Book of Mormon
+    e.refs = refs; e.groups = groups; e.tw = K.tw; e.he = K.he; e.en = K.en; e.conc = K.conc; e.n = K.n; e.own = K.own; e.page = K.page;
    
-    e.label = K.label; e.line = K.line;   // a word kept apart (the secret combinations' covenant) says so in its own words
+    e.label = K.label; e.line = K.line;
     return e;
   }
 
@@ -985,13 +798,10 @@ function parseScriptureRef(refText) {
     var rootNote = '';
     if (hebrewRoot) {
       displayText = hebrewRoot;
-      // Resolve Strong's H-number roots to Hebrew word + meaning
       if (/^H\d+$/.test(hebrewRoot) && window._strongsRoots && window._strongsRoots[hebrewRoot]) {
         var sEntry = window._strongsRoots[hebrewRoot];
         displayText = sEntry.w || hebrewRoot;
         xrefTranslit = (typeof transliterateHtml === 'function' && sEntry.w ? transliterateHtml(sEntry.w) : '') || sEntry.x || '';
-        // Exactness: curated glossary first, then this site's own translation
-        // glosses; Strong's abridged one-word gloss only as a last resort.
         var glossEntry = window._rootGlossaryData && window._rootGlossaryData[displayText];
         if (!glossEntry) {
           var stripped = displayText.replace(/[\u0591-\u05C7]/g, '');
@@ -1018,10 +828,6 @@ function parseScriptureRef(refText) {
       (engMeaning ? ' <span style="font-weight:400;font-size:0.8em;color:var(--ink-light,#888);">\u00b7 ' + engMeaning + '</span>' : '') +
       (rootNote ? '<span style="display:block;font-weight:400;font-size:0.7em;color:var(--ink-light,#888);opacity:0.85;margin-top:2px;">' + rootNote + '</span>' : '');
 
-    /* A HEBREW ECHO: the card is about the Hebrew the two verses share, so its heading is that Hebrew as this
-       verse has it, read off the page by the word numbers the note carries, its gloss beneath; the line under
-       the label says why it is a link. A Church note that cites the same passage carries the same evidence
-       (`echo`) under its own heading. In the references below, the matching words are washed (`tw`). */
     var echo = (ref.category === 'hebrew-echo' || keyWord) ? ref : ref.echo;
     var echoPhrase = null;
     if (echo && echo.w && echo.w.length) {
@@ -1116,14 +922,12 @@ function parseScriptureRef(refText) {
         card.className = 'xref-ref-card';
 
 
-        // Check if this is an internal reference (in the current volume)
         var refKey = cls.key;
         var isInternal = refKey && window._crossrefMap[refKey];
 
         var titleDiv = buildRefTitleRow(fullRef, refKey, isInternal, sourceVerseKey);
         card.appendChild(titleDiv);
 
-        // Show verse content
         var hasInterlinear = false;
         if (isInternal) {
           var intHtml = getInternalVerseHtml(refKey);
@@ -1134,7 +938,6 @@ function parseScriptureRef(refText) {
             hasInterlinear = true;
           }
         }
-        // Try external verse lookup (scripture_verses.js)
         var extHtml = getExternalVerseHtml(fullRef);
         if (extHtml) {
           var extDiv = document.createElement('div');
@@ -1142,7 +945,6 @@ function parseScriptureRef(refText) {
           card.appendChild(extDiv);
         }
 
-        // Load Hebrew interlinear dynamically if not already shown from DOM
         if (refKey && !hasInterlinear) {
           loadExternalInterlinear(refKey, card, echo && echo.tw && echo.tw[refKey]);
         }
@@ -1176,16 +978,6 @@ function parseScriptureRef(refText) {
     panel.classList.add('open');
   }
 
-  /* THE JST IN THE STUDY PANEL (his word, 2026-12-07: "where the JST link is i want it to open in the
-     cross reference side panel so that it doesnt jump to the JST but keeps it also on the same page so
-     there is no confusion"). The JST mark beside an Old or New Testament verse (reader_surface.js
-     _appendJstMark) opens the JST's own verse here, Hebrew and gloss like every reference card, under
-     the Church's heading. "Go to verse" still opens the JST page, with the way back marked.
-
-     The verses shown: the one the mark names, then each verse after it in the same excerpt that no
-     Bible verse is marked to, which is what the JST adds there (JST Jeremiah 30:13 after 30:12). The
-     JST file keeps its verses by POSITION in the panel, so `pos` is a place, not a verse number; the
-     number shown is the verse's own, read from its Hebrew numeral. */
   var _jstTargets = null;
   function _jstTargeted(chapId, pos) {
     if (!_jstTargets) {
@@ -1201,8 +993,6 @@ function parseScriptureRef(refText) {
   function _jstFileBase() {
     return (window.swPagePath ? swPagePath() : window.location.pathname).replace(/[^/]*$/, '').replace(/bom\/$/, '');
   }
-  /* jst_compare.js is a plain tag on jst.html only; elsewhere it is fetched the first time a JST mark is
-     tapped. Without it the card still shows, headed by the verse numbers alone. */
   function _ensureJstCompare(cb) {
     if (window._jstCompare) { cb(); return; }
     var el = document.createElement('script');
@@ -1241,9 +1031,8 @@ function parseScriptureRef(refText) {
     var url = _jstFileBase() + 'jst_verses/' + chapId.replace(/-ch\d+$/, '') + '.js';
     _ensureJstCompare(function () {
       loadVerseFileAsync(url, function (data) {
-        if (card.parentNode !== refsContainer) return;          // another study opened meanwhile
+        if (card.parentNode !== refsContainer) return;
         var verses = data && data[chapId + '-verses'];
-        /* the excerpt the mark falls in: the last heading at or before it, and where the next begins */
         var rows = (window._jstCompare && window._jstCompare[chapId]) || [];
         var head = null, nextAt = Infinity;
         rows.forEach(function (r) {
@@ -1261,12 +1050,9 @@ function parseScriptureRef(refText) {
           .filter(function (n) { return n > 0; });
         var numText = !nums.length ? '' : nums.length === 1 ? String(nums[0])
           : nums[0] + '–' + nums[nums.length - 1];
-        /* "JST, Psalm 19:13": the heading's book and chapter, the verses this card holds */
         var bookCh = head && head.ref.match(/^(.*?\d+):/);
         var label = bookCh && numText ? bookCh[1] + ':' + numText
           : head ? head.ref : 'JST' + (numText ? ' ' + numText : '');
-        /* the heading's parts carry their own joins ("; ", " and "), as the
-           JST page prints them (_appendJstCompare): put them end to end */
         if (head) {
           catEl.textContent = 'Compare ' + head.to.map(function (t) {
             return typeof t === 'string' ? t : t[0];
@@ -1299,17 +1085,10 @@ function parseScriptureRef(refText) {
     return true;
   }
 
-  // ── Navigate to a verse key within the current volume ──
   function navigateToVerseKey(verseKey) {
-    // verseKey format: "BookName|Chapter|Verse"
     var parts = verseKey.split('|');
     if (parts.length < 3) return;
 
-    /* Following a cross-reference is the definition of a jump you want to come
-       back from, and it was not marking a return point — only the study
-       references and the JST marks did. Mark it before moving, with the same
-       hash this function is about to navigate to, so the banner offers the
-       verse the reader actually left. */
     try {
       if (typeof window.NavEngineMarkReturn === 'function') {
         var _v = _bookToVolume[parts[0]];
@@ -1317,13 +1096,10 @@ function parseScriptureRef(refText) {
       }
     } catch (eXR) {}
 
-    // Try to find the verse already in the DOM
     var existing = document.querySelector('[data-verse-key="' + verseKey + '"]');
     if (existing) {
-      // Check if the verse's chapter panel is visible
       var parentPanel = existing.closest('.chapter-panel');
       if (parentPanel && window.getComputedStyle(parentPanel).display === 'none') {
-        // Panel is hidden — navigate to it first via hash
         var vol = _bookToVolume[parts[0]];
         if (vol) {
           if (window.SWRoute) SWRoute.go(vol.hash(parts[1])); else window.location.hash = vol.hash(parts[1]);
@@ -1346,7 +1122,6 @@ function parseScriptureRef(refText) {
       return;
     }
 
-    // If not in DOM, try to navigate to the right chapter panel
     var panels = document.querySelectorAll('.chapter-panel');
     for (var i = 0; i < panels.length; i++) {
       var panelId = panels[i].id;
@@ -1375,12 +1150,10 @@ function parseScriptureRef(refText) {
       }
     }
 
-    // Fallback: use hash navigation via _bookToVolume (handles unrendered chapters)
     var vol = _bookToVolume[parts[0]];
     if (vol) {
       var targetHash = vol.hash(parts[1]);
       if (window.SWRoute) SWRoute.go(targetHash); else window.location.hash = targetHash;
-      // After hash navigation renders the chapter, scroll to the specific verse
       setTimeout(function() {
         var v = document.querySelector('[data-verse-key="' + verseKey + '"]');
         if (v) {
@@ -1393,13 +1166,6 @@ function parseScriptureRef(refText) {
     }
   }
 
-  // ── Open aggregated root xref panel ──
-  /* ONE DEDUP, so the number on the card and the list in the panel cannot
-     disagree. The card used to label this link with the number of study-footnote
-     MARKERS on the root, while the panel shows the unique scripture references
-     those markers collectively point at: אֱלֹהִים read "Cross-References for root
-     (8)" and then opened thirteen cards. Both numbers were right about
-     different things, and the reader only ever sees one of them. */
   function collectRootRefs(entries) {
     var scripture = {}, helps = { tg: {}, bd: {}, other: {} }, state = { prefix: '' };
     (entries || []).forEach(function(e) {
@@ -1416,8 +1182,6 @@ function parseScriptureRef(refText) {
     });
     return { scripture: scripture, helps: helps };
   }
-  /* What the panel will actually list for this root — the label asks for it
-     rather than counting markers itself. */
   window.CrossrefsRootRefCount = function (root) {
     var entries = (window._rootXrefs && window._rootXrefs[root]) || [];
     if (!entries.length) return 0;
@@ -1430,13 +1194,10 @@ function parseScriptureRef(refText) {
 
   function openRootXrefPanel(root) {
     var entries = window._rootXrefs[root] || [];
-    // No early return on an empty footnote set: a root can have hundreds of
-    // occurrences and no curated footnote, and those occurrences are the point.
 
     var panel = document.getElementById('xref-panel');
     if (!panel) return;
 
-    // Resolve Strong's H-number roots to Hebrew word + meaning
     var displayRoot = root;
     var engMeaning = '';
     var rootTranslit = '';
@@ -1444,10 +1205,6 @@ function parseScriptureRef(refText) {
       var sEntry = window._strongsRoots[root];
       displayRoot = sEntry.w || root;
       rootTranslit = (typeof transliterateHtml === 'function' && sEntry.w ? transliterateHtml(sEntry.w) : '') || sEntry.x || '';
-      // Curated glossary first, Strong's abridged gloss only as a last resort —
-      // the same order the popup uses. Taking Strong's first meant the Study
-      // panel showed חָלַם as "be" and שׁוּב as "again" no matter what the
-      // glossary said.
       var glossEntry = window._rootGlossaryData && window._rootGlossaryData[displayRoot];
       if (!glossEntry) {
         var stripped = displayRoot.replace(/[\u0591-\u05C7]/g, '');
@@ -1474,8 +1231,6 @@ function parseScriptureRef(refText) {
     var refsContainer = document.getElementById('xref-panel-refs');
     refsContainer.innerHTML = '';
 
-    // Occurrences first. Loaded through RootScorecard.ensure because the
-  // concordance is lazy — without it this silently rendered nothing.
   (function() {
     if (!window.RootScorecard || !window.RootScorecard.ensure) return;
     window.RootScorecard.ensure(function() {
@@ -1487,16 +1242,11 @@ function parseScriptureRef(refText) {
       (e.c || []).forEach(function(n) { total += n; });
       (e.vc || []).forEach(function(n) { verses += n; });
       if (!total) return;
-      /* THE SAME PROMISE, AND THE SAME LIMIT. The references panel this opens
-         has verse-level references only up to the generator's cap; above it the
-         file holds per-book counts, and the panel had nothing to show but
-         tallies. RootScorecard.listable() is the one place that line is drawn,
-         so this asks it rather than keeping a second copy of the number. */
       if (window.RootScorecard && RootScorecard.listable && !RootScorecard.listable(total)) return;
       if (refsContainer.querySelector('.rsc-occ-card')) return;
       var card = document.createElement('div');
       card.className = 'xref-ref-card rsc-occ-card';
-      card.style.cssText = 'cursor:pointer;';   /* paper styling lives in reader.css (.rsc-occ-card) */
+      card.style.cssText = 'cursor:pointer;';
       card.innerHTML = '<div class="rsc-occ-title">' +
         'All ' + (window.RootScorecard && RootScorecard.num ? RootScorecard.num(total) : total) +
         ' occurrences in ' + (window.RootScorecard && RootScorecard.num ? RootScorecard.num(verses) : verses) +
@@ -1511,11 +1261,9 @@ function parseScriptureRef(refText) {
     });
   })();
 
-    // Aggregate all refs across markers (don’t drop TG/BD/etc)
     var agg = collectRootRefs(entries);
     var seenScripture = agg.scripture, studyHelps = agg.helps;
 
-    // Render scripture refs (unique)
     Object.keys(seenScripture).sort().forEach(function(fullRef) {
       var info = seenScripture[fullRef];
       var card = document.createElement('div');
@@ -1540,28 +1288,19 @@ function parseScriptureRef(refText) {
     panel.classList.add('open');
   }
 
-  // ── Close panel ──
   function closeXrefPanel() {
     var panel = document.getElementById('xref-panel');
     if (panel) panel.classList.remove('open');
   }
 
-  // ── Click outside to close ──
   document.addEventListener('click', function(e) {
     var panel = document.getElementById('xref-panel');
-    /* ...and the reverse: the word card that opened this panel is not
-       "outside" it either. With both closing each other on any click, the two
-       halves of one study gesture kept destroying one another. */
     if (e.target.closest && e.target.closest('#word-popup')) return;
     if (panel && panel.classList.contains('open') && !panel.contains(e.target) && !e.target.classList.contains('xref-marker')) {
       closeXrefPanel();
     }
   });
 
-  // ── Selection toolbar cross-reference button handler ──
-  /* An edition without cross-references (SW_EDITION.crossrefs === false:
-     reader_core crossrefSrc ships it no chunk) has nothing for the button to
-     open, so the toolbar has no such button. */
   if (window.SW_EDITION && window.SW_EDITION.crossrefs === false) {
     var dropXrefButton = function () { var b = document.getElementById('sel-btn-xref'); if (b) b.remove(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dropXrefButton);
@@ -1603,7 +1342,6 @@ function parseScriptureRef(refText) {
       }
     }
 
-    // Find nearest xref-linked word in the current verse
     var verseEl = null;
     if (candidates.length > 0) verseEl = candidates[0].closest('[data-verse-key]');
     if (verseEl) {
@@ -1628,7 +1366,6 @@ function parseScriptureRef(refText) {
       }
     }
 
-    // Fallback: first xref-linked word in active chapter
     if (typeof _hideSelToolbar === 'function') _hideSelToolbar();
     var active = document.querySelector('.chapter-panel[style*="block"]');
     if (active) {
@@ -1645,7 +1382,6 @@ function parseScriptureRef(refText) {
       }
     }
 
-    // Nothing found
     var panel = document.getElementById('xref-panel');
     if (panel) {
       panel.querySelector('.xref-panel-word').textContent = '';
@@ -1656,15 +1392,11 @@ function parseScriptureRef(refText) {
     }
   }
 
-  // ── Expose globally ──
   window.loadCrossRefs = loadCrossRefs;
   window.addCrossRefMarkers = addCrossRefMarkers;
   window.openXrefPanel = openXrefPanel;
   window.openRootXrefPanel = openRootXrefPanel;
   window.openJstPanel = openJstPanel;
-  // Exposed so the scorecard's references panel can render the same interlinear
-  // cards. Without these it could only list "1 Nephi 2:1, 2 · 3:2 …" as links,
-  // which means opening every one and losing your place to read a root's verses.
   window.getVerseFileUrl = getVerseFileUrl;
   window.getChapterTargetId = getChapterTargetId;
   window.loadVerseFileAsync = loadVerseFileAsync;
@@ -1674,38 +1406,12 @@ function parseScriptureRef(refText) {
   window.navigateToVerseKey = navigateToVerseKey;
   window.selToolbarXref = selToolbarXref;
 
-  /* ── Load the volume's crossref DATA after first paint, not before it ──
-
-     Each page used to pull its data with a plain blocking <script>:
-       ot_crossrefs.js 1,243 KB · dc 511 · nt 475 · pgp 73
-     ot_crossrefs.js alone was the single largest thing on the critical path —
-     larger than the chapter being read — and none of it is needed to put text
-     on screen. It draws the little cross-reference markers, which nobody can
-     tap until the verses exist.
-
-     Fetched here instead, on idle after the reader has something to read. The
-     engine already tolerated the data being absent (loadCrossRefs warns and
-     returns, and reader_ui.js guards on window._crossrefsLoaded), so nothing
-     downstream had to change.
-
-     The decision is made at DOMContentLoaded because deferred scripts have
-     run by then: bom.html loads its own crossrefs.js with `defer`, so its
-     data is already present and this skips straight past. */
   function crossrefDataFile() {
-    /* an EXPLICIT empty string means "this volume has none" — the JST says so,
-       and without that this would chase jst_crossrefs.js and 404 every load. */
     if (window.READER && typeof window.READER.crossrefsFile === 'string') return window.READER.crossrefsFile;
     var vol = (window.READER && window.READER.vol) || '';
     return vol ? vol + '_crossrefs.js' : '';
   }
 
-  /* The data files each declare their own global — _otCrossrefsData,
-     _ntCrossrefsData, _dcCrossrefsData, _pgpCrossrefsData, and _crossrefsData
-     in the Book of Mormon — and every page carried its own one-line
-     `window._volumeCrossrefsData = window._xxCrossrefsData;` to bridge them.
-     Five copies of one alias, which only worked because the data was loaded
-     by a blocking tag immediately above. The bridge lives with the loading
-     now, so it still holds once the data arrives late. */
   function adoptVolumeData() {
     if (window._volumeCrossrefsData) return true;
     var vol = (window.READER && window.READER.vol) || '';
@@ -1714,14 +1420,7 @@ function parseScriptureRef(refText) {
     return false;
   }
 
-  /* A CHUNKED VOLUME NEVER FETCHES THE WHOLE MAP. adoptVolumeData() goes true
-     the moment the first chunk lands, so it cannot be the gate here — the gate
-     is whether the manifest lists chunks at all. Volumes without them (and any
-     page still carrying static verse tags) keep the single-file path unchanged. */
   function ensureCrossrefData(cb) {
-    /* A volume with its own chunk loader says so. The five go through
-       reader_core's VolumeLoader; bom.html has bom_book_loader and declares
-       READER.ensureCrossrefsFor, the same shape as READER.ensureBook. */
     var R = window.READER || {};
     if (typeof R.ensureCrossrefsFor === 'function') {
       R.ensureCrossrefsFor(window.currentChapterId || '', function () { adoptVolumeData(); cb(); });
@@ -1733,12 +1432,12 @@ function parseScriptureRef(refText) {
     }
     if (adoptVolumeData()) { cb(); return; }
     var file = crossrefDataFile();
-    if (!file) { cb(); return; }          // e.g. the JST ships no crossref data
+    if (!file) { cb(); return; }
     var el = document.createElement('script');
     el.src = file;
     el.async = true;
     el.onload = function () { adoptVolumeData(); cb(); };
-    el.onerror = function () { cb(); };   // absent file must not break the reader
+    el.onerror = function () { cb(); };
     document.head.appendChild(el);
   }
 
@@ -1746,10 +1445,6 @@ function parseScriptureRef(refText) {
     ensureCrossrefData(function () { loadCrossRefs(); });
   }
 
-  /* A chapter rendered after the first idle pass — a page turn into another
-     book, or a deep link that lands mid-volume — brings its own chunk.
-     reader_ui.js calls this from _ensureChapterRendered, at idle, because a
-     marker is decoration over a chapter that is already readable. */
   window.__swCrossrefsForChapter = function (chapId) {
     if (!chapId || !window.__swHasCrossrefChunks || !window.__swHasCrossrefChunks()) return;
     window.__swEnsureCrossrefs(chapId, function () {

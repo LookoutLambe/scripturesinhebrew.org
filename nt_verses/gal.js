@@ -1,4 +1,3 @@
-// nt_verses/gal.js — Galatians verse data
 (function() {
 var gal_ch1Verses = [
   { num:"א", words:[["פּוֹלוֹס","Paul"],["שָׁלוּחַ","an apostle"],["לֹא","not"],["מִבְּנֵי","from the sons of"],["אָדָם","men"],["וְלֹא","and not"],["עַל־יְדֵי","by"],["בֶן־אָדָם","a son of man"],["כִּי","but"],["אִם","rather"],["עַל־יְדֵי","by"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["וֵאלֹהִים","and God"],["הָאָב","the Father"],["אֲשֶׁר","who"],["הֱעִירוֹ","raised him"],["מִן־הַמֵּתִים","from the dead"],["׃",""]] },

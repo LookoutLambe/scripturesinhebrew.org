@@ -1,4 +1,3 @@
-// ot_verses/hab.js — Habakkuk verse data
 (function() {
 var hab_ch1Verses = [
   { num:"א", words:[["הַמַּשָּׂא","the burden"],["אֲשֶׁר","which"],["חָזָה","saw"],["חֲבַקּוּק","Habakkuk"],["הַנָּבִיא","the prophet"],["׃",""]] },

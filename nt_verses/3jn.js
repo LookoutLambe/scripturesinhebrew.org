@@ -1,4 +1,3 @@
-// nt_verses/3jn.js — 3 John verse data
 (function() {
 var _3jn_ch1Verses = [
   { num:"א", words:[["הַזָּקֵן","the elder"],["אֶל־גָּיוֹס","to Gaius"],["הַיְדִיד","the beloved"],["אֲשֶׁר","whom"],["אֲנִי","I"],["אֹהֵב","love"],["אֹתוֹ","him"],["בֶּאֱמֶת","in truth"],["׃",""]] },

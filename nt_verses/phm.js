@@ -1,4 +1,3 @@
-// nt_verses/phm.js — Philemon verse data
 (function() {
 var phm_ch1Verses = [
   { num:"א", words:[["פּוֹלוֹס","Paul"],["אֲסִיר","a prisoner of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["וְטִימוֹתִיּוֹס","and Timothy"],["אָחִינוּ","our brother"],["אֶל־פִילֵימוֹן","to Philemon"],["יְדִידֵנוּ","our beloved"],["וְעֹזְרֵנוּ","and our helper"],["׃",""]] },

@@ -1,4 +1,3 @@
-// ot_verses/ezr.js — Ezra verse data
 (function() {
 var ezr_ch1Verses = [
   { num:"א", words:[["וּבִשְׁנַת","and in the year of"],["אַחַת","one"],["לְכוֹרֶשׁ","of Cyrus"],["מֶלֶךְ","the king of"],["פָּרַס","Persia"],["לִכְלוֹת","to complete"],["דְּבַר־יְהוָה","the word of the LORD"],["מִפִּי","by the mouth of"],["יִרְמְיָה","Jeremiah"],["הֵעִיר","stirred up"],["יְהוָה","the LORD"],["אֶת־רוּחַ","the spirit of"],["כֹּרֶשׁ","Cyrus"],["מֶלֶךְ־פָּרַס","the king of Persia"],["וַיַּעֲבֶר־קוֹל","and he made a proclamation"],["בְּכׇל־מַלְכוּתוֹ","throughout all his kingdom"],["וְגַם־בְּמִכְתָּב","and also in writing"],["לֵאמֹר","saying"],["׃",""]] },

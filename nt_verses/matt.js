@@ -1,4 +1,3 @@
-// nt_verses/matt.js — Matthew verse data
 (function() {
 var matt_ch1Verses = [
   { num:"א", words:[["סֵפֶר","the book of"],["תּוֹלְדֹת","the generations of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["בֶּן־דָּוִד","the son of David"],["בֶּן־אַבְרָהָם","the son of Abraham"],["׃",""]] },

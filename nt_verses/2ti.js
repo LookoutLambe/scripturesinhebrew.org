@@ -1,4 +1,3 @@
-// nt_verses/2ti.js — 2 Timothy verse data
 (function() {
 var _2ti_ch1Verses = [
   { num:"א", words:[["פּוֹלוֹס","Paul"],["שְׁלוּחַ","an apostle of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["בִּרְצוֹן","by the will of"],["הָאֱלֹהִים","God"],["לְפִי","according to"],["הַבְטָחַת","the promise of"],["הַחַיִּים","life"],["אֲשֶׁר","which"],["בַּמָּשִׁיחַ","in the Messiah"],["יֵשׁוּעַ","Jesus"],["׃",""]] },

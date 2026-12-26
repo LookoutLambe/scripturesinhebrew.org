@@ -1,4 +1,3 @@
-// nt_verses/tit.js — Titus verse data
 (function() {
 var tit_ch1Verses = [
   { num:"א", words:[["פּוֹלוֹס","Paul"],["עֶבֶד","a servant of"],["אֱלֹהִים","God"],["וּשְׁלוּחַ","and an apostle of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["לְפִי","according to"],["אֱמוּנַת","the faith of"],["בְּחִירֵי","the chosen of"],["אֱלֹהִים","God"],["וְדַעַת","and the knowledge of"],["הָאֱמֶת","the truth"],["אֲשֶׁר","which"],["כְּפִי","according to"],["יִרְאַת","godliness"],["אֱלֹהִים",""],["׃",""]] },

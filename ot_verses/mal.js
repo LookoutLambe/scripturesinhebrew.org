@@ -1,4 +1,3 @@
-// ot_verses/mal.js — Malachi verse data
 (function() {
 var mal_ch1Verses = [
   { num:"א", words:[["מַשָּׂא","the burden of"],["דְבַר־יְהוָה","the word of the LORD"],["אֶל־יִשְׂרָאֵל","to Israel"],["בְּיַד","by the hand of"],["מַלְאָכִי","Malachi"],["׃",""]] },

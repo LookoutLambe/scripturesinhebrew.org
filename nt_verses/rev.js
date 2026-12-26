@@ -1,4 +1,3 @@
-// nt_verses/rev.js — Revelation verse data
 (function() {
 var rev_ch1Verses = [
   { num:"א", words:[["חֶזְיוֹן","the vision of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["אֲשֶׁר","that"],["נָתַן־לוֹ","gave him"],["הָאֱלֹהִים","God"],["לְהַרְאוֹת","to show"],["אֶת־עֲבָדָיו","his servants"],["אֶת־אֲשֶׁר","what"],["יִהְיֶה","will be"],["בִּמְהֵרָה","quickly"],["וַיִּשְׁלַח","and he sent"],["וַיּוֹדַע","and made known"],["בְּיַד־מַלְאָכוֹ","by the hand of his angel"],["לְעַבְדּוֹ","to his servant"],["לְיוֹחָנָן","to John"],["׃",""]] },

@@ -1,4 +1,3 @@
-// nt_verses/1pe.js — 1 Peter verse data
 (function() {
 var _1pe_ch1Verses = [
   { num:"א", words:[["פֶּטְרוֹס","Peter"],["שְׁלוּחַ","an apostle of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["אֶל־הַגֵּרִים","to the strangers"],["הַנְּפוֹצִים","who are scattered"],["בְּפָנְטוֹס","in Pontus"],["גָּלַטְיָא","Galatia"],["קַפּוֹדְקִיָּא","Cappadocia"],["אַסְיָא","Asia"],["וּבִיתִינְיָא","and Bithynia"],["׃",""]] },

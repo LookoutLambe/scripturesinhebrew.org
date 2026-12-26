@@ -1,4 +1,3 @@
-// nt_verses/rom.js — Romans verse data
 (function() {
 var rom_ch1Verses = [
   { num:"א", words:[["פּוֹלוֹס","Paul"],["עֶבֶד","a servant of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["מְקֹרָא","called"],["לִהְיוֹת","to be"],["שָׁלוּחַ","an apostle"],["וְנִבְדָּל","and separated"],["לִבְשׂוֹרַת","for the gospel of"],["אֱלֹהִים","God"],["׃",""]] },

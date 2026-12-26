@@ -1,4 +1,3 @@
-// ot_verses/oba.js — Obadiah verse data
 (function() {
 var oba_ch1Verses = [
   { num:"א", words:[["חֲזוֹן","the vision of"],["עֹבַדְיָה","Obadiah"],["כֹּה־אָמַר","thus says"],["אֲדֹנָי","Lord"],["יְהוִה","GOD"],["לֶאֱדוֹם","concerning Edom"],["שְׁמוּעָה","a report"],["שָׁמַעְנוּ","we have heard"],["מֵאֵת","from"],["יְהוָה","the LORD"],["וְצִיר","and an ambassador"],["בַּגּוֹיִם","among the nations"],["שֻׁלָּח","is sent"],["קוּמוּ","arise"],["וְנָקוּמָה","and let us rise up"],["עָלֶיהָ","against her"],["לַמִּלְחָמָה","for battle"],["׃",""]] },

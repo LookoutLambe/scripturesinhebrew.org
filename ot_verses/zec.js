@@ -1,4 +1,3 @@
-// ot_verses/zec.js — Zechariah verse data
 (function() {
 var zec_ch1Verses = [
   { num:"א", words:[["בַּחֹדֶשׁ","in the month"],["הַשְּׁמִינִי","the eighth"],["בִּשְׁנַת","in the year"],["שְׁתַּיִם","two"],["לְדָרְיָוֶשׁ","of Darius"],["הָיָה","was"],["דְבַר־יְהוָה","the word of the LORD"],["אֶל־זְכַרְיָה","to Zechariah"],["בֶּן־בֶּרֶכְיָה","the son of Berechiah"],["בֶּן־עִדּוֹ","the son of Iddo"],["הַנָּבִיא","the prophet"],["לֵאמֹר","saying"],["׃",""]] },

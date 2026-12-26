@@ -1,4 +1,3 @@
-// ot_verses/isa.js — Isaiah verse data
 (function() {
 var isa_ch1Verses = [
   { num:"א", words:[["חֲזוֹן","the-vision-of"],["יְשַׁעְיָהוּ","Isaiah"],["בֶן־אָמוֹץ","son-of-Amoz"],["אֲשֶׁר","which"],["חָזָה","saw"],["עַל־יְהוּדָה","concerning-Judah"],["וִירוּשָׁלָ͏ִם","and-Jerusalem"],["בִּימֵי","in-the-days-of"],["עֻזִּיָּהוּ","Uzziah"],["יוֹתָם","Jotham"],["אָחָז","Ahaz"],["יְחִזְקִיָּהוּ","Hezekiah"],["מַלְכֵי","the-kings-of"],["יְהוּדָה","Judah"],["׃",""]] },

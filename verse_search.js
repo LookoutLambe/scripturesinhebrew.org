@@ -1,17 +1,6 @@
-/* Shared verse-text search for every volume.
- *
- * Hebrew matches with or without nikkud — אלהים finds אֱלֹהִים — because both
- * sides are reduced to bare consonants with final forms folded in. English
- * matches the interlinear gloss AND the translation column, so a word that
- * only appears in the translation ("judgment") is still found.
- *
- * The reader's own search box, the nav drawer and the home page all go
- * through this, so the three behave identically.
- */
 (function (global) {
   'use strict';
 
-  // U+0591–U+05C7 covers niqqud, the te'amim, maqqef and sof pasuq
   var POINTS = /[֑-ׇ]/g;
   var PUNCT  = /[׳״‎‏"'`‘’־׀׃-]/g;
   var FINALS = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ',
@@ -34,15 +23,12 @@
 
   function hasHebrew(s) { return /[֐-׿]/.test(String(s || '')); }
 
-  /** "Genesis 1:1" -> "Genesis|1|1", the key _englishMap uses. */
   function engKeyOf(ref) {
     var m = String(ref || '').match(/^(.*\S)\s+(\d+):(\d+)$/);
     return m ? (m[1] + '|' + m[2] + '|' + m[3]) : '';
   }
 
   var _engTried = false;
-  /** The translation column normally loads only when dual view opens; search
-   *  needs it too, so pull it in once on first use. */
   function ensureEnglish() {
     if (_engTried) return;
     _engTried = true;
@@ -79,7 +65,6 @@
     return qe.length > 0 && si._ne.indexOf(qe) >= 0;
   }
 
-  /** A short piece of the verse around the hit, for the results list. */
   function snippet(si, q, max) {
     enrich(si);
     max = max || 90;
@@ -121,7 +106,6 @@
     return n;
   }
 
-  /** Go to a hit and flash the verse so the eye lands on it. */
   function goTo(hit) {
     if (!hit) return;
     try { if (typeof global.navTo === 'function') global.navTo(hit.chapId); } catch (e) {}
@@ -140,8 +124,6 @@
     }, 350);
   }
 
-  /* Some volumes load their verse data a book at a time. Search needs all of
-     it, so a page can expose a loader and we pull the rest in on first search. */
   var _preloaded = false, _preloading = false;
   function preload(done) {
     if (_preloaded) { if (done) done(false); return; }
@@ -151,7 +133,7 @@
     _preloading = true;
     loader(function () {
       _preloaded = true; _preloading = false;
-      try { global.searchIndex = null; } catch (e) {}   // rebuild over everything
+      try { global.searchIndex = null; } catch (e) {}
       if (done) done(true);
     });
   }

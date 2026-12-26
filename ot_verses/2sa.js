@@ -1,4 +1,3 @@
-// ot_verses/2sa.js — 2 Samuel verse data
 (function() {
 var _2sa_ch1Verses = [
   { num:"א", words:[["וַיְהִי","it came to pass"],["אַחֲרֵי","after"],["מוֹת","the death of"],["שָׁאוּל","Saul"],["וְדָוִד","and David"],["שָׁב","had returned"],["מֵהַכּוֹת","from striking"],["אֶת־הָעֲמָלֵק","the Amalekites"],["וַיֵּשֶׁב","and remained"],["דָּוִד","David"],["בְּצִקְלָג","in Ziklag"],["יָמִים","days"],["שְׁנָיִם","two"],["׃",""]] },

@@ -1,4 +1,3 @@
-// ot_verses/hos.js — Hosea verse data
 (function() {
 var hos_ch1Verses = [
   { num:"א", words:[["דְּבַר־יְהוָה","the word of the LORD"],["אֲשֶׁר","which"],["הָיָה","was"],["אֶל־הוֹשֵׁעַ","to Hosea"],["בֶּן־בְּאֵרִי","the son of Beeri"],["בִּימֵי","in the days of"],["עֻזִּיָּה","Uzziah"],["יוֹתָם","Jotham"],["אָחָז","Ahaz"],["יְחִזְקִיָּה","Hezekiah"],["מַלְכֵי","kings of"],["יְהוּדָה","Judah"],["וּבִימֵי","and in the days of"],["יָרׇבְעָם","Jeroboam"],["בֶּן־יוֹאָשׁ","the son of Joash"],["מֶלֶךְ","the king of"],["יִשְׂרָאֵל","Israel"],["׃",""]] },

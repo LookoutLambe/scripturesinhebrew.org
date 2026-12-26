@@ -1,4 +1,3 @@
-// ot_verses/zep.js — Zephaniah verse data
 (function() {
 var zep_ch1Verses = [
   { num:"א", words:[["דְּבַר־יְהוָה","the word of the LORD"],["אֲשֶׁר","which"],["הָיָה","was"],["אֶל־צְפַנְיָה","to Zephaniah"],["בֶּן־כּוּשִׁי","son of Cushi"],["בֶן־גְּדַלְיָה","son of Gedaliah"],["בֶּן־אֲמַרְיָה","son of Amariah"],["בֶּן־חִזְקִיָּה","son of Hezekiah"],["בִּימֵי","in the days of"],["יֹאשִׁיָּהוּ","Josiah"],["בֶן־אָמוֹן","son of Amon"],["מֶלֶךְ","the king of"],["יְהוּדָה","Judah"],["׃",""]] },

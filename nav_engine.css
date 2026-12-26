@@ -1,8 +1,4 @@
-/* ══════════════════════════════════════════════════════
-   NAV ENGINE — Unified Navigation for Standard Works
-   ══════════════════════════════════════════════════════ */
 
-/* ── Overlay ── */
 #nav-overlay {
   display: none; position: fixed; inset: 0; z-index: var(--z-scrim);
   background: rgba(0,0,0,0.5); backdrop-filter: blur(2px);
@@ -10,22 +6,9 @@
 }
 #nav-overlay.open { display: block; opacity: 1; }
 
-/* ── Sidebar Panel (palette matches right #xref-panel / Study drawer) ── */
 
 #nav-sidebar.open { transform: translateX(0); }
 
-/* ── Drawer contract (2026-09-02) ─────────────────────────────────────────
-   Every side drawer — this sidebar (left), the glossary (left), the Study
-   panel (right), the annotations panel (right) — CLOSES BY TRANSFORM and
-   opens to translateX(0). Where a drawer sits is decided here and nowhere
-   else; the pages say only what a drawer looks like. A drawer's width may
-   change at any time (the phone rule in nav_engine.js makes them
-   full-screen) without moving it, because the closed position never
-   depends on the width. And no drawer animates before the shell has
-   painted (html.sw-shell-pending), so a rule that lands after first paint
-   cannot slide a closed drawer across the screen — which is exactly what
-   a numeric right:-55% → right:-102vw change did on every phone load: the
-   Study panel stood 170px inside the screen and slid out. */
 #xref-panel, #annotations-panel {
   right: 0 !important; left: auto !important;
   transform: translateX(100%) !important;
@@ -33,11 +16,6 @@
 }
 
 #xref-panel.open, #annotations-panel.open, #glossary-panel.open { transform: translateX(0) !important; }
-/* A CLOSED DRAWER IS CLOSED TO THE KEYBOARD AND TO A SCREEN READER TOO (2026-12-24). Slid off the screen, a shut drawer
-   still took the Tab key, and a screen reader, or anything that reads the page as a tree, was given its buttons
-   ("Close", the library, "Close glossary") as if they stood on the page. Shut, a drawer is hidden as well as slid
-   away; it goes only when the slide out has ended (the delay on visibility), and is back the moment it is opened.
-   (html before the id: these must win over each drawer's own transition, wherever a page states it.) */
 html #nav-sidebar { visibility: hidden; transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.28s ease, visibility 0s linear 0.28s !important; }
 html #nav-sidebar.open { visibility: visible; transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.28s ease, visibility 0s !important; }
 html #xref-panel, html #annotations-panel, html #glossary-panel { visibility: hidden; transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.28s !important; }
@@ -45,7 +23,6 @@ html #xref-panel.open, html #annotations-panel.open, html #glossary-panel.open {
 html.sw-shell-pending #nav-sidebar, html.sw-shell-pending #xref-panel,
 html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel { transition: none !important; }
 
-/* ── Search Bar ── */
 
 
 .nav-icon-btn {
@@ -55,13 +32,6 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
   font-weight: 600;
   cursor: pointer; padding: 4px 6px; line-height: 1;
 }
-/* Hover is the accent, not --sw-gold-bright. That token is pinned to
-   --on-chrome (it also carries the search input's text and the library
-   cards' Hebrew, which must stay neutral), and --sw-gold resolves to
-   --on-chrome too — so hovering these buttons used to repaint #ecfdf5
-   with #ecfdf5 and nothing moved. One token was doing two jobs: text on
-   chrome, and interactive highlight. The highlight job belongs to the
-   accent that is always bright on chrome. */
 .nav-icon-btn:hover { color: var(--here-chrome); }
 .nav-home-btn { font-size: 1.5em; }
 .nav-close-btn {
@@ -73,7 +43,6 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
 }
 .nav-close-btn:hover { color: var(--here-chrome); }
 
-/* ── Footer: bookmarks ── */
 .nf-bm {
   border: 1px solid var(--rule, var(--rule));
   border-radius: 8px;
@@ -86,30 +55,13 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
 .nf-bm-title { font-size: 0.95em; color: var(--ink, #1a1a1a); }
 .nf-bm-heb { font-family: 'David Libre',serif; font-size: 1.05em; color: var(--accent, var(--here-chrome)); margin-top: 2px; }
 
-/* ── Search Results ── */
 
 .nav-search-results.open { display: block; }
 
 
 .nav-search-result .sr-vol { font-size: 0.75em; color: var(--ink-light, #888); margin-left: 8px; }
 
-/* ── Volume Tabs ── */
-/* ── Direction: the chrome reads LTR, only its Hebrew is RTL ──────────
-   The drawer inherits direction:rtl from the page, because the page is a
-   Hebrew reader. That is right for the text and wrong for every control
-   around it, and it failed in two ways that both looked like width bugs:
-
-     · `text-overflow: ellipsis` truncates at the INLINE END, which under
-       rtl is the LEFT. "Old Testament" rendered as "…AMENT" — the half
-       that identifies it, cut off.
-     · An overflowing input scrolls to its inline start, so the English
-       placeholder showed its tail: "r jump to a verse… — / or Ctrl+K".
-
-   Neither is fixed by more room. Set direction where the language changes,
-   and isolate the Hebrew inside so it still runs right-to-left. */
 .nav-search-wrap, .nav-vol-tabs { direction: ltr; }
-/* THE DRAWER'S FIELD ON THE WEBSITE (nav_engine.js): a button dressed as the field, opening the bottom row's
-   Search, the site's one search (2026-12-02). The field's own look (sw_theme.css, reader.css) restated for it. */
 #nav-sidebar .nav-search-wrap .nav-search-launch {
   flex: 1; min-width: 0; min-height: 44px;
   display: flex; align-items: center; gap: 8px;
@@ -121,7 +73,6 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
 #nav-sidebar .nav-search-wrap .nav-search-launch svg { flex: none; }
 #nav-sidebar .nav-search-wrap .nav-search-launch span { min-width: 0; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #nav-sidebar .nav-search-wrap .nav-search-launch:focus-visible { outline: 2px solid var(--here-chrome); outline-offset: 2px; }
-/* the picker's rows and numbers are buttons to the keyboard (nav_engine.js PRESS, 2026-12-18): a ring only a keyboard sees */
 #nav-sidebar .nav-vol-tab:focus-visible, #nav-sidebar .nav-book-row:focus-visible, #nav-sidebar .nav-ch-cell:focus-visible,
 #nav-sidebar .nav-search-result:focus-visible, #nav-sidebar .nav-close-btn:focus-visible { outline: 2px solid var(--here-chrome, var(--here)); outline-offset: -2px; border-radius: 6px; }
 
@@ -137,24 +88,8 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
 .nav-vol-tab.active .vt-heb { color: var(--chrome); }
 
 
-/* ── Library view ── */
 
 
-/* ══════════════════════════════════════════════════════════════════════
-   THE HUB LIBRARY PANEL — ONE HOME.
-
-   .nl-* is created only by renderLibrary(): it is the hub drawer's Continue /
-   Volumes / Study cards and it appears nowhere else. The reader's drawer is a
-   different thing built from .nav-vol-tab and .nav-book-row.
-
-   Its look used to be stated in SIX places across three files — three times
-   here, twice in sw_theme.css, four times in reader.css — several of them in
-   !important, and several through --sw-navy-hover / --sw-gold / --surface-2,
-   tokens the Indigo & Gold port redefined out from under them. What you saw
-   was whichever layer happened to win, which is how the panel ended up with
-   no card surface at all and gold text on beige. All of that is deleted. This
-   is the only block that describes these cards; nothing else may restate it.
-   ══════════════════════════════════════════════════════════════════════ */
 .nl-sec-title {
   padding: 20px 16px 4px; margin: 16px 0 8px;
   font-size: var(--t-micro, 0.72em); color: var(--ink-3);
@@ -173,12 +108,8 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
   cursor: pointer;
 }
 .nl-card, .nl-bm { margin-bottom: 8px; }
-/* the edge marks the hover; the fill never moves, so the card does not flash */
 .nl-card:hover, .nl-tile:hover, .nl-bm:hover { border-color: var(--here); }
 
-/* STACKED, NOT SIDE BY SIDE. .nl-top used to be a flex row with the Hebrew
-   capped at 46%, so "Pearl of Great Price" and פנינת המחיר הגדול each broke
-   over three lines and interleaved. A name gets its own line. */
 .nl-top { display: block; }
 .nl-name, .nl-card-text, .nl-bm-title {
   display: block; color: var(--ink);
@@ -200,8 +131,6 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
 }
 .nl-sub { margin-top: 6px; font-size: var(--t-micro, 0.8em); color: var(--ink-3); }
 
-/* THE STUDY PAGES (nav_engine.js renderLibrary, from site_chrome.js swStudyGroups): one card holding the list,
-   a link a line in ink, a hairline between the groups. The card is the .nl-card's surface and edge. */
 .nl-study {
   display: block; margin-bottom: 8px; padding: 4px 0;
   background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
@@ -215,7 +144,6 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
 .nl-study-link:focus-visible { outline: 2px solid var(--here); outline-offset: -2px; border-radius: 8px; }
 .nl-study-sep { height: 1px; margin: 4px 14px; background: var(--rule); }
 
-/* ── Book List (scrollable area) ── */
 .nav-book-list {
   flex: 1; overflow-y: auto; overflow-x: hidden;
   padding: 8px 0;
@@ -226,7 +154,6 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
 .nav-book-list::-webkit-scrollbar-track { background: var(--bg-deep, var(--paper-2)); }
 .nav-book-list::-webkit-scrollbar-thumb { background: var(--rule, var(--rule)); border-radius: 3px; }
 
-/* ── Footer tools (Export/Import) ── */
 
 .nav-footer .nf-details {
   border-bottom: 1px solid var(--rule-light, var(--rule-light));
@@ -284,11 +211,9 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
 .nav-footer button:hover { border-color: var(--accent, var(--here-chrome)); background: color-mix(in srgb, var(--here-chrome) 12%, transparent); }
 .nav-footer .nf-hint { margin-top: 8px; font-size: 0.75em; color: var(--ink-light, #888); line-height: 1.35; }
 
-/* ── Division Headers ── */
 
 .nav-division:first-child { border-top: none; margin-top: 0; }
 
-/* ── Book Row ── */
 .nav-book-row {
   display: flex; justify-content: space-between; align-items: center;
   padding: 8px 16px; cursor: pointer;
@@ -306,8 +231,6 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
   color: var(--chrome); direction: rtl; font-weight: 600;
 }
 .nav-book-row .nb-en { font-size: 0.88em; color: var(--chrome); font-weight: 600; }
-/* The English name and its count read left to right inside the rtl row (see Direction, above):
-   without it a numbered book ran "Nephi · 22 1" and "← All books" turned its arrow round. */
 .nav-book-row .nb-name, .nav-book-row .nb-en { direction: ltr; unicode-bidi: isolate; }
 .nav-book-row .nb-ch {
   font-size: 0.78em; color: var(--chrome); margin-left: 6px; white-space: nowrap;
@@ -319,18 +242,6 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
 .nav-book-row.expanded .nb-arrow { transform: rotate(90deg); }
 .nav-book-row.single-ch { cursor: pointer; }
 
-/* ── Chapter Grid — a contents page, not a dashboard ──
-   Bare numerals. A chapter number is already a distinct, scannable object;
-   it does not need a container to be tappable. The container cost roughly
-   three times the space and carried all the visual weight on a surface
-   whose entire job is to be scanned, so 50 chapters now fit where 9 did.
-   Position is marked the way print marks it — the numeral takes the accent
-   with a rule under it — never by filling a box.
-
-   THIS IS THE ONE HOME. It used to declare bubbles here, which reader.css
-   then stripped and rebuilt with ~20 !important overrides; reading this
-   file told you the opposite of what rendered, and that cost real time
-   twice. If the grid needs to change, it changes here. */
 .nav-ch-grid {
   display: none; grid-template-columns: repeat(7, 1fr); gap: 0;
   padding: 4px 12px 14px;
@@ -344,11 +255,7 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
   border-bottom: 2px solid transparent;
   transition: color 0.15s, border-color 0.2s, background 0.15s;
 }
-/* the Hebrew chapter name is redundant beside its own numeral at this density */
 .nav-ch-cell .ch-heb { display: none; }
-/* One face, David Libre, here too: the grid was the only place a second
-   typeface (SF Mono) showed. Tabular figures keep the columns aligned, which
-   is what the monospace was for (design pass, 2026-09-26). */
 .nav-ch-cell .ch-num {
   font-size: var(--t-body);
   color: var(--ink-2);
@@ -359,13 +266,6 @@ html.sw-shell-pending #annotations-panel, html.sw-shell-pending #glossary-panel 
 .nav-ch-cell.current { border-bottom-color: var(--here); }
 .nav-ch-cell.current .ch-num { color: var(--here); }
 
-/* ── Dark mode: left panel matches right #xref-panel / Study drawer ──
-   These were neutral greys (#252525 #2a2a2a #333333 #383838 #444444) left
-   over from a grey dark mode two schemes ago, so in dark mode the drawer went
-   grey while every other surface in the app followed the theme.
-   Mapped BY ROLE — surface, recessed control, hairline — not
-   by matching one hex to one token, which is how a palette change turns
-   into a hunt through five files a second time. */
 
 body.dark-mode .nav-search-wrap {
   background: var(--chrome);
@@ -397,17 +297,12 @@ body.dark-mode .nav-footer button {
   border-color: var(--chrome-line);
   color: var(--ink, var(--on-chrome));
 }
-/* dark needs nothing of its own: --card, --rule, --ink and --ink-2 are all
-   theme-scoped, so the one block below is already correct in every theme. */
 body.dark-mode .nf-bm {
   border-color: color-mix(in srgb, var(--here-chrome) 35%, transparent);
   background: var(--chrome);
 }
-/* the grid keeps the panel's own ground in both themes; the cells' dark
-   fill is set once, below, with the book rows it sits among */
 body.dark-mode .nav-division { border-top-color: var(--chrome-line); }
 
-/* ── Breadcrumb ── */
 #nav-breadcrumb {
   position: fixed; top: var(--sw-chrome-h, 52px); left: 0; right: 0; z-index: var(--z-chrome);
   font-family: 'David Libre', serif; font-size: 0.78em;
@@ -421,7 +316,6 @@ body.dark-mode .nav-division { border-top-color: var(--chrome-line); }
   direction: ltr;
 }
 #nav-breadcrumb.visible { display: block; }
-/* Page padding is set dynamically by nav_engine.js when breadcrumb is visible */
 #nav-breadcrumb span { cursor: pointer; transition: color 0.15s; }
 #nav-breadcrumb span:hover { color: var(--here-chrome); }
 #nav-breadcrumb .bc-sep { color: #bbb; margin: 0 6px; cursor: default; }
@@ -431,7 +325,6 @@ body.dark-mode #nav-breadcrumb {
 }
 body.dark-mode #nav-breadcrumb .bc-sep { color: rgba(232, 226, 212, 0.35); }
 
-/* ── Continue Reading Card (index.html) ── */
 .continue-reading {
   background: var(--here-chrome);
   border: 2px solid var(--chrome);
@@ -456,14 +349,9 @@ body.dark-mode .continue-reading {
 body.dark-mode .continue-reading .cr-ref,
 body.dark-mode .continue-reading .cr-heb { color: var(--chrome); }
 
-/* ── Mobile ── */
 @media (max-width: 600px) {
   #nav-sidebar { width: 90vw; }
   .nav-footer { max-height: 38vh; }
-  /* 44px is the touch minimum. This rule existed before and never took
-     effect — the override pile in reader.css forced min-height:0 and a
-     fixed 30px height on every width, so phones got 30px targets. Gap
-     stays 0: the numerals are still the design, just bigger. */
   .nav-ch-grid { grid-template-columns: repeat(5, 1fr); }
   .nav-ch-cell { height: 44px; }
   .nav-book-row { padding: 10px 16px; }
@@ -473,8 +361,6 @@ body.dark-mode .continue-reading .cr-heb { color: var(--chrome); }
   #nav-breadcrumb { font-size: 0.72em; padding: 3px 12px; }
 }
 
-/* ── Mobile nav bar padding fix ── */
-/* On small screens the controls-top wraps to 2+ rows (~100px). No !important — NavEngine may raise padding for breadcrumb. */
 @media (max-width: 600px) {
   .page {
     padding-top: 118px;
@@ -484,7 +370,6 @@ body.dark-mode .continue-reading .cr-heb { color: var(--chrome); }
   }
 }
 
-/* ── Swipe hint (first visit) ── */
 .nav-swipe-hint {
   position: fixed; left: 0; top: 50%; transform: translateY(-50%);
   width: 4px; height: 60px; background: color-mix(in srgb, var(--here-chrome) 30%, transparent);
@@ -497,18 +382,6 @@ body.dark-mode .continue-reading .cr-heb { color: var(--chrome); }
   50% { opacity: 0.7; width: 6px; }
 }
 
-/* ── The reader footer, 2026-09-04: one row, the Spanish/Samoan shape ──
-     Interlinear · Hebrew · Dual · Translit · Nikkud
-   The whole chapter control — next · chapter · previous — is in the HEADER
-   now (site_chrome.css); the footer carries the five modes and nothing
-   else. */
-/* RETIRED BY THE REDESIGN (2026-10-28): the five modes moved into the Aa
-   sheet (site_chrome.js sizePopover), so the row under the text is gone. It
-   is still built, hidden, because the sheet presses its buttons and the
-   swipe and keyboard chapter navigation are installed alongside it.
-   NOT IN THE APPS: there the same footer carries the app's floating
-   chapter row (shell_end.js #sw-app-chapter-row, html.sw-app-chapter-row),
-   and the modes already live in the app's Display Options. */
 html:not(.sw-app-chapter-row) #sw-reader-footer { display: none !important; }
 #sw-reader-footer {
   display: flex;
@@ -522,7 +395,7 @@ html:not(.sw-app-chapter-row) #sw-reader-footer { display: none !important; }
   background: var(--chrome);
   border-top: 2px solid color-mix(in srgb, var(--here-chrome) 35%, transparent);
   font-family: 'David Libre', serif;
-  direction: ltr;              /* the arrows are placed by hand, Hebrew order */
+  direction: ltr;
 }
 #sw-reader-footer .nqd-dock {
   display: flex;
@@ -558,12 +431,9 @@ html:not(.sw-app-chapter-row) #sw-reader-footer { display: none !important; }
   background: color-mix(in srgb, var(--here-chrome) 12%, transparent);
 }
 #sw-reader-footer .nqd-nav-btn:disabled {
-  /* 0.65 keeps a dead arrow clearly de-emphasised but legible (5.02:1) */
   opacity: 0.65;
   cursor: default;
 }
-/* the page's mode bar, moved inside the row: it is a flex child now, not a
-   fixed bar. Every !important here beats reader.css's fixed-position rule. */
 #sw-reader-footer .controls-bottom {
   position: static !important;
   display: flex !important;
@@ -590,9 +460,6 @@ html:not(.sw-app-chapter-row) #sw-reader-footer { display: none !important; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Under 430px the five labels cannot all fit beside two arrows; the short
-   form on data-short takes over. The full name stays as the accessible
-   name and the tooltip. */
 @media (max-width: 360px) {
   #sw-reader-footer .nqd-dock { gap: 4px; }
   #sw-reader-footer .controls-bottom { gap: 4px !important; }
@@ -625,17 +492,7 @@ body.dark-mode #sw-reader-footer {
   }
 }
 
-/* ══════════════════════════════════════════════════════════════════
-   Drawer theme: navy + gold, matching the site chrome (.sw-top-bar,
-   landing cards, reader footer). Overrides the beige base above —
-   the drawer used to fall back to the cream --bg while the rest of
-   the app wears var(--chrome)/var(--here-chrome).
-   ══════════════════════════════════════════════════════════════════ */
 
-/* .nl-sec-title was in here too — the seventh place this panel was described,
-   and the one that actually won. --sw-gold resolves to #F3EDE2, a near-white,
-   so LIBRARY / VOLUMES / STUDY were painted invisible on the beige panel. The
-   library's labels are stated once, above, with the rest of it. */
 #nav-sidebar .nav-division {
   color: var(--sw-gold, var(--here-chrome)) !important;
   border-top-color: color-mix(in srgb, var(--here-chrome) 25%, transparent) !important;
@@ -654,7 +511,6 @@ body.dark-mode #sw-reader-footer {
 #nav-sidebar .nav-search-result.active { background: var(--sw-navy-hover, var(--surface-2)) !important; }
 
 
-/* Dark mode: follow the chrome's near-black variant */
 
 body.dark-mode #nav-sidebar .nav-book-row:hover,
 body.dark-mode #nav-sidebar .nav-book-row.expanded,
@@ -669,17 +525,12 @@ body.dark-mode #nav-sidebar .nav-footer { background: var(--chrome-2) !important
 #nav-sidebar .nav-book-list::-webkit-scrollbar-track { background: var(--sw-navy, var(--chrome)) !important; }
 #nav-sidebar .nav-book-list::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--here-chrome) 40%, transparent) !important; }
 
-/* iPhone: drawer/panel scrolling must not chain to the page behind it */
 #nav-sidebar, #glossary-panel, #xref-panel, #annotations-panel,
 .nav-library, .rsc-panel-card { overscroll-behavior: contain; }
 
-/* (the modes drawer, its grip and its collapse rules were removed 2026-09-04
-   with the one-row footer) */
 
 
 
-/* Reduced motion: the drawer, the side panels, the tabs and the dock snap
-   instead of sliding, matching reader.css's own reduced-motion rules. */
 @media (prefers-reduced-motion: reduce) {
   #nav-overlay, #nav-sidebar, #xref-panel, #annotations-panel, #glossary-panel,
   .nav-vol-tab, .nl-card, [class^="nqd-"], [class*=" nqd-"], #sw-reader-footer {
@@ -687,12 +538,6 @@ body.dark-mode #nav-sidebar .nav-footer { background: var(--chrome-2) !important
   }
 }
 
-/* ── FIRST RUN: ONE QUESTION (nav_engine.js askFirstRun, the redesign, 2026-10-28), never asked twice.
-   A STRIP UNDER THE TEXT since 2026-12-24 (his ruling that day). It had been a card in the middle of the screen over
-   the chapter (his word 2026-12-04, "pop out middle so I can click either"), which on a phone covered a third to two
-   thirds of the text a newcomer had come for. Now the three choices stand side by side in a strip at the foot, above
-   the shell's row and the page's own footer; the chapter above it is read and tapped as usual. On a phone each choice
-   shows its name alone; where there is room, its line of explanation too. ── */
 #sw-first-run {
   position: fixed; left: 0; right: 0; z-index: 2147482000;
   bottom: calc(var(--sw-reader-footer-h, 0px) + var(--sw-app-row-h, 0px) + env(safe-area-inset-bottom, 0px));
@@ -725,7 +570,6 @@ body.dark-mode #nav-sidebar .nav-footer { background: var(--chrome-2) !important
 #sw-first-run .sw-fr-opt:hover { border-color: var(--here); }
 #sw-first-run .sw-fr-opt:focus-visible, #sw-first-run .sw-fr-close:focus-visible { outline: 2px solid var(--here); outline-offset: 2px; }
 #sw-first-run .sw-fr-note { grid-column: 1 / -1; margin: 0; color: var(--ink-3, var(--ink-2)); font-size: 0.84em; }
-/* a phone: the names alone, centred in three even boxes, so the strip stays a strip */
 @media (max-width: 700px) {
   #sw-first-run { padding: 8px 10px 10px; }
   #sw-first-run .sw-fr-card { gap: 6px; }
@@ -733,14 +577,12 @@ body.dark-mode #nav-sidebar .nav-footer { background: var(--chrome-2) !important
   #sw-first-run .sw-fr-opt b { font-size: 0.94em; }
   #sw-first-run .sw-fr-opt span { display: none; }
 }
-/* the Hebrew interface (app-shell/ui_lang.js): the card reads right to left */
 html.sw-ui-he #sw-first-run { direction: rtl; }
 html.sw-ui-he #sw-first-run .sw-fr-opt { text-align: right; align-items: flex-start; }
 html.sw-ui-he #sw-first-run h2 { padding: 0 2px 0 44px; }
 html.sw-ui-he #sw-first-run .sw-fr-close { right: auto; left: -6px; }
 @media (max-width: 700px) { html.sw-ui-he #sw-first-run .sw-fr-opt { text-align: center; align-items: center; } }
 
-/* the Learn Hebrew path's step numbers in the drawer (nav_engine.js) */
 .nl-learn .nl-card-title { display: flex; align-items: center; gap: 8px; }
 .nl-step {
   flex: none; width: 22px; height: 22px; border-radius: 50%;

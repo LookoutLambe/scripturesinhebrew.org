@@ -1,4 +1,3 @@
-// ot_verses/sos.js — Song of Songs verse data
 (function() {
 var sos_ch1Verses = [
   { num:"א", words:[["שִׁיר","the song of"],["הַשִּׁירִים","the songs"],["אֲשֶׁר","which"],["לִשְׁלֹמֹה","Solomon's"],["׃",""]] },

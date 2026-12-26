@@ -1,4 +1,3 @@
-// ot_verses/dan.js — Daniel verse data
 (function() {
 var dan_ch1Verses = [
   { num:"א", words:[["בִּשְׁנַת","in the year of"],["שָׁלוֹשׁ","three"],["לְמַלְכוּת","of the reign of"],["יְהוֹיָקִים","Jehoiakim"],["מֶלֶךְ־יְהוּדָה","king of Judah"],["בָּא","came"],["נְבוּכַדְנֶאצַּר","Nebuchadnezzar"],["מֶלֶךְ־בָּבֶל","king of Babylon"],["יְרוּשָׁלַ͏ִם","Jerusalem"],["וַיָּצַר","and besieged"],["עָלֶיהָ","it"],["׃",""]] },

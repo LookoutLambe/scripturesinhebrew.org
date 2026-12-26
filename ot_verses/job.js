@@ -1,4 +1,3 @@
-// ot_verses/job.js — Job verse data
 (function() {
 var job_ch1Verses = [
   { num:"א", words:[["אִישׁ","a man"],["הָיָה","was"],["בְאֶרֶץ־עוּץ","in the land of Uz"],["אִיּוֹב","Job"],["שְׁמוֹ","his name"],["וְהָיָה","and was"],["הָאִישׁ","the man"],["הַהוּא","that"],["תָּם","blameless"],["וְיָשָׁר","and upright"],["וִירֵא","and one who feared"],["אֱלֹהִים","God"],["וְסָר","and turned away"],["מֵרָע","from evil"],["׃",""]] },

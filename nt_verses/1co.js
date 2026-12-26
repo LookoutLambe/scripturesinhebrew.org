@@ -1,4 +1,3 @@
-// nt_verses/1co.js — 1 Corinthians verse data
 (function() {
 var _1co_ch1Verses = [
   { num:"א", words:[["פּוֹלוֹס","Paul"],["מְקֹרָא","called"],["לִהְיוֹת","to be"],["שְׁלוּחַ","an apostle of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["בִּרְצוֹן","by the will of"],["אֱלֹהִים","God"],["וְסוֹסְתְּנִיס","and Sosthenes"],["אָחִינוּ","our brother"],["׃",""]] },

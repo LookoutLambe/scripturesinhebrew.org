@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" dir="rtl">
 <head>
-<!-- EVERY ADDRESS OF THE SITE (sw_route.js): first, because on the website it sets the <base> everything below is read against. -->
 <script src="sw_route_map.js?v=2"></script>
 <script src="sw_route.js?v=10"></script>
-<!-- THE WEB SHELL (app-shell/pwa_shell.js): in every browser the site wears the app; inside the native apps this line does nothing. -->
 <script>window.SW_EDITION={"key":"bible","name":"Hebrew Interlinear Bible","short":"Hebrew Bible","volumes":["ot","nt"],"home":"index.html","summaries":true,"crossrefs":false,"sold":false,"web":true};</script>
 <script src="app-shell/pwa_shell.js?v=27"></script>
 <link rel="stylesheet" href="fonts/david_libre.css?v=5">
@@ -19,7 +17,6 @@
 <link rel="canonical" href="https://scripturesinhebrew.com/nt.html">
 <title>Hebrew New Testament Interlinear · Hebrew Interlinear Bible</title>
 <meta name="description" content="The Hebrew New Testament, free to read, with the English beside it. Every word carries its transliteration and English gloss beneath it.">
-<!-- the volume's one address is its page under /hebrew/ (2026-12-20); on the website this page moves there at once (sw_route.js) -->
 <meta property="og:title" content="Hebrew New Testament Interlinear · Hebrew Interlinear Bible">
 <meta property="og:description" content="Delitzsch’s Hebrew New Testament, revised by Chris Lambe, word by word with English glosses, transliteration and roots.">
 <meta property="og:type" content="book">
@@ -42,7 +39,6 @@
 .chapter-summary-en { font-family: 'David Libre', 'Georgia', serif; font-size: 0.92em; color: var(--ink); direction: ltr; line-height: 1.55; opacity: 0.9; margin-top: 10px; text-align: left; }
 .chapter-summary-he { font-family: 'David Libre', serif; font-size: 1.05em; color: var(--ink); direction: rtl; line-height: 1.65; opacity: 0.92; margin-top: 10px; text-align: right; }
 
-/* === INTERLINEAR CORE === */
 .verse { display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--rule-light); padding: 12px 0; direction: rtl; transition: background 0.2s; }
 .verse-num { font-family: 'David Libre', serif; font-size: 1.2em; font-weight: 700; color: var(--verse-num); min-width: 30px; text-align: center; padding-top: 3px; cursor: pointer; user-select: none; flex-shrink: 0; line-height: 1.2; }
 .verse-num .verse-num-arabic { display: block; font-size: 0.55em; color: var(--ink-light); font-weight: 400; font-family: 'David Libre', 'Georgia', serif; opacity: 0.7; }
@@ -54,16 +50,11 @@
 .tl { font-family: 'David Libre', 'Georgia', serif; font-size: 0.78em; color: var(--ink-light); direction: ltr; text-align: center; white-space: nowrap; opacity: 0.7; }
 .word-unit.sof .hw::after { content: ' ׃'; }
 body.hide-translit .tl { display: none; }
-/* Interlinear chapter headings live in reader.css (.heading-flow). The copy
-   that used to sit here was dead — .hw/.tl/.gl there are !important, so
-   these sizes never applied — and it was duplicated in four other pages. */
 .heading-dash { align-self: center; opacity: 0.55; margin: 0 5px; }
 .chapter-heading .chapter-summary-he { display: none; }
 .chapter-heading .chapter-summary-en { display: none; }
 body.dual-mode .chapter-heading .chapter-summary-en { display: block; }
 
-/* Hebrew Only drops the gloss; transliteration stays under the reader's own
-   Transliterate toggle (body.hide-translit), which used to be overridden here */
 body.hide-gloss .gl { display: none; }
 body.hide-gloss .hw { font-size: 2.1em; }
 body.hide-gloss .verse { gap: 6px; }
@@ -74,11 +65,9 @@ body.dual-mode .hw { font-size: 1.3em; }@media (max-width: 700px) {
 .verse-english ::selection { background: transparent !important; color: inherit !important; }
 
 .verse.highlighted { background: var(--highlight); border-radius: 4px; }
-/* Persistent user highlight (does not clear on selection/copy) */
 .verse.user-highlight { background: rgba(255, 230, 140, 0.35); border-radius: 4px; }
 body.dark-mode .verse.user-highlight { background: color-mix(in srgb, var(--here) 18%, transparent); }
 
-/* === CONTROLS === */
 .controls-top {
   position: fixed; top: 0; left: 0; right: 0; z-index: var(--z-chrome);
   background: var(--chrome); color: var(--here);
@@ -118,13 +107,11 @@ body.dark-mode .verse.user-highlight { background: color-mix(in srgb, var(--here
 .nav-prev:hover:not(:disabled), .nav-next:hover:not(:disabled) { background: var(--surface-2); }
 .nav-prev:disabled, .nav-next:disabled { opacity: 0.3; cursor: default; }
 
-/* === READING PROGRESS === */
 #reading-progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); z-index: calc(var(--z-chrome) + 1); width: 0%; transition: width 0.1s; }
 
 
 
 
-/* === WORD POPUP === */
 #word-popup {
   display: none; position: fixed; z-index: var(--z-pop);
   background: #fff; border: 2px solid var(--here);
@@ -139,7 +126,6 @@ body.dark-mode .verse.user-highlight { background: color-mix(in srgb, var(--here
 .popup-detail { font-family: 'David Libre', serif; font-size: 0.8em; color: var(--ink-light); direction: ltr; line-height: 1.5; }
 .popup-detail span { font-weight: 600; }
 
-/* === SEARCH === */
 #search-container {
   position: fixed; top: -120px; left: 0; right: 0; z-index: var(--z-search);
   background: #fff; border-bottom: 2px solid var(--accent);
@@ -160,9 +146,7 @@ body.dark-mode .verse.user-highlight { background: color-mix(in srgb, var(--here
 .search-result-ref { font-family: 'David Libre', 'Georgia', serif; font-size: 0.8em; color: var(--accent-deep); direction: ltr; margin-bottom: 2px; }
 .search-result-text { font-size: 1em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* nav dropdown styles moved to nav_engine.css */
 
-/* Keyboard shortcuts overlay */
 #shortcuts-overlay {
   display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
   z-index: var(--z-sheet); background: rgba(0,0,0,0.7); justify-content: center; align-items: center;
@@ -176,9 +160,7 @@ body.dark-mode .verse.user-highlight { background: color-mix(in srgb, var(--here
   pointer-events: none; opacity: 0; transition: opacity 0.5s ease;
   white-space: nowrap; direction: ltr;
 }
-/* Interlinear landing — hero word-stacks + stacked book titles (matches BOM landing) */
 
-/* === LANDING BOOK BUTTONS === */
 .landing-book-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; }
 .landing-book-btn {
   display: flex; justify-content: space-between; align-items: center;
@@ -191,7 +173,6 @@ body.dark-mode .verse.user-highlight { background: color-mix(in srgb, var(--here
 .landing-book-btn .book-en { font-size: 0.95em; flex: 1; margin: 0 12px; }
 .landing-book-btn .book-ch-count { font-size: 0.75em; opacity: 0.6; white-space: nowrap; }
 
-/* === PAGE ANIMATIONS === */
 @media (max-width: 600px) {
   .page { padding: 50px 10px 45px; padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
   .book-title { font-size: 1.8em; }
@@ -213,7 +194,6 @@ body.dark-mode .landing-book-btn:hover { background: var(--surface-2); }
 .glossary-biblical-ref-key { font-weight: 600; color: var(--accent-deep); }
 
 
-/* === FORCE UI FONT (David Libre) === */
 body, button, input, select, textarea,
 .chapter-label-en, .gl, .tl,
 .popup-translit, .popup-gloss, .popup-detail, .popup-strong,
@@ -224,24 +204,8 @@ body, button, input, select, textarea,
   font-family: 'David Libre', serif !important;
 }@media (max-width:600px) {body:not(.hide-sel-toolbar) #main-content{padding-right:52px!important;}}
 
-/* -- Dual: Hebrew and English at the same size, split 55/45, and the
-      chapter summary laid out side by side the way the verses are. -- */
-/* The desktop Dual split lives in reader.css (body.dual-mode .verse-english,
-   flex: 45 1 0) together with its @media(max-width:600px) override that
-   stacks the two columns on a phone. A verbatim COPY of the desktop rule
-   used to sit here, and because a page's inline <style> comes after the
-   linked sheet it beat that override at every width: on a 375px screen the
-   English kept flex 45 and the Hebrew collapsed to a 6px column whose words
-   spilled across it, so the two languages printed on top of each other.
-   Removed — reader.css owns this. bom/bom.html is not affected: it carries
-   the whole block inline, 600px override included, in the right order. */
 body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
 
-/* The Dual chapter-heading layout moved to reader.css. It lived here in four
-   identical copies, and because a page's inline <style> comes after the
-   linked sheet, those copies beat reader.css's @media(max-width:600px)
-   stacking rule at every width — which is why the summary stayed side by
-   side on a phone. One home now. */
 </style>
 </head>
 <body>
@@ -264,11 +228,9 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
   <div class="popup-detail" id="popup-detail"></div>
 </div>
 
-<!-- Panel Overlay -->
 <div id="panel-overlay" onclick="closeGlossary();closeAnnotationsPanel();"></div>
 
 
-<!-- Selection Toolbar -->
 <div id="sel-toolbar">
   <button id="sel-btn-close" onclick="toggleFloatingSelToolbar(event)" title="Hide tools. Reopen them from the tab at the screen edge." aria-label="Hide study tools">✕</button>
   <button id="sel-btn-highlight" onclick="selToolbarToggleColors()" title="Highlight" aria-label="Highlight"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l5 5L9 20H4v-5z"/></svg></button>
@@ -300,7 +262,6 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
   </div>
 </div>
 
-<!-- Selection popover: shows at the selected text, colors first -->
 <div id="hl-pop" role="toolbar" aria-label="Highlight selection">
   <div class="sel-color-row" id="hl-row-hl">
     <span class="sel-color-row-label">HL</span>
@@ -328,7 +289,6 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
   </div>
 </div>
 
-<!-- Share Popup -->
 <div id="share-overlay" onclick="closeSharePopup()"></div>
 <div id="share-popup">
   <span class="share-close" onclick="closeSharePopup()">✕</span>
@@ -343,7 +303,6 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
   </div>
 </div>
 
-<!-- Glossary Panel -->
 <div id="glossary-panel" role="dialog" aria-label="Glossary">
   <div class="glossary-header">
     <h3>&#x1F4D6; Root Glossary</h3>
@@ -364,7 +323,6 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
   <div id="glossary-list"></div>
 </div>
 
-<!-- Annotations Panel -->
 <div id="annotations-panel" role="dialog" aria-label="Annotations">
   <div class="ann-panel-header">
     <h3>&#x1F4DD; Annotations</h3>
@@ -380,7 +338,6 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
   <button class="ann-export-btn" onclick="copyAllNotes()">Copy All Notes</button>
 </div>
 
-<!-- Cross-Reference Panel -->
 <div id="xref-panel">
   <div class="xref-panel-header">
     <h3>Study</h3>
@@ -472,10 +429,6 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
   <div class="ornament" id="main-ornament" style="display:none">&#x2726; &#x2726; &#x2726;</div>
   <main id="main-content">
     <div class="chapter-panel" id="panel-landing" style="display:block;"></div>
-  <!-- The volume's prose. Real markup, not a string inside the READER config,
-       so it can be edited as prose and so it is readable without running any
-       JavaScript; reader_core.js moves it into the landing after the chapter
-       grids are built (innerHTML there would destroy it in place). -->
   <div id="volume-about" class="sw-front tr-body landing-about">
     <hr class="tr-rule tr-rule--narrow">
     <h2 class="tr-title">About this volume</h2>
@@ -530,9 +483,6 @@ body.dual-mode .colophon .word-unit .hw { font-size: 1em; }
 
 <script src="interlinear_gloss.js?v=10"></script>
 <script>
-// === READER CONFIG (phase 2) — see ot.html; the shared reader lives in
-// reader_core.js / reader_ui.js and reads everything volume-specific here.
-// === NT BOOKS DATA ===
 var NT_BOOKS = [
   {prefix:'matt', en:'Matthew', he:'\u05DE\u05B7\u05EA\u05BC\u05B8\u05D9', ch:28, cat:'Gospels', catHe:'\u05D1\u05B0\u05E9\u05C2\u05D5\u05E8\u05D5\u05B9\u05EA'},
   {prefix:'mark', en:'Mark', he:'\u05DE\u05B7\u05E8\u05B0\u05E7\u05D5\u05B9\u05E1', ch:16, cat:'Gospels', catHe:'\u05D1\u05B0\u05E9\u05C2\u05D5\u05E8\u05D5\u05B9\u05EA'},
@@ -573,8 +523,8 @@ window.READER = {
   plainPages: 'hebrew/new-testament/index.html',
   firstChapter: 'matt-ch1',
   englishData: '_ntEnglishData',
-  verseDir: 'nt_verses',      // lazy books: <verseDir>/manifest.js says which file holds which chapter
-  englishDir: 'nt_english',   // the Dual column, one chunk per verse file, fetched with the book while Dual is on
+  verseDir: 'nt_verses',
+  englishDir: 'nt_english',
   headingsEn: '_ntChapterHeadings',
   headingsHe: '_ntChapterHeadingsHeb',
   headingWords: '_ntHeadingWords',
@@ -582,7 +532,7 @@ window.READER = {
   catEn: { 'Gospels': 'Gospels', 'History': 'History', 'Pauline': 'Pauline Epistles', 'General': 'General Epistles', 'Prophecy': 'Prophecy' },
   catHe: { 'Gospels': 'בְּשׂוֹרוֹת', 'History': 'דִּבְרֵי הַיָּמִים', 'Pauline': 'אִגְּרוֹת פּוֹלוּס', 'General': 'אִגְּרוֹת כְּלָלִיּוֹת', 'Prophecy': 'נְבוּאָה' },
   byline: 'The Hebrew is Franz Delitzsch\u2019s, revised by Chris Lambe.',
-  cover: ['cover-nt-interlinear', 725],   /* the edition the page is: the interlinear's own cover (8.5 x 11) */
+  cover: ['cover-nt-interlinear', 725],
   heroHtml: '<span class="hlw"><span class="hlw-hw">הַבְּרִית</span><span class="hlw-tl">habberit</span><span class="hlw-gl">The Testament</span></span>' +
         '<span class="hlw"><span class="hlw-hw">הַחֲדָשָׁה</span><span class="hlw-tl">hachadasha</span><span class="hlw-gl">New</span></span>',
   bookTranslit: {
@@ -595,30 +545,22 @@ window.READER = {
   bookAliases: { 'matthew':'matt', 'mat':'matt', 'mk':'mark', 'lk':'luke', 'luk':'luke', 'jn':'john', 'joh':'john', 'ac':'acts', 'act':'acts', 'romans':'rom', 'ro':'rom', '1cor':'1co', '1corinthians':'1co', '2cor':'2co', '2corinthians':'2co', 'galatians':'gal', 'ephesians':'eph', 'philippians':'php', 'phil':'php', 'colossians':'col', '1thess':'1th', '1thessalonians':'1th', '2thess':'2th', '2thessalonians':'2th', '1tim':'1ti', '1timothy':'1ti', '2tim':'2ti', '2timothy':'2ti', 'titus':'tit', 'philemon':'phm', 'phlm':'phm', 'hebrews':'heb', 'james':'jas', 'jam':'jas', '1pet':'1pe', '1peter':'1pe', '2pet':'2pe', '2peter':'2pe', '1john':'1jn', '2john':'2jn', '3john':'3jn', 'jude':'jude', 'jud':'jude', 'revelation':'rev', 'revelations':'rev', 'apocalypse':'rev' }
 };
 </script>
-<!-- chapter summaries (251 KB eager) are now per-book in nt_headings/,
-     fetched with the book by VolumeLoader. tools/build_heading_manifests.js -->
 <script src="reader_core.js?v=57"></script>
 
-<!-- Strong's lookup + Root glossary data -->
 <script src="xref_common.js?v=12"></script>
 <script src="translit.js?v=24"></script>
 <script src="verse_loader.js?v=7"></script>
 <script src="root_scorecard.js?v=427"></script>
 <script>RootScorecard.init({ vol: 'nt', base: '' });</script>
 
-<!-- Verse data files -->
-<!-- English text for dual mode -->
 
-<!-- Chapter headings (official study summaries) -->
-<script src="nt_verses/manifest.js?v=3"></script>  <!-- lazy books: the verse files load on demand (reader_core.js VolumeLoader) -->
+<script src="nt_verses/manifest.js?v=3"></script>
 
-<!-- Cross-reference data + engine -->
-<!-- nt_crossrefs.js is fetched on idle by crossrefs_engine.js (it was 475 KB of blocking critical path) -->
 <script src="crossrefs_engine.js?v=43"></script>
 
 <script src="reader_surface.js?v=80"></script>
-<script src="paleo.js?v=1"></script>  <!-- the Paleo-Hebrew layer: off until the reader switches it on -->
-<script defer src="nt_stress.js?v=4"></script>  <!-- where the accent falls; deferred, applied on arrival -->  <!-- panels, selection tools, annotation marks: one copy for all six pages -->
+<script src="paleo.js?v=1"></script>
+<script defer src="nt_stress.js?v=4"></script>  
 <script src="reader_ui.js?v=66"></script>
 <script src="notes_engine.js"></script>
 <script src="site_chrome.js?v=86" data-sw-volume="nt"></script>
@@ -638,7 +580,6 @@ NavEngine.init({
 });
 </script>
 
-<!-- Keyboard Shortcuts Overlay -->
 <div id="shortcuts-overlay">
   <div style="background:var(--bg);border:2px solid var(--accent-deep);border-radius:8px;padding:24px;max-width:420px;width:90%;max-height:80vh;overflow-y:auto;direction:ltr;font-family:'David Libre', 'Georgia', serif;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">

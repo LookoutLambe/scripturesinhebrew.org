@@ -1,4 +1,3 @@
-// ot_verses/rth.js — Ruth verse data
 (function() {
 var rth_ch1Verses = [
   { num:"א", words:[["וַיְהִי","it came to pass"],["בִּימֵי","in the days of"],["שְׁפֹט","the judging of"],["הַשֹּׁפְטִים","the judges"],["וַיְהִי","that there was"],["רָעָב","a famine"],["בָּאָרֶץ","in the land"],["וַיֵּלֶךְ","and went"],["אִישׁ","a man"],["מִבֵּית","from Beth-"],["לֶחֶם","lehem"],["יְהוּדָה","Judah"],["לָגוּר","to sojourn"],["בִּשְׂדֵי","in the country of"],["מוֹאָב","Moab"],["הוּא","he"],["וְאִשְׁתּוֹ","and his wife"],["וּשְׁנֵי","and two"],["בָנָיו","his sons"],["׃",""]] },

@@ -1,4 +1,3 @@
-// ot_verses/1ch.js — 1 Chronicles verse data
 (function() {
 var _1ch_ch1Verses = [
   { num:"א", words:[["אָדָם","Adam"],["שֵׁת","Seth"],["אֱנוֹשׁ","Enos"],["׃",""]] },

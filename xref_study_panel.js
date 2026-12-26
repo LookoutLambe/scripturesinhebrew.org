@@ -1,4 +1,3 @@
-/* ── Unified Study drawer: Refs · Bookmarks · Notes · More ── */
 (function () {
   'use strict';
 
@@ -25,7 +24,6 @@
     });
   }
 
-  /** Open right Study drawer and optionally select a tab */
   function openXrefStudyAt(which) {
     which = which || 'refs';
     var xp = panelEl();
@@ -54,7 +52,6 @@
     } catch (e3) {}
   }
 
-  /** Wire tab buttons once */
   function bindStudyTabsOnce() {
     var panel = panelEl();
     if (!panel || panel.getAttribute('data-study-tab-bound') === '1') return;
@@ -75,7 +72,6 @@
     });
   }
 
-  /** Pages without unified nav sidebar (e.g. JST) omit bookmark/note/offline tools */
   function deferHideUnusedStudyTabs() {
     setTimeout(function () {
       if (document.getElementById('nav-sidebar')) return;

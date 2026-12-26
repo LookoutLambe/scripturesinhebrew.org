@@ -1,4 +1,3 @@
-// ot_verses/2ch.js — 2 Chronicles verse data
 (function() {
 var _2ch_ch1Verses = [
   { num:"א", words:[["וַיִּתְחַזֵּק","and established himself"],["שְׁלֹמֹה","Solomon"],["בֶן־דָּוִיד","the son of David"],["עַל־מַלְכוּתוֹ","over his kingdom"],["וַיהוָה","and the LORD"],["אֱלֹהָיו","his God"],["עִמּוֹ","with him"],["וַיְגַדְּלֵהוּ","and made him great"],["לְמָעְלָה","exceedingly"],["׃",""]] },

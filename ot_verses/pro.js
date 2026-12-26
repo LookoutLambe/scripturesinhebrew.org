@@ -1,4 +1,3 @@
-// ot_verses/pro.js — Proverbs verse data
 (function() {
 var pro_ch1Verses = [
   { num:"א", words:[["מִשְׁלֵי","the proverbs of"],["שְׁלֹמֹה","Solomon"],["בֶן־דָּוִד","the son of David"],["מֶלֶךְ","the king of"],["יִשְׂרָאֵל","Israel"],["׃",""]] },

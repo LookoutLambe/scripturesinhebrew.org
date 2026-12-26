@@ -1,4 +1,3 @@
-// nt_verses/heb.js — Hebrews verse data
 (function() {
 var heb_ch1Verses = [
   { num:"א", words:[["הָאֱלֹהִים","God"],["אֲשֶׁר","who"],["פְּעָמִים","times"],["רַבּוֹת","many"],["וּבִדְרָכִים","and in ways"],["שׁוֹנִים","various"],["דִּבֶּר","spoke"],["מִקֶּדֶם","of old"],["אֶל־הָאָבוֹת","to the fathers"],["בְּיַד","by the hand of"],["הַנְּבִיאִים","the prophets"],["׃",""]] },

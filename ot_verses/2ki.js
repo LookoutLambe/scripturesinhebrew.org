@@ -1,4 +1,3 @@
-// ot_verses/2ki.js — 2 Kings verse data
 (function() {
 var _2ki_ch1Verses = [
   { num:"א", words:[["וַיִּפְשַׁע","and rebelled"],["מוֹאָב","Moab"],["בְּיִשְׂרָאֵל","against Israel"],["אַחֲרֵי","after"],["מוֹת","the death of"],["אַחְאָב","Ahab"],["׃",""]] },

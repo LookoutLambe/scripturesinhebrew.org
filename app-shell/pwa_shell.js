@@ -1,85 +1,41 @@
-/* THE WEB SHELL — the app, in every browser and on the installed PWA.
- *
- * The iPhone and Android apps are a native shell around the site with the
- * scripts in this folder injected. This file gives a PHONE the same shell in
- * web form, whether the site is open in Safari or Chrome or installed to the
- * home screen: the same injected scripts (shell_start.js, shell_end.js,
- * shell_mark.js), then the five-icon row, the Library, Search, Notes and
- * Settings panels, the player and the launch logo, built here in HTML on the
- * site's own hooks — NavEngine.VOLUMES, NotesEngine, SWReadAloud, stepSize,
- * swApplyTheme — so the page is never reimplemented, only framed.
- *
- * COMPUTERS TOO, since 2026-10-23 (user: "i like what you did for the phone
- * on the web it should be the same for the web now period"). Until then the
- * gate was the pointer — a coarse pointer with no hover got the shell, a
- * mouse kept the old website (user, 2026-09-19: "keep the website the same
- * on the MAC and PC"); that ruling is retired. Inside the native apps this
- * file returns: they inject the shell themselves.
- *
- * Testing the old website: ?shell=0 turns the shell off (remembered until
- * ?shell=1). Every page loads this file first thing in <head>.
- */
 (function () {
   'use strict';
 
-  /* ── 1. THE GATE ─────────────────────────────────────────────────────── */
-  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.swShell) return;  // the iPhone app
-  if (window.AndroidShell) return;                                                                        // the Android app
-  if (window.SMTTS) return;              // the Android build of 2026-09-15 (a WebView over the live site), in testing until 2026-10-01
-  /* the page was opened for the voice (a plain chapter page's "listen to it read aloud", #...&listen=1): read now,
-     because the reader tidies its address before the bar's Listen button exists */
+  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.swShell) return;
+  if (window.AndroidShell) return;
+  if (window.SMTTS) return;
   var cameForVoice = /[#&]listen(=1)?(&|$)/.test((window.swHash ? swHash() : location.hash) || '');
   var phone, force = /(^|[?&])shell=([01])(&|$)/.exec(location.search || '');
   try {
     if (force) { phone = force[2] === '1'; localStorage.setItem('sw-shell-force', force[2]); }
     else { var f = localStorage.getItem('sw-shell-force'); if (f === '1' || f === '0') phone = f === '1'; }
   } catch (e) {}
-  if (phone === undefined) phone = true;     /* every browser, phone or computer */
+  if (phone === undefined) phone = true;
   if (!phone) return;
 
   var me = document.currentScript;
   var BASE = (me && me.src) ? me.src.replace(/app-shell\/pwa_shell\.js.*$/, '') : '';
   var html = document.documentElement;
-  /* THE LOGO ONCE A VISIT (his word 2026-12-02, "lets do 1-5"): the app shows it at launch, not at every page
-     turn, and the website did, for at least 0.9 s on every link followed, while the page itself was ready in
-     0.1 to 0.4 s. The first page of a visit (this tab's session) still opens on it. */
   var firstOfVisit = true;
   try { firstOfVisit = sessionStorage.getItem('sw-logo-shown') !== '1'; sessionStorage.setItem('sw-logo-shown', '1'); } catch (e) {}
   html.classList.add('sw-web-shell');
-  /* NO LOGO OVER A CHAPTER OPENED FROM THE WEB (his ruling, 2026-12-24), nor over a volume's title page: its words are already
-     on the screen (sw_route.js, WORDS AT ONCE). The logo stays on the home page and in the apps. */
   var wordsUp = !!(window.SW_ROUTE && window.SW_ROUTE.booted && window.SW_ROUTE.id);
-  /* and over no page that has its words in it: whoever came from a search to the names, the vocabulary or the grammar
-     waited behind the logo for up to three seconds after the page was there. It covers the home page, and a volume
-     opened at its bare address, where the reader has nothing to show until it is built. */
   var opensOnLogo = /\/(?:(?:index|he|bom|ot|nt|dc|pgp|jst)\.html)?$/.test(location.pathname);
   if (firstOfVisit && !wordsUp && opensOnLogo) html.classList.add('sw-app-booting');
   var bootedAt = Date.now();
 
-  /* The message ports the shared scripts post to (the apps provide them natively). */
   var shell = {};
   window.webkit = { messageHandlers: {
     swShell:  { postMessage: function (m) { try { shell.receive(m || {}); } catch (e) {} } },
     swSpeech: { postMessage: function () {} }
   } };
-  /* The mark in the bar, by URL rather than data URI: THE FILE THE SITE'S OWN BAR ALREADY DREW (site_chrome.js,
-     icons/sw-mark.png?v=5), so the browser has it and fetches nothing. Until 2026-12-12 this named
-     app-shell/appmark.png, the same art at another size, and every first page fetched the mark twice
-     (48 KB, then 31 KB). The apps keep appmark.png (shell_mark.js, their data URI). */
-  /* AN EDITION ON THE WEB (window.SW_EDITION, set by its pages before this file: scripturesinhebrew.org, the Old and
-     New Testaments alone, tools/build_bible_site.sh). It ships no study pages, dictionary, shop or Hebrew interface,
-     so nothing here offers one; on scripturesinhebrew.com ED is null and every line below is as it was. */
   var ED = window.SW_EDITION || null;
   window.__SW_MARK_SRC = BASE + 'icons/sw-mark.png?v=5';
 
-  /* ── 2. DOCUMENT START: the interface's language, the shared stylesheet and boot redirect, and this shell's styles. ── */
-  /* THE INTERFACE LANGUAGE before anything is drawn (app-shell/ui_lang.js, his word 2026-12-04): this file, the bar,
-     the drawer and the reader ask it for their words, so a Hebrew browser gets the house in Hebrew. */
   if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=10"><\/script>');
   document.write('<script src="' + BASE + 'app-shell/shell_start.js"><\/script>');
   document.write('<link rel="stylesheet" href="' + BASE + 'app-shell/pwa_shell.css?v=13">');
 
-  /* ── 3. DOCUMENT END: the shared bar scripts, then the shell's own surface. ── */
   function loadScript(src, done) {
     var s = document.createElement('script'); s.src = src; s.async = false;
     s.onload = done || null; s.onerror = done || null;
@@ -92,7 +48,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onEnd); else onEnd();
 
-  /* ── helpers ─────────────────────────────────────────────────────────── */
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -100,18 +55,14 @@
     return n;
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  /* the interface's words and places (app-shell/ui_lang.js): T('Library'), T('Chapter {0}', 3), REF('Alma 32') */
   function T(s) { var u = window.SW_UI; return u ? u.t.apply(u, arguments) : String(s).replace(/\{0\}/g, arguments[1]); }
   function HE() { return !!(window.SW_UI && window.SW_UI.he); }
   function REF(s) { var u = window.SW_UI; return u ? u.ref(s) : s; }
-  /* the Hebrew interface leads with the Hebrew name; the English is kept beside it, smaller */
   function hebFirst(heb, en, sub) {
     return HE() ? '<span class="sw-app-t sw-app-med sw-app-heb">' + esc(heb) + '</span><span class="' + sub + ' sw-app-en">' + esc(en) + '</span>'
                 : '<span class="sw-app-t sw-app-med">' + esc(en) + '</span><span class="' + sub + ' sw-app-heb">' + esc(heb) + '</span>';
   }
   function pageFile() { return ((window.swPagePath ? swPagePath() : location.pathname).split('/').pop() || 'index.html'); }
-  /* in the registry's order (nav_engine.js VOLUMES), the Book of Mormon
-     first: the Library, the Search chips and the search results alike */
   function volumes() {
     var V = (window.NavEngine && window.NavEngine.VOLUMES) || {};
     return Object.keys(V).map(function (k) { return V[k]; }).filter(function (v) { return v && v.page && v.divisions && v.divisions.length; });
@@ -130,7 +81,6 @@
     try { if (window.NavEngine && window.NavEngine.buildHash) return window.NavEngine.buildHash(vol.key, chapterId); } catch (e) {}
     return chapterId;
   }
-  /* A root-relative site path, the way the site and its last-read record spell one. */
   function open(path) {
     var file = path.split('#')[0], frag = path.split('#').slice(1).join('#');
     closePanel();
@@ -138,7 +88,6 @@
     location.href = BASE + path;
   }
 
-  /* ── ICONS: one small set, stroked, so the row's five and the bar's Listen read as one family. ───── */
   var ICON = {
     library: '<path d="M4 3.5h4v17H4zM10 3.5h4v17h-4zM15.6 4.6l3.9-1 3.4 15.5-3.9 1z"/>',
     read:    '<path d="M12 6.5C10 5 7 4.6 3 5.2v13.3c4-.6 7 0 9 1.5 2-1.5 5-2.1 9-1.5V5.2c-4-.6-7-.2-9 1.3z"/><path d="M12 6.5v13.5"/>',
@@ -164,25 +113,17 @@
     return '<svg viewBox="0 0 24 24" width="' + (size || 24) + '" height="' + (size || 24) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[name] + '</svg>';
   }
 
-  /* ── THE ROW, THE PANEL, THE PLAYER ──────────────────────────────────── */
   var row, panel, player, current = null, listenTimer = null, listening = false;
   var ITEMS = [
     { id: 'library', name: 'Library' }, { id: 'read', name: 'Read' }, { id: 'search', name: 'Search' },
     { id: 'notes', name: 'Notes' }, { id: 'settings', name: 'Settings' }
   ];
-  /* LISTEN LEFT THE ROW FOR THE READER'S BAR (2026-12-19, the layout research): the row is for places and Listen
-     is an action (Apple: a tab bar is for navigation, not for actions), and six items were one more than a
-     bottom row should hold (NN/g, Material: three to five). The iPhone app has had it in the bar since
-     2026-09-19 (AppShell.swift), so the website and the app now agree. mountBarListen() below puts it there. */
 
   function build() {
     if (document.getElementById('sw-app-row')) return;
     row = el('nav', null); row.id = 'sw-app-row'; row.setAttribute('aria-label', T('App'));
     ITEMS.forEach(function (it) {
       var b = el('button'); b.type = 'button'; b.dataset.id = it.id;
-      /* the name under the icon (design audit, 2026-10-27): a first-time
-         visitor cannot guess bare icons, and the label is the button's
-         accessible name, so no aria-label repeats it */
       b.innerHTML = svg(it.id, 23) + '<span class="sw-app-lab">' + esc(T(it.name)) + '</span>';
       b.addEventListener('click', function () { tap(it.id); });
       row.appendChild(b);
@@ -194,7 +135,6 @@
     watchScroll();
     mountBarListen();
     refreshListen();
-    /* the logo before anything: until the page has loaded, at least 0.9 s, never past 4.5 s */
     var done = false;
     function unboot() { if (done) return; done = true; html.classList.remove('sw-app-booting'); }
     function ready() { var left = 900 - (Date.now() - bootedAt); setTimeout(unboot, left > 0 ? left : 0); }
@@ -214,7 +154,6 @@
     if (id === 'listen') { toggleListen(); return; }
     if (id === 'read') {
       closePanel();
-      /* Off the reader (the landing, a study page): Read opens the book where it was left. */
       if (!currentVolume()) {
         var last = null; try { last = window.NavEngine && window.NavEngine.getLastRead && window.NavEngine.getLastRead(); } catch (e) {}
         open(last && last.path ? last.path : ED ? ED.volumes[0] + '.html' : 'bom/bom.html');
@@ -226,9 +165,6 @@
   }
 
   function closePanel() { current = null; panel.classList.remove('open'); panel.innerHTML = ''; markRow(); }
-  /* THE ONE SEARCH (his word 2026-12-02, "lets do 1-5"): the keyboard's / and Ctrl+K (nav_engine.js, and the home
-     page's own keys) and the book drawer's search field open this panel; the drawer's own search had answered them.
-     False until the row is built, so a caller can fall back. */
   window.swOpenSearch = function (text) {
     if (!panel) return false;
     if (typeof text === 'string' && text) query = text;
@@ -245,7 +181,6 @@
     else if (id === 'settings') renderSettings();
   }
 
-  /* A native page on the reader's paper: the navy bar with its title (and a back arrow), the panel colour under the content. */
   function page(title, onBack) {
     panel.innerHTML = '';
     var bar = el('div', 'sw-app-bar');
@@ -265,7 +200,6 @@
     r.innerHTML = html; c.appendChild(r); return r;
   }
 
-  /* ── LIBRARY: volumes → books → chapters, from the site's own registry. ── */
   function renderLibrary(path) {
     var vols = volumes();
     if (path.length === 0) {
@@ -287,9 +221,6 @@
         rowIn(c, '<span class="sw-app-tile">' + esc(HE() ? v.abbr : v.short) + '</span><span class="sw-app-grow">' + hebFirst(v.heb, v.name, 'sw-app-sub') + '</span><span class="sw-app-chev">' + svg('chevron', 20) + '</span>', function () { renderLibrary([v.key]); });
       });
       if (!vols.length) p.scroll.appendChild(el('div', 'sw-app-hint', T('Opening the book…')));
-      /* LEARN HEBREW: the four places a reader learns were four separate
-         pages; here they are one path, in order, with where you stand.
-         Not in the Hebrew interface: its reader reads Hebrew already. */
       if (!HE() && !ED) {
       p.scroll.appendChild(el('div', 'sw-app-gap'));
       header(p.scroll, 'Learn Hebrew');
@@ -305,8 +236,6 @@
         rowIn(lc2, '<span class="sw-app-step">' + s2[0] + '</span><span class="sw-app-grow"><span class="sw-app-t sw-app-med">' + esc(s2[1]) + '</span><span class="sw-app-sub">' + esc(s2[2]) + '</span></span><span class="sw-app-chev">' + svg('chevron', 20) + '</span>', function () { open(s2[3]); });
       });
       }
-      /* STUDY: every study page, from the one list the bar's study row is drawn from (site_chrome.js
-         swStudyGroups), so a reader in the middle of a chapter reaches Names, Echoes or the notes here. */
       var groups = []; try { groups = window.swStudyGroups ? window.swStudyGroups() : []; } catch (e) {}
       if (groups.length) {
         p.scroll.appendChild(el('div', 'sw-app-gap'));
@@ -327,7 +256,6 @@
       var pb = page(HE() ? vol.heb : vol.name, function () { renderLibrary([]); });
       vol.divisions.forEach(function (d, di) {
         if (di > 0) pb.scroll.appendChild(el('div', 'sw-app-gap'));
-        /* a division is named "לוחות קטנים · Small Plates": the Hebrew interface keeps the Hebrew half */
         header(pb.scroll, HE() ? String(d.name || '').split(' · ')[0] : d.name);
         var cb = card(pb.scroll);
         d.books.forEach(function (b) {
@@ -346,7 +274,6 @@
     var pc = page(HE() ? book.heb : book.en, function () { renderLibrary([vol.key]); });
     var grid = el('div', 'sw-app-grid');
     for (var n = 1; n <= Math.max(book.ch, 1); n++) (function (n) {
-      /* the Hebrew interface numbers the chapters as the chapter heads do: פרק ג */
       var b = el('button', 'sw-app-ch', HE() ? window.SW_UI.num(n) : String(n)); b.type = 'button'; b.setAttribute('aria-label', T('Chapter {0}', HE() ? window.SW_UI.num(n, true) : n));
       b.addEventListener('click', function () { open(vol.page + '#' + hashFor(vol, book.prefix + n)); });
       grid.appendChild(b);
@@ -354,7 +281,6 @@
     pc.scroll.appendChild(grid);
   }
 
-  /* ── SEARCH: all six volumes, from the site's precomputed index, as the home page searches it. ── */
   var idxState = 0, query = '', scope = '';
   function loadIndex(done) {
     if (window.SW_SEARCH_INDEX) { done(); return; }
@@ -394,13 +320,9 @@
     });
     return out.filter(function (g) { return g.hits.length; });
   }
-  /* "Mosiah 5", "alma 32:21", "1 Ne 3", "D&C 76:22": a reference is a place,
-     not a word to find in the verses. */
   function refTarget(q) {
-    /* the one parser is nav_engine.js NavEngine.parseRef, shared with the apps */
     try { return (window.NavEngine && window.NavEngine.parseRef) ? window.NavEngine.parseRef(q) : null; } catch (e) { return null; }
   }
-  /* the one snippet rule is NavEngine.snipParts (whole words, final letters back) */
   function snipHtml(t, pos, len, isHeb) {
     var NE = window.NavEngine, p = (NE && NE.snipParts) ? NE.snipParts(t, pos, len, 40, 90, isHeb) : [t.slice(Math.max(0, pos - 40), pos), t.slice(pos, pos + len), t.slice(pos + len, pos + len + 90)];
     return esc(p[0]) + '<strong>' + esc(p[1]) + '</strong>' + esc(p[2]);
@@ -420,14 +342,12 @@
       results.innerHTML = '';
       var q = query.trim();
       if (q.length < 2) { results.appendChild(el('div', 'sw-app-hint', ED ? 'A place (Psalm 23), a word in English or Hebrew, with or without vowels, in both Testaments at once.' : T('A place (Alma 32), a word in English or Hebrew, with or without vowels, in every volume at once.'))); return; }
-      /* a place first: one tap to the chapter */
       var ref = refTarget(q);
       if (ref) {
         var rc = card(results);
         rowIn(rc, '<span class="sw-app-ic sw-app-here">' + svg('book', 26) + '</span><span class="sw-app-grow"><span class="sw-app-sub">' + esc(T('Go to')) + '</span><span class="sw-app-t sw-app-med">' + esc(REF(ref.label)) + '</span></span><span class="sw-app-chev">' + svg('chevron', 20) + '</span>', function () { open(ref.path); });
         results.appendChild(el('div', 'sw-app-gap'));
       } else if (!ED && !/\d/.test(q) && q.split(/\s+/).length <= 3) {
-        /* a word: what it means and everywhere it occurs is the dictionary's job */
         var dc = card(results);
         rowIn(dc, '<span class="sw-app-ic sw-app-here">' + svg('search', 24) + '</span><span class="sw-app-grow"><span class="sw-app-sub">' + esc(T('Look up in the dictionary')) + '</span><span class="sw-app-t sw-app-med" dir="' + (hasHeb(q) ? 'rtl' : 'ltr') + '">' + esc(q) + '</span></span><span class="sw-app-chev">' + svg('chevron', 20) + '</span>', function () { open('dictionary.html#q=' + encodeURIComponent(q)); });
         results.appendChild(el('div', 'sw-app-gap'));
@@ -451,8 +371,6 @@
       });
     }
     input.addEventListener('input', function () { query = input.value; clearTimeout(timer); timer = setTimeout(render, 250); });
-    /* ENTER GOES TO THE PLACE (2026-12-24): the answer is drawn while the reader types, and Enter did nothing; a
-       reference typed and Enter pressed now opens it, as a tap on "Go to ..." does. A word has no one place: nothing. */
     input.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
       var r = refTarget(String(input.value || '').trim());
@@ -463,10 +381,6 @@
     setTimeout(function () { try { input.focus(); } catch (e) {} }, 50);
   }
 
-  /* ── NOTES: bookmarks, highlights and notes, from the page's SWMarks.collect()
-     (nav_engine.js), which reads every store the reader writes, the word
-     popover's per-volume ones included. This page used to read the verse
-     menu's stores itself and never saw the popover's (Deep Testing BUG-003). ── */
   function refOf(key) { var p = String(key).split('|'); return p.length >= 3 ? p[0] + ' ' + p[1] + ':' + p[2] : key; }
   function dateOf(ms) { try { return ms > 0 ? new Date(ms).toLocaleDateString(HE() ? 'he-IL' : undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : ''; } catch (e) { return ''; } }
   function openVerse(key) {
@@ -475,7 +389,6 @@
     try { href = window.NavEngineRefHref && window.NavEngineRefHref(p[0], p[1], p[2] || 0); } catch (e) {}
     if (href) { closePanel(); if (/^https?:|^\//.test(href)) location.href = href; else location.href = BASE + href.replace(/^\.\//, ''); }
   }
-  /* The path the page built for the mark; the reference lookup only when it could not build one. */
   function openMark(m) { if (m.path) open(m.path); else openVerse(m.key); }
   function renderNotes() {
     var p = page(T('Notes'));
@@ -484,7 +397,6 @@
     function show() {
       if (current !== 'notes') return;
       p.scroll.innerHTML = '';
-      // The collector has already put each list in order.
       var notes = (out.notes || []).filter(function (n) { return n && n.key; });
       var hl = (out.highlights || []).filter(function (h) { return h && h.key; });
       var bm = (out.bookmarks || []).filter(function (b) { return b && b.path && b.label; });
@@ -495,7 +407,6 @@
       }
       if (bm.length) {
         header(p.scroll, T('Bookmarks')); var cb = card(p.scroll);
-        /* the Hebrew interface shows the place in Hebrew, so the Hebrew label beside it would say it twice */
         bm.forEach(function (b) { rowIn(cb, '<span class="sw-app-ic sw-app-here">' + svg('bookmark', 22) + '</span><span class="sw-app-t sw-app-med sw-app-grow">' + esc(REF(b.label)) + '</span>' + (HE() ? '' : '<span class="sw-app-heb sw-app-sub2">' + esc(b.heb || '') + '</span>'), function () { open(b.path); }); });
         p.scroll.appendChild(el('div', 'sw-app-gap'));
       }
@@ -514,7 +425,6 @@
     } else show();
   }
 
-  /* ── SETTINGS: theme through the page's own switch, text size through its slider. ── */
   function appearance() { try { return localStorage.getItem('sw-shell-appearance') || 'system'; } catch (e) { return 'system'; } }
   function applyAppearance(choice) {
     try { localStorage.setItem('sw-shell-appearance', choice); } catch (e) {}
@@ -525,8 +435,6 @@
   function renderSettings() {
     var p = page(T('Settings'));
     var check = '<span class="sw-app-here">' + svg('check', 22) + '</span>';
-    /* THE INTERFACE LANGUAGE (app-shell/ui_lang.js): each choice in its own language, so a reader finds theirs
-       whichever the screen is in; a choice is remembered and the page drawn again in it. */
     if (window.SW_UI) {
       header(p.scroll, T('Language')); var cl = card(p.scroll);
       [['en', 'English'], ['he', '\u05E2\u05D1\u05E8\u05D9\u05EA']].forEach(function (o) {
@@ -550,19 +458,14 @@
     rowIn(cb, '<span class="sw-app-t">' + esc(T('Privacy')) + '</span>', function () { open('privacy.html'); });
   }
 
-  /* ── LISTEN: the page's own reader, and a now-playing bar in the row's place. ── */
   function ra() { return window.SWReadAloud || null; }
   function toggleListen() {
     var r = ra();
-    /* Off the reader there is nothing to read yet: open the book, as Read does. */
     if (!r) { tap('read'); return; }
     closePanel();
     if (r.playing) r.stop(); else r.play();
     setTimeout(refreshListen, 400);
   }
-  /* LISTEN IN THE BAR, after the theme toggle, where it covers no word (a floating button sat on the last words of
-     a row in the app). Only on a page that can read aloud: SWReadAloud arrives with read_aloud.js, up to several
-     seconds after the bar. Gold while the voice reads (pwa_shell.css, html.sw-app-listening). */
   function mountBarListen() {
     var tries = 0;
     var t = setInterval(function () {
@@ -589,15 +492,9 @@
     clearTimeout(listenTimer);
     if (on) listenTimer = setTimeout(refreshListen, 1000);
   }
-  document.addEventListener('sw-read-paused', refreshListen);   /* the space bar paused it: the icon follows at once */
-  document.addEventListener('sw-read-chapter', function () { setTimeout(refreshListen, 50); });   /* a new chapter: its name at once */
+  document.addEventListener('sw-read-paused', refreshListen);
+  document.addEventListener('sw-read-chapter', function () { setTimeout(refreshListen, 50); });
 
-  /* THE PLAYER IS BUILT ONCE AND ONLY ITS WORDS CHANGE (his word 2026-12-18, "fix it"). It was drawn again
-     from nothing every second while the page read, so a finger on Stop or Pause could land on a button
-     that was gone by the time it lifted (in testing, Stop missed twice running). Now the buttons stay
-     put: the title, the speed, the pause icon and the progress line are set in place, and only when they
-     change. It carries what a listener reaches for: the chapter before and after, ten seconds back and
-     on, pause, and a line that shows how far through the chapter the voice is and moves it when tapped. */
   var P = null;
   function buildPlayer(r) {
     player.innerHTML =
@@ -633,7 +530,6 @@
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); act((e.key === 'ArrowRight') !== (getComputedStyle(player).direction === 'rtl') ? 'fwd' : 'back'); }
     });
   }
-  /* one place for every way in: the bar's buttons and the phone's lock screen, earbuds and car */
   function act(what) {
     var r = ra(); if (!r) return;
     if (what === 'pause') { if (r.pause) r.pause(); else press('ra-pause'); }
@@ -664,10 +560,6 @@
     setMedia(r, title, vol, paused);
   }
 
-  /* THE LOCK SCREEN, EARBUDS AND THE CAR (his word 2026-12-18, "fix it"). A phone shows a player on its
-     lock screen, and earbuds and a car send play, pause and skip, only for a page that says what it is
-     playing: the Media Session. The site said nothing, so a locked phone showed no title and no controls.
-     Only the website does this: the apps have their own players (this file is not loaded in them). */
   var mediaOn = false, mediaKey = '';
   function setMedia(r, title, vol, paused) {
     var ms = navigator.mediaSession; if (!ms) return;
@@ -696,13 +588,7 @@
     mediaKey = '';
   }
 
-  /* ── READING FOLDS THE MODE ROW: a finger's scroll down, and up brings it back. ── */
   function watchScroll() {
-    /* A finger DRAGGING, not the page: the web has no "is the user dragging"
-       signal, so a drag is a touch that moved, still down or ended within the
-       last moment (a fling). A bare tap is not a drag, so the scroll the
-       reader makes after a tap on Listen — it follows the voice — never
-       folds the row; and while the page reads, nothing folds at all. */
     var lastY = window.scrollY || 0, dragging = false, lastDrag = 0;
     document.addEventListener('touchmove', function () { dragging = true; lastDrag = Date.now(); }, { passive: true });
     document.addEventListener('touchend', function () { dragging = false; }, { passive: true });
@@ -717,19 +603,13 @@
     }, { passive: true });
   }
 
-  /* ── messages from the shared scripts ────────────────────────────────── */
   shell.receive = function (m) {
-    /* The mark in the bar: on the website it goes HOME, to the landing page
-       (the Library has its own icon in the row); on the landing itself,
-       where home is already here, it opens the Library. */
     if (m.op === 'library') {
       if (currentVolume()) { closePanel(); location.href = BASE + 'index.html'; }
       else if (current === 'library') closePanel(); else openPanel('library');
     }
-    /* 'theme': the site's own variables recolour everything; nothing to do. */
   };
 
-  /* Match device: follow the device's scheme while that is the choice. */
   try {
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (appearance() === 'system') applyAppearance('system'); });
   } catch (e) {}

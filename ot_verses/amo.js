@@ -1,4 +1,3 @@
-// ot_verses/amo.js — Amos verse data
 (function() {
 var amo_ch1Verses = [
   { num:"א", words:[["דִּבְרֵי","the words of"],["עָמוֹס","Amos"],["אֲשֶׁר־הָיָה","who was"],["בַנֹּקְדִים","among the herdmen"],["מִתְּקוֹעַ","from Tekoa"],["אֲשֶׁר","which"],["חָזָה","he saw"],["עַל־יִשְׂרָאֵל","concerning Israel"],["בִּימֵי","in the days of"],["עֻזִּיָּה","Uzziah"],["מֶלֶךְ־יְהוּדָה","king of Judah"],["וּבִימֵי","and in the days of"],["יָרׇבְעָם","Jeroboam"],["בֶּן־יוֹאָשׁ","son of Joash"],["מֶלֶךְ","the king of"],["יִשְׂרָאֵל","Israel"],["שְׁנָתַיִם","two years"],["לִפְנֵי","before"],["הָרָעַשׁ","the earthquake"],["׃",""]] },

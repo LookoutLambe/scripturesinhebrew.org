@@ -1,4 +1,3 @@
-// nt_verses/2th.js — 2 Thessalonians verse data
 (function() {
 var _2th_ch1Verses = [
   { num:"א", words:[["פּוֹלוֹס","Paul"],["וְסִלְוָנוֹס","and Silvanus"],["וְטִימוֹתִיּוֹס","and Timotheus"],["אֶל־קְהִלַּת","to the church of"],["הַתֶּסָּלוֹנִיקִיִּים","the Thessalonians"],["בֵּאלֹהִים","in God"],["אָבִינוּ","our Father"],["וּבָאָדוֹן","and in the Lord"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["׃",""]] },

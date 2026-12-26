@@ -1,4 +1,3 @@
-// ot_verses/deu.js — Deuteronomy verse data
 (function() {
 var deu_ch1Verses = [
   { num:"א", words:[["אֵלֶּה","these"],["הַדְּבָרִים","the words"],["אֲשֶׁר","which"],["דִּבֶּר","spoke"],["מֹשֶׁה","Moses"],["אֶל־כׇּל־יִשְׂרָאֵל","to all Israel"],["בְּעֵבֶר","on the other side of"],["הַיַּרְדֵּן","the Jordan"],["בַּמִּדְבָּר","in the wilderness"],["בָּעֲרָבָה","in the Arabah"],["מוֹל","opposite"],["סוּף","Suph"],["בֵּין־פָּארָן","between Paran"],["וּבֵין־תֹּפֶל","and between Tophel"],["וְלָבָן","and Laban"],["וַחֲצֵרֹת","and Hazeroth"],["וְדִי","and Di-"],["זָהָב","zahab"],["׃",""]] },

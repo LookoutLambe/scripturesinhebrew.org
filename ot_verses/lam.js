@@ -1,4 +1,3 @@
-// ot_verses/lam.js — Lamentations verse data
 (function() {
 var lam_ch1Verses = [
   { num:"א", words:[["אֵיכָה","how"],["יָשְׁבָה","sits"],["בָדָד","alone"],["הָעִיר","the city"],["רַבָּתִי","great of"],["עָם","people"],["הָיְתָה","has become"],["כְּאַלְמָנָה","like a widow"],["רַבָּתִי","great"],["בַגּוֹיִם","among the nations"],["שָׂרָתִי","a princess"],["בַּמְּדִינוֹת","among the provinces"],["הָיְתָה","has become"],["לָמַס","forced labor"],["׃",""]] },

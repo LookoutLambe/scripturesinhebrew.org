@@ -1,4 +1,3 @@
-// nt_verses/1jn.js — 1 John verse data
 (function() {
 var _1jn_ch1Verses = [
   { num:"א", words:[["אֶת־אֲשֶׁר","what"],["הָיָה","was"],["מֵרֹאשׁ","from the beginning"],["אֲשֶׁר","what"],["שָׁמַעְנוּ","we have heard"],["וּבְעֵינֵינוּ","and with our eyes"],["רָאִינוּ","we have seen"],["אֲשֶׁר","what"],["הִבַּטְנוּ","we have looked at"],["וַאֲשֶׁר","and what"],["מִשְּׁשׁוּ","have felt"],["יָדֵינוּ","our hands"],["עַל־דְּבַר","concerning the word of"],["הַחַיִּים","life"],["׃",""]] },

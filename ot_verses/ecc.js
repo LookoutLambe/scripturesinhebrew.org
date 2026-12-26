@@ -1,4 +1,3 @@
-// ot_verses/ecc.js — Ecclesiastes verse data
 (function() {
 var ecc_ch1Verses = [
   { num:"א", words:[["דִּבְרֵי","the words of"],["קֹהֶלֶת","the Preacher"],["בֶּן־דָּוִד","the son of David"],["מֶלֶךְ","king"],["בִּירוּשָׁלָ͏ִם","in Jerusalem"],["׃",""]] },

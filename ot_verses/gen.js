@@ -1,4 +1,3 @@
-// ot_verses/gen.js — Genesis verse data
 (function() {
 var gen_ch1Verses = [
   { num:"א", words:[["בְּרֵאשִׁית","in the beginning"],["בָּרָא","created"],["אֱלֹהִים","God"],["אֵת",""],["הַשָּׁמַיִם","the heavens"],["וְאֵת","and"],["הָאָרֶץ","the earth"],["׃",""]] },

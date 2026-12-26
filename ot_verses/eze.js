@@ -1,4 +1,3 @@
-// ot_verses/eze.js — Ezekiel verse data
 (function() {
 var eze_ch1Verses = [
   { num:"א", words:[["וַיְהִי","it came to pass"],["בִּשְׁלֹשִׁים","in the thirtieth"],["שָׁנָה","year"],["בָּרְבִיעִי","in the fourth"],["בַּחֲמִשָּׁה","on the fifth"],["לַחֹדֶשׁ","of the month"],["וַאֲנִי","and I"],["בְתוֹךְ־הַגּוֹלָה","among the exiles"],["עַל־נְהַר־כְּבָר","by the river Chebar"],["נִפְתְּחוּ","were opened"],["הַשָּׁמַיִם","the heavens"],["וָאֶרְאֶה","and I saw"],["מַרְאוֹת","visions of"],["אֱלֹהִים","God"],["׃",""]] },

@@ -1,4 +1,3 @@
-// ot_verses/jer.js — Jeremiah verse data
 (function() {
 var jer_ch1Verses = [
   { num:"א", words:[["דִּבְרֵי","the words of"],["יִרְמְיָהוּ","Jeremiah"],["בֶּן־חִלְקִיָּהוּ","son of Hilkiah"],["מִן־הַכֹּהֲנִים","from the priests"],["אֲשֶׁר","who"],["בַּעֲנָתוֹת","in Anathoth"],["בְּאֶרֶץ","in the land of"],["בִּנְיָמִן","Benjamin"],["׃",""]] },

@@ -1,4 +1,3 @@
-// nt_verses/1ti.js — 1 Timothy verse data
 (function() {
 var _1ti_ch1Verses = [
   { num:"א", words:[["פּוֹלוֹס","Paul"],["שְׁלוּחַ","an apostle of"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["עַל־פִּי","according to"],["מִצְוַת","the commandment of"],["הָאֱלֹהִים","God"],["מוֹשִׁיעֵנוּ","our Savior"],["וְהָאָדוֹן","and the Lord"],["יֵשׁוּעַ","Jesus"],["הַמָּשִׁיחַ","the Messiah"],["אֲשֶׁר","who"],["הוּא","is"],["תִּקְוָתֵנוּ","our hope"],["׃",""]] },
