@@ -54,7 +54,15 @@
   var here = (W.SW_ROUTE && W.SW_ROUTE.vol) ? { vol: W.SW_ROUTE.vol, id: W.SW_ROUTE.id, he: !!W.SW_ROUTE.he } : fromPath(L.pathname);
   var vol = here ? here.vol : null;
   if (!vol) Object.keys(M).forEach(function (v) { if (new RegExp('(^|/)' + M[v].page.replace(/\./g, '\\.') + '$').test(L.pathname || '')) vol = v; });
-  if (mode === 'path' && !vol && !W.SW_EDITION && W.document && W.document.documentElement && W.document.documentElement.classList) W.document.documentElement.classList.add('sw-study-bar');
+  if (mode === 'path' && !vol && !W.SW_EDITION && W.document && W.document.documentElement && W.document.documentElement.classList) {
+    W.document.documentElement.classList.add('sw-study-bar');
+    (function (doc, MO) {
+      var dress = function () { if (!doc.body || !doc.body.classList) return false; doc.body.classList.add('has-sw-chrome'); return true; };
+      if (dress() || !MO) return;
+      var seen = new MO(function () { if (dress()) seen.disconnect(); });
+      seen.observe(doc.documentElement, { childList: true });
+    })(W.document, W.MutationObserver);
+  }
   var he = !!(here && here.he);
 
   function href(v, id, heUi) {

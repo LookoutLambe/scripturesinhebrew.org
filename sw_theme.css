@@ -191,7 +191,7 @@ body.dark-mode .ann-hl[data-hlc="#cfd8dc"] { background-color: rgba(120,144,156,
 }
 
 .page { background: var(--bg) !important; }
-body.has-sw-chrome .page:not(:has(.landing-header)):not(.shop-page) { background: transparent !important; }
+body.has-sw-chrome .page:not(.landing-page):not(:has(.landing-header)):not(.shop-page) { background: transparent !important; }
 .hub-footer-copy a, .hub-footer a[href^="mailto:"] { color: var(--tap) !important; }
 body.dark-mode .hub-footer-copy a,
 body.dark-mode .hub-footer a[href^="mailto:"] { color: var(--tap-bright) !important; }

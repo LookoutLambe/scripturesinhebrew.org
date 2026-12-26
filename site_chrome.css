@@ -1,8 +1,20 @@
-@import url('sw_theme.css?v=60');
+@import url('sw_theme.css?v=61');
 
 
-html.sw-shell-pending body {
+html.sw-shell-pending:not(.sw-study-bar) body {
   visibility: hidden;
+}
+html.sw-study-bar:not(.sw-shell-ready) body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-chrome);
+  height: calc(var(--sw-chrome-h) + env(safe-area-inset-top, 0px));
+  box-sizing: border-box;
+  background: var(--header-bg);
+  border-bottom: 2px solid var(--sw-gold, var(--here-chrome));
 }
 html.sw-shell-ready body {
   visibility: visible;

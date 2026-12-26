@@ -67,7 +67,7 @@ window.swInEdition = function (vol) {
         ]},
         { name: '\u05DC\u05D5\u05D7\u05D5\u05EA \u05DE\u05D5\u05E8\u05DE\u05D5\u05DF \u00B7 Plates of Mormon', books: [
           { id:'mrm', en:'Mormon', heb:'\u05DE\u05D5\u05E8\u05DE\u05D5\u05DF', ch:9, prefix:'mm-ch' },
-          { id:'eth', en:'Ether', heb:'\u05E2\u05EA\u05E8', ch:15, prefix:'et-ch' },
+          { id:'eth', en:'Ether', heb:'\u05D0\u05EA\u05E8', ch:15, prefix:'et-ch' },
           { id:'mro', en:'Moroni', heb:'\u05DE\u05D5\u05E8\u05D5\u05E0\u05D9', ch:10, prefix:'mr-ch' }
         ]}
       ]

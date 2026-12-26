@@ -79,6 +79,7 @@
     }, k, w, i;
     for (k in by) for (w = by[k].split(' '), i = 0; i < w.length; i++) if (w[i]) _tlModern[nameKey(w[i])] = +k;
   })();
+  var _tlFinalOf = { '\u05DA': '\u05DB', '\u05DD': '\u05DE', '\u05DF': '\u05E0', '\u05E3': '\u05E4', '\u05E5': '\u05E6' };
   var _tlBefore = /^(?:\u05D5[\u05B0\u05B7\u05B8\u05BC]|\u05D4[\u05B6-\u05B8]|[\u05D1\u05DB\u05DC][\u05B0\u05B4\u05B6-\u05B8]\u05BC?|\u05DE[\u05B4\u05B5])/;
   function modernName(w) {
     if (_asRecorded) return null;
@@ -293,6 +294,7 @@
         if (name) v = t >= nameFrom ? '' : '\u0115';
         else if (isLast) v = '';
         else if (tk.dag) v = '\u0115';
+        else if (nextTok && !nextTok.dag && (_tlFinalOf[nextTok.c] || nextTok.c) === tk.c) v = '\u0115';
         else if (t - 1 === stressTok) v = '';
         else if (t > 0 && !tk.dag && prevVowel === '\u05B7') v = '';
         else if (t > 0 && (prevVowel === '\u05B4' || prevVowel === '\u05B5' || prevVowel === '\u05B6' || prevVowel === '\u05B9' || prevVowel === '\u05C7')) v = '';
