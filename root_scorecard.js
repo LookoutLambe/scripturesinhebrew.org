@@ -626,11 +626,11 @@
       var _pf = (window._bdbRootForms || {})[key];
       if (_pf && /[\u05B0-\u05BC\u05C7]/.test(_pf)) heb = _pf;
       else if (window.RootEngine && window.RootEngine.toSofit) heb = window.RootEngine.toSofit(key);
-      var cur2 = (window._rootGlossaryData || {})[key];
+      var cur2 = (window._rootGlossaryData || {})[key], _lineFace = false;
       if (cur2 && cur2.meaning) {
         meaning = cur2.meaning;
         var _m1 = /^\s*\(([^)]+)\)/.exec(cur2.meaning);
-        if (_m1) { var _f1 = _m1[1].split(/[,·;]/)[0].replace(/\s+(I|II|III|IV)\s*$/, '').trim(); if (/^[\u0591-\u05F4]+$/.test(_f1)) heb = _f1; }
+        if (_m1) { var _f1 = _m1[1].split(/[,·;]/)[0].replace(/\s+(I|II|III|IV)\s*$/, '').trim(); if (/^[\u0591-\u05F4]+$/.test(_f1)) { heb = _f1; _lineFace = /[\u05B0-\u05BC\u05C7]/.test(_f1); } }
         if (_consOf(heb) !== _consOf(key) && /^\s*\([^)]*\)\s*to\s/i.test(cur2.meaning) &&
             _pf && /[\u05B0-\u05BC\u05C7]/.test(_pf) && _consOf(_pf) === _consOf(key) && _hidesRoot(heb, key)) heb = _pf;
       }
@@ -644,11 +644,11 @@
         var sNum = _strongsForCons(key);
         if (sNum) {
           if (!meaning) meaning = window._strongsRoots[sNum].g || _strongsGloss(sNum);
-          if (heb === key && window._strongsRoots[sNum].w) heb = window._strongsRoots[sNum].w;
+          if (heb === key && !_lineFace && window._strongsRoots[sNum].w) heb = window._strongsRoots[sNum].w;
         }
         }
       }
-      if (heb === key) {
+      if (heb === key && !_lineFace) {
         try {
           var rc2 = window._rootConcordance;
           var ix2 = rc2 && rc2.keys ? rc2.keys.indexOf(key) : -1;

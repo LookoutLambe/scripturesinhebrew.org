@@ -638,11 +638,11 @@ function scheduleAdjacentPrefetch() {
     if (!id || !getBookChapter(id)) return;
     _swEnsureBook(id, function () { _ensureChapterRendered(id); });
   }
-  function run() {
-    try { prefetch(nextId); prefetch(prevId); } catch (e) {}
-  }
-  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1500 });
-  else setTimeout(run, 250);
+  function later(fn) { if ('requestIdleCallback' in window) requestIdleCallback(fn, { timeout: 1500 }); else setTimeout(fn, 250); }
+  later(function () {
+    try { prefetch(nextId); } catch (e) {}
+    later(function () { try { prefetch(prevId); } catch (e) {} });
+  });
 }
 
 var _shareContent = null;

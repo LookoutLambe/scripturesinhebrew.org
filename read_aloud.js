@@ -1740,7 +1740,7 @@
         var above = first.previousElementSibling;
         var at = (above && above.classList.contains('jst-compare')) ? above : first;
         if (bar.nextElementSibling !== at) at.parentNode.insertBefore(bar, at);
-      } else if (!bar.parentNode) {
+      } else if (head.lastElementChild !== bar) {
         head.appendChild(bar);
       }
     }

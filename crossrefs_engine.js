@@ -4,7 +4,22 @@
 
   window._crossrefsLoaded = false;
   window._crossrefMap = {};
-  window._rootXrefs = {};
+  var _rootStore = {}, _unresolved = [], _rootsOnRead = false;
+  function _resolveRoots() {
+    if (!_unresolved.length || !window.getRoot) return;
+    var list = _unresolved, i, rt; _unresolved = [];
+    for (i = 0; i < list.length; i++) {
+      rt = window.getRoot(list[i][0]);
+      if (!rt) continue;
+      if (!_rootStore[rt]) _rootStore[rt] = [];
+      _rootStore[rt].push({ ref: list[i][1], verseKey: list[i][2] });
+    }
+  }
+  try {
+    Object.defineProperty(window, '_rootXrefs', { configurable: true, enumerable: true,
+      get: function () { _resolveRoots(); return _rootStore; }, set: function (v) { _rootStore = v || {}; } });
+    _rootsOnRead = true;
+  } catch (e) { window._rootXrefs = _rootStore; }
 
 var _abbrToFullBook = Object.assign({}, (window.SWXref || {}).BOOK_ABBREV,
                                         (window.SWXref || {}).BOM_BOOK_ABBREV);
@@ -571,14 +586,12 @@ function parseScriptureRef(refText) {
               if (gl === st || gl.indexOf(st) !== -1 || (gl.length >= 3 && st.indexOf(gl) !== -1)) { hit = gi; break; }
             }
             if (hit < 0) continue;
-            var rt = window.getRoot(words[hit][0] || '');
-            if (!rt) continue;
-            if (!window._rootXrefs[rt]) window._rootXrefs[rt] = [];
-            window._rootXrefs[rt].push({ ref: ref, verseKey: key });
+            _unresolved.push([words[hit][0] || '', ref, key]);
           }
         }
       }
     } catch (e) { console.warn('CrossRefs: root seed failed', e); }
+    if (!_rootsOnRead) { _rootStore = window._rootXrefs || _rootStore; _resolveRoots(); window._rootXrefs = _rootStore; }
   }
 
   var simpleStem = window.simpleStem;
