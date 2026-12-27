@@ -611,10 +611,21 @@
     ensureHomeLink();
     ensurePrintLink();
 
+  var SWATCH = { '#fff9c4': 'yellow', '#bbdefb': 'blue', '#ef9a9a': 'red', '#c8e6c9': 'green', '#e1bee7': 'purple', '#ffe0b2': 'orange',
+    '#b2dfdb': 'teal', '#f8bbd0': 'pink', '#ffecb3': 'amber', '#cfd8dc': 'grey' };
+  function named(el, name) { var t = name; try { if (window.SW_UI && SW_UI.t) t = SW_UI.t(name); } catch (e) {} el.setAttribute('aria-label', t); }
   function enhanceClickables() {
-    document.querySelectorAll('[onclick]:not(a):not(button):not(input):not(select):not(textarea):not([tabindex])').forEach(function (el) {
+    document.querySelectorAll('[onclick][id$="-overlay"]').forEach(function (el) {
+      el.removeAttribute('role'); el.removeAttribute('tabindex'); el.setAttribute('aria-hidden', 'true');
+    });
+    document.querySelectorAll('[onclick]:not(a):not(button):not(input):not(select):not(textarea):not([tabindex]):not([id$="-overlay"])').forEach(function (el) {
       el.setAttribute('tabindex', '0');
       if (!el.getAttribute('role')) el.setAttribute('role', 'button');
+    });
+    document.querySelectorAll('[onclick][role="button"]:not([aria-label])').forEach(function (el) {
+      var words = (el.textContent || '').trim(), colour = SWATCH[String(el.getAttribute('data-color') || '').toLowerCase()];
+      if (/^[\u2715\u2716\u00d7]$/.test(words)) named(el, 'Close');
+      else if (!words && colour) named(el, (el.getAttribute('data-ann') === 'underline' ? 'Underline: ' : 'Highlight: ') + colour);
     });
   }
   document.addEventListener('keydown', function (e) {

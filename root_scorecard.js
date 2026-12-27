@@ -1,6 +1,6 @@
 (function() {
   'use strict';
-  var RSC_V = '413';
+  var RSC_V = '414';
   var TRANSLIT_TERMS = {"אדםאונדיאהמן":"Adam-ondi-Ahman","אהמן":"Ahman","שדולמק":"Shedolamak","אנישגואוןדוש":"Enish-go-on-dosh","יוגהיועי":"Jah-oh-eh","כעעענטרש":"Kae-e-vanrash","פלועיש":"Floeese","קליפלוסאיסאס":"Kli-flos-is-es","טימס":"Times","אנד":"and","סיזנס":"Seasons","סיזונס":"Seasons","ונטורת":"Wentworth","פרנקלין":"Franklin","סיטי":"City","נאבו":"Nauvoo","מסטר":"Mr.","כריס":"Chris","לאמב":"Lambe","איפון":"iPhone","וינדזור":"Windsor","אירופה":"Europe"};
   var ACRONYM_TERMS = {"תנך":"תּוֹרָה, נְבִיאִים, כְּתוּבִים"};
   var NUM_LETTERS = /^[\u05D0-\u05EA]{1,4}$/;

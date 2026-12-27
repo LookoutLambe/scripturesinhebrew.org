@@ -61,6 +61,7 @@
       ch.className = 'card-continue card-chapters';
       ch.href = home;
       ch.textContent = WORDS.chapters;
+      if (name) ch.setAttribute('aria-label', WORDS.chapters + ': ' + name);
       lab.appendChild(ch);
     }
   });

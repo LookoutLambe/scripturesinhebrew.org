@@ -32,7 +32,7 @@
   var ED = window.SW_EDITION || null;
   window.__SW_MARK_SRC = BASE + 'icons/sw-mark.png?v=5';
 
-  if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=10"><\/script>');
+  if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=11"><\/script>');
   document.write('<script src="' + BASE + 'app-shell/shell_start.js"><\/script>');
   document.write('<link rel="stylesheet" href="' + BASE + 'app-shell/pwa_shell.css?v=13">');
 
