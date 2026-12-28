@@ -43,6 +43,12 @@
     return false;
   }
 
+  function asksNothing(key) {
+    var k = String(key || ''), all = window.SW_ASK_ALL, inside = window.SW_ASK_IN || {};
+    if (!all || !all[k.split('|')[0]]) return false;
+    return !(window.SW_ASK && window.SW_ASK[k]) && !(k in inside);
+  }
+
   var PITCH_CMD  = 1.14;
   var RATE_CMD   = 0.94;
   var PITCH_CMD_END = 0.84;
@@ -1387,7 +1393,8 @@
   function planVerse(verse) {
     var key = verse.getAttribute('data-verse-key');
     var gs = phrases(wordsOf(verse), key);
-    for (var q = 0; q < gs.length; q++) {
+    var mayAsk = !asksNothing(key);
+    for (var q = 0; mayAsk && q < gs.length; q++) {
       for (var w = 1; w < gs[q].length; w++) {
         if (!opensQuestion(gs[q][w])) continue;
         var tail = gs[q].slice(w);
@@ -1399,7 +1406,7 @@
         break;
       }
     }
-    for (var q = 0; q < gs.length; q++) {
+    for (var q = 0; mayAsk && q < gs.length; q++) {
       var opens = false;
       for (var w = 0; w < gs[q].length && !opens; w++) opens = opensQuestion(gs[q][w]);
       if (!opens) continue;
