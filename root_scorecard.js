@@ -1,6 +1,6 @@
 (function() {
   'use strict';
-  var RSC_V = '414';
+  var RSC_V = '415';
   var TRANSLIT_TERMS = {"אדםאונדיאהמן":"Adam-ondi-Ahman","אהמן":"Ahman","שדולמק":"Shedolamak","אנישגואוןדוש":"Enish-go-on-dosh","יוגהיועי":"Jah-oh-eh","כעעענטרש":"Kae-e-vanrash","פלועיש":"Floeese","קליפלוסאיסאס":"Kli-flos-is-es","טימס":"Times","אנד":"and","סיזנס":"Seasons","סיזונס":"Seasons","ונטורת":"Wentworth","פרנקלין":"Franklin","סיטי":"City","נאבו":"Nauvoo","מסטר":"Mr.","כריס":"Chris","לאמב":"Lambe","איפון":"iPhone","וינדזור":"Windsor","אירופה":"Europe"};
   var ACRONYM_TERMS = {"תנך":"תּוֹרָה, נְבִיאִים, כְּתוּבִים"};
   var NUM_LETTERS = /^[\u05D0-\u05EA]{1,4}$/;
@@ -134,7 +134,7 @@
     if (!light && !window._strongsLookup) need.push('strongs_lookup.js?v=6');
     if (!window._strongsRoots)    need.push('strongs_roots.js?v=2');
     if (!window._bdbRoots)        need.push('bdb_roots.js?v=4');
-    if (!window._rootProperNames) need.push('root_names.js?v=20');
+    if (!window._rootProperNames) need.push('root_names.js?v=21');
     if (!window._shoroshimRoots)  need.push('shoroshim_roots.js?v=3');
     if (!window._rootGlossaryData) need.push('roots_glossary.js?v=' + RSC_V);
     if (!light && !window._attestedForms) need.push('attested_forms.js?v=' + RSC_V);

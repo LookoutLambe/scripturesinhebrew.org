@@ -105,6 +105,7 @@
     return headPart.slice(0, at) + '<base href="' + base + '">' + (cur ? '<script>document.documentElement.classList.add("sw-boot")<\/script>' : '') + own + headPart.slice(at) + rest;
   }
   var held = null, wanted = 0, early = null;
+  var twinRows = null;
   function kept1(k) { try { return W.localStorage.getItem(k); } catch (e) { return null; } }
   function firstLook(v) {
     var view = kept1(v + '-view-mode'), theme = kept1('sw-theme-mode') || (kept1('sw-dark') === '1' ? 'dark' : ''), c = ['sw-first'];
@@ -118,13 +119,22 @@
   function firstPlace(v, id) {
     var D = W.document, rows = D.querySelectorAll('main > .verses > li'), n = verseOf(cur), li = n ? (D.getElementById('v' + n) || rows[n - 1]) : null, m;
     try {
-      if (rows.length && rows[0].id === 'v1' && rows[rows.length - 1].id === 'v' + rows.length && D.documentElement.lang !== 'he') D.documentElement.classList.add('sw-first-num');
+      var twin = false, q;
+      if (twinRows && twinRows.length === rows.length) { if (rows.length && !rows[0].querySelector('.he, .pv')) for (q = 0; q < rows.length; q++) rows[q].innerHTML = twinRows[q]; twin = true; }
+      if (rows.length && rows[0].id === 'v1' && rows[rows.length - 1].id === 'v' + rows.length && (twin || D.documentElement.lang !== 'he')) D.documentElement.classList.add('sw-first-num');
       var h1 = D.querySelector('main > h1'), hh = h1 && h1.querySelector('.h1he'), first = M[v].books.some(function (b) { return b[1][0] && b[1][0][0] === id; });
-      if (first && v !== 'jst' && hh) {
+      var bk = W.SW_ROUTE && W.SW_ROUTE.bk;
+      if (first && v !== 'jst' && (hh || bk) && !D.querySelector('.fv-book')) {
         var t = D.createElement('div'), nh = D.createElement('b'), ne = D.createElement('span'), or = D.createElement('i'); t.className = 'fv-book'; nh.lang = 'he'; nh.dir = 'rtl';
-        nh.textContent = hh.textContent.replace(/\s+(\u05e4\u05e8\u05e7|\u05e1\u05e2\u05d9\u05e3|\u05d7\u05dc\u05e7)\s.*$/, ''); ne.textContent = h1.firstChild.textContent.replace(/\s+in Hebrew\s*$/, '').replace(/\s+(Section\s+)?\d+$/, ''); or.textContent = '\u2726\u2726\u2726'; or.setAttribute('aria-hidden', 'true');
+        if (bk) { nh.textContent = bk[0]; ne.textContent = bk[1]; }
+        else {
+          nh.textContent = hh.textContent.replace(/\s+(\u05e4\u05e8\u05e7|\u05e1\u05e2\u05d9\u05e3|\u05d7\u05dc\u05e7)\s.*$/, ''); ne.textContent = h1.firstChild.textContent.replace(/\s+in Hebrew\s*$/, '').replace(/\s+(Section\s+)?\d+$/, '');
+          if (v !== 'bom') nh.textContent = nh.textContent.replace(/[\u0591-\u05C7]/g, '');
+        }
+        or.textContent = '\u2726\u2726\u2726'; or.setAttribute('aria-hidden', 'true');
         t.appendChild(nh); t.appendChild(ne); t.appendChild(or); h1.parentNode.insertBefore(t, h1);
       }
+      Array.prototype.forEach.call(D.querySelectorAll('.he > span > b'), function (b) { var t = b.textContent, k = t.length - 1; if (t.charAt(k) === '\u05c3' && t.charAt(k - 1) !== ' ') { b.textContent = t.slice(0, k) + ' \u05c3'; b.parentNode.classList.add('sof'); } });
       var gl = Array.prototype.slice.call(D.querySelectorAll('.he i')), over = [];
       gl.forEach(function (g) { var t = g.textContent; if (t.length <= 18 && t.split(' ').length <= 3) g.className = 'nw'; });
       gl.slice(0, 160).forEach(function (g) { if (g.className !== 'nw' && g.offsetHeight > 46) over.push(g); });
@@ -138,7 +148,7 @@
     var D = W.document, h = D.querySelector('.tp-head h1'), a = D.querySelector('.tp-go .open'), d = null, t = a && a.querySelectorAll('b,span'), n = h && h.getAttribute('data-n'), id, p;
     function add(tag, s) { var e = D.createElement(tag); e.textContent = s; h.appendChild(e); return e; }
     try {
-      if (n) { h.textContent = ''; if (h.getAttribute('data-h')) add('b', h.getAttribute('data-h')); add('span', n + '\u00a0\u00b7'); h.appendChild(D.createTextNode(' ')); add('span', 'Scriptures in Hebrew'); }
+      if (n) { h.textContent = ''; if (h.getAttribute('data-h')) add('b', h.getAttribute('data-h')); p = add('span', n); id = D.createElement('span'); id.className = 'hl-dot'; id.textContent = '\u00a0\u00b7'; p.appendChild(id); h.appendChild(D.createTextNode(' ')); add('span', 'Scriptures in Hebrew'); }
       try { d = JSON.parse(kept1('sw-last-read-' + v) || 'null'); } catch (e) {}
       id = d && d.chapter && (d.vlabel || d.label) ? resolve(v, d.chapter) : null; p = id && pathFor(v, id, heUi);
       if (a && p) { t[0].textContent = heUi ? '\u05d4\u05de\u05e9\u05da \u05e7\u05e8\u05d9\u05d0\u05d4' : 'Continue reading'; t[1].textContent = d.vlabel || d.label; a.setAttribute('href', p); a.removeAttribute('data-go'); if (+d.verse > 0) a.setAttribute('data-sw-v', +d.verse); }
@@ -229,8 +239,8 @@
     }
     (function look() { if (done) return; if ((there() && Date.now() - t0 > 60) || Date.now() - t0 > 15000) lift(); else W.setTimeout(look, 40); })();
   }
-  function firstWords(root) {
-    var D = W.document, all = [], wait = 2;
+  function firstWords(root, more) {
+    var D = W.document, all = [], wait = 2 + (more || 0);
     function show() { root.classList.remove('sw-face'); }
     function one() { if (!--wait) show(); }
     try { D.fonts.forEach(function (f) { if (/^["']?David Libre["']?$/.test(f.family) && f.status !== 'loaded') all.push(f.load()); }); } catch (e) {}
@@ -244,8 +254,18 @@
     look.forEach(function (c) { root.classList.add(c); });
     if (fz >= 50 && fz <= 300 && fz !== 100 && root.style) root.style.setProperty('--fz', String(fz / 100));
     if (words) D.addEventListener('click', onEarlyTap);
-    var placed = words ? firstWords(root) : null;
+    var twinAt = words && r.he && r.id !== 'landing' ? pathFor(r.vol, r.id, false) : null;
+    var placed = words ? firstWords(root, twinAt ? 1 : 0) : null;
     var got = null, ready = D.readyState !== 'loading', done = false;
+    if (twinAt) (function () {
+      var told = false; function tell() { if (!told) { told = true; placed(); } }
+      W.fetch(twinAt, { credentials: 'same-origin' }).then(function (x) { if (!x.ok) throw 0; return x.text(); }).then(function (t) {
+        if (done || told) return;
+        twinRows = Array.prototype.map.call(new W.DOMParser().parseFromString(t, 'text/html').querySelectorAll('main > .verses > li'), function (x) { return x.innerHTML; });
+        if (ready) try { firstPlace(r.vol, r.id); } catch (e) {}
+      }).then(tell, tell);
+      W.setTimeout(tell, 2000);
+    })();
     function plain() { done = true; look.forEach(function (c) { root.classList.remove(c); }); }
     function go() {
       if (done || got === null || !ready) return;

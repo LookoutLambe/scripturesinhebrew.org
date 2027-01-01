@@ -2,9 +2,9 @@
 <html lang="en" dir="rtl">
 <head>
 <script src="sw_route_map.js?v=2"></script>
-<script src="sw_route.js?v=11"></script>
+<script src="sw_route.js?v=12"></script>
 <script>window.SW_EDITION={"key":"bible","name":"Hebrew Interlinear Bible","short":"Hebrew Bible","volumes":["ot","nt"],"home":"index.html","summaries":true,"crossrefs":false,"sold":false,"web":true};</script>
-<script src="app-shell/pwa_shell.js?v=28"></script>
+<script src="app-shell/pwa_shell.js?v=31"></script>
 <link rel="stylesheet" href="fonts/david_libre.css?v=5">
 
 <meta charset="UTF-8">
@@ -25,14 +25,14 @@
 <meta name="apple-itunes-app" content="app-id=6827218054">
 <link rel="icon" type="image/png" href="icons/icon-192.png?v=3">
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
-<link rel="stylesheet" href="nav_engine.css?v=61">
-<link rel="preload" as="style" href="sw_theme.css?v=61">
-<link rel="stylesheet" href="site_chrome.css?v=105">
+<link rel="stylesheet" href="nav_engine.css?v=62">
+<link rel="preload" as="style" href="sw_theme.css?v=62">
+<link rel="stylesheet" href="site_chrome.css?v=107">
 <link rel="stylesheet" href="xref_study_panel.css?v=14">
-<link rel="stylesheet" href="reader.css?v=189">
+<link rel="stylesheet" href="reader.css?v=193">
 <style>
 *:focus-visible { outline: 2px solid var(--here); outline-offset: 2px; }
-.book-title { font-size: 2.4em; font-weight: 700; color: var(--header-bg); letter-spacing: 0.04em; margin-bottom: 2px; line-height: 1.2; }
+.book-title { font-size: 2.4em; font-weight: 700; color: var(--header-bg); letter-spacing: 0.04em; margin-bottom: 2px; }
 .book-title-en { font-size: 0.6em; font-weight: 400; letter-spacing: 0.02em; }
 .chapter-heading h2 { font-size: 1.6em; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
 .chapter-label-en { font-family: 'David Libre', 'Georgia', serif; font-size: 0.85em; color: var(--accent-deep); direction: ltr; letter-spacing: 0.04em; }
@@ -155,7 +155,7 @@ body.dark-mode .verse.user-highlight { background: color-mix(in srgb, var(--here
 #nav-hint {
   position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
   background: rgba(26,39,68,0.88); color: #fff;
-  font-family: 'David Libre', 'Georgia', serif; font-size: 14px;
+  font-family: 'David Libre', 'Georgia', serif; font-size: 0.9rem;
   padding: 8px 20px; border-radius: 20px; z-index: var(--z-toast);
   pointer-events: none; opacity: 0; transition: opacity 0.5s ease;
   white-space: nowrap; direction: ltr;
@@ -545,12 +545,12 @@ window.READER = {
   bookAliases: { 'matthew':'matt', 'mat':'matt', 'mk':'mark', 'lk':'luke', 'luk':'luke', 'jn':'john', 'joh':'john', 'ac':'acts', 'act':'acts', 'romans':'rom', 'ro':'rom', '1cor':'1co', '1corinthians':'1co', '2cor':'2co', '2corinthians':'2co', 'galatians':'gal', 'ephesians':'eph', 'philippians':'php', 'phil':'php', 'colossians':'col', '1thess':'1th', '1thessalonians':'1th', '2thess':'2th', '2thessalonians':'2th', '1tim':'1ti', '1timothy':'1ti', '2tim':'2ti', '2timothy':'2ti', 'titus':'tit', 'philemon':'phm', 'phlm':'phm', 'hebrews':'heb', 'james':'jas', 'jam':'jas', '1pet':'1pe', '1peter':'1pe', '2pet':'2pe', '2peter':'2pe', '1john':'1jn', '2john':'2jn', '3john':'3jn', 'jude':'jude', 'jud':'jude', 'revelation':'rev', 'revelations':'rev', 'apocalypse':'rev' }
 };
 </script>
-<script src="reader_core.js?v=57"></script>
+<script src="reader_core.js?v=58"></script>
 
 <script src="xref_common.js?v=12"></script>
 <script src="translit.js?v=25"></script>
 <script src="verse_loader.js?v=7"></script>
-<script src="root_scorecard.js?v=430"></script>
+<script src="root_scorecard.js?v=431"></script>
 <script>RootScorecard.init({ vol: 'nt', base: '' });</script>
 
 

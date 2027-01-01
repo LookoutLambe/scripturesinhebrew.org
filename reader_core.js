@@ -111,7 +111,7 @@ function findBook(prefix) {
       '<div class="hero-lis">' +
       (window.SW_EDITION ? '<div class="hero-lis-row hero-lis-title">' + v.heroHtml + '</div>' : '<div class="hero-lis-he" lang="he">' + heroWords(v) + '</div>') +
       '<' + (isOwn ? 'h1' : 'h2') + ' class="hero-lis-name"><span>Hebrew ' + (v.title || '') +
-        (shelf ? '&nbsp;·</span> <span>' + shelf + '</span>' : '</span>') + '</' + (isOwn ? 'h1' : 'h2') + '>' +
+        (shelf ? '<span class="hl-dot">&nbsp;·</span></span> <span>' + shelf + '</span>' : '</span>') + '</' + (isOwn ? 'h1' : 'h2') + '>' +
       '<div class="hero-lis-kicker">INTERLINEAR EDITION</div>' +
       (v.byline ? '<div class="vol-byline">' + v.byline + '</div>' : '') +
       (isOwn && edition && edition.parent && edition.home === selfPage ? '<div class="vol-byline">Part of <a class="tr-link" href="' + edition.parent.url + '">' + edition.parent.name + '</a></div>' : '') +

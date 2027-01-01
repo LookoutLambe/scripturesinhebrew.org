@@ -553,7 +553,7 @@ body.dark-mode #nav-sidebar .nav-footer { background: var(--chrome-2) !important
 }
 @keyframes sw-fr-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #sw-first-run { animation: none; } }
-#sw-first-run h2 { grid-column: 1 / -1; margin: 0; padding: 0 44px 0 2px; min-height: 30px; display: flex; align-items: center; font-size: 1.12em; color: var(--ink); }
+#sw-first-run h2 { grid-column: 1 / -1; margin: 0; padding: 0 44px 0 2px; min-height: 30px; display: flex; align-items: center; font-size: 1.1em; color: var(--ink); }
 #sw-first-run .sw-fr-close {
   position: absolute; top: -8px; right: -6px; width: 44px; height: 44px; margin: 0; padding: 0;
   background: none; border: 0; border-radius: 50%; color: var(--ink-2); font: inherit; font-size: 1.5em; line-height: 1; cursor: pointer;
@@ -566,15 +566,15 @@ body.dark-mode #nav-sidebar .nav-footer { background: var(--chrome-2) !important
   border: 1px solid var(--rule); border-radius: 10px; font: inherit; line-height: 1.2; cursor: pointer;
 }
 #sw-first-run .sw-fr-opt b { font-size: 1em; }
-#sw-first-run .sw-fr-opt span { color: var(--ink-2); font-size: 0.86em; }
+#sw-first-run .sw-fr-opt span { color: var(--ink-2); font-size: 0.85em; }
 #sw-first-run .sw-fr-opt:hover { border-color: var(--here); }
 #sw-first-run .sw-fr-opt:focus-visible, #sw-first-run .sw-fr-close:focus-visible { outline: 2px solid var(--here); outline-offset: 2px; }
-#sw-first-run .sw-fr-note { grid-column: 1 / -1; margin: 0; color: var(--ink-3, var(--ink-2)); font-size: 0.84em; }
+#sw-first-run .sw-fr-note { grid-column: 1 / -1; margin: 0; color: var(--ink-3, var(--ink-2)); font-size: 0.85em; }
 @media (max-width: 700px) {
   #sw-first-run { padding: 8px 10px 10px; }
   #sw-first-run .sw-fr-card { gap: 6px; }
   #sw-first-run .sw-fr-opt { align-items: center; text-align: center; padding: 6px 6px; }
-  #sw-first-run .sw-fr-opt b { font-size: 0.94em; }
+  #sw-first-run .sw-fr-opt b { font-size: 0.95em; }
   #sw-first-run .sw-fr-opt span { display: none; }
 }
 html.sw-ui-he #sw-first-run { direction: rtl; }

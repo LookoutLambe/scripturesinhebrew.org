@@ -4,7 +4,7 @@
   --hub-headline: clamp(1.45rem, 4.4vw, 2.05rem);
   --hub-section:  clamp(1.35rem, 3.6vw, 1.75rem);
   --hub-specimen: clamp(1.9rem, 5.4vw, 2.7rem);
-  --hub-heading:  clamp(1.15rem, 2.8vw, 1.45rem);
+  --hub-heading:  clamp(1.16rem, 2.8vw, 1.45rem);
   --hub-body:     1.05rem;
   --hub-body-he:  calc(var(--hub-body) * 1.12);
   --hub-small:    0.9rem;
@@ -31,6 +31,7 @@ html.sw-partner-note { --note-h: 46px; }
   position: relative;
   isolation: isolate;
 }
+@media (max-width: 600px) { .landing-header { padding: 12px 0 14px; } }
 .landing-header::before {
   content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
   background-color: var(--paper);
@@ -50,7 +51,7 @@ body.dark-mode .landing-header::before { background: none; }
   margin: 0 auto 10px;
   color: var(--ink);
 }
-@media (max-width: 600px) { .landing-mark { --mark-min: 84px; } }
+@media (max-width: 600px) { .landing-mark { --mark-min: 84px; margin-bottom: 6px; } }
 .landing-mark svg, .landing-mark img { display: block; width: 100%; height: auto; }
 .landing-mark { position: relative; container-type: inline-size; }
 .landing-mark::after {
@@ -103,10 +104,12 @@ body.dark-mode .landing-header::before { background: none; }
 }
 :is(#panel-landing, .page) #volumes.card-grid { margin-bottom: var(--area-gap); }
 .landing-header + .landing-apps { --area-top: 16px; --area-bottom: 14px; }
+@media (max-width: 600px) { .landing-header + .landing-apps { --area-top: 10px; --area-bottom: 10px; } }
 .landing-header + .landing-apps .landing-app-store { margin-top: 4px; margin-bottom: 0; }
 [dir="rtl"] .landing-intro { direction: rtl; }
 .landing-purpose { font-size: calc(var(--hub-body) * 1.15); line-height: 1.5; color: var(--ink); margin: 0 auto 10px; text-wrap: balance; }
-.landing-lede.landing-books { margin-bottom: 10px; text-wrap: balance; }
+.landing-lede.landing-books { font-size: 1.2rem; line-height: 1.5; color: var(--ink); margin-bottom: 10px; text-wrap: balance; }
+.landing-books + .landing-purpose { font-size: var(--hub-body); line-height: 1.55; color: var(--ink-2); }
 .lh-text > .landing-lede:last-child { margin-bottom: 8px; }
 .landing-lede {
   direction: ltr;
@@ -146,6 +149,7 @@ html.sw-in-app .landing-app-store { display: none; }
   gap: 10px 12px;
   margin-top: 14px;
 }
+html.sw-in-app .landing-app-more a[href*="play.google.com"], html.sw-in-app .landing-app-more .lac-android { display: none; }
 .landing-follow {
   text-align: center;
   margin: 14px 0 14px;
@@ -406,7 +410,7 @@ body.dark-mode .landing-follow a { color: #7FB2FF; }
 :is(#panel-landing, .page) .hub-band .hub-area + .hub-area,
 .hub-band > * + *, .hub-band .landing-after + *, .hub-band * + .landing-after { margin-top: clamp(32px, 4.5vw, 56px); }
 .hub-band .landing-intro { margin-top: clamp(28px, 4vw, 44px); }
-:root { --hub-section: clamp(1.55rem, 3.8vw, 2.2rem); }
+:root { --hub-section: clamp(1.6rem, 3.8vw, 2.2rem); }
 @media (min-width: 1100px) {
   .hub-band.about { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0 clamp(40px, 5vw, 80px); align-items: start; }
   .hub-band.about > .about-side { margin-top: 0; position: sticky; top: calc(var(--sw-chrome-h, 56px) + 24px); }

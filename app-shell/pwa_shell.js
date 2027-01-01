@@ -34,7 +34,7 @@
 
   if (!ED) document.write('<script src="' + BASE + 'app-shell/ui_lang.js?v=11"><\/script>');
   document.write('<script src="' + BASE + 'app-shell/shell_start.js"><\/script>');
-  document.write('<link rel="stylesheet" href="' + BASE + 'app-shell/pwa_shell.css?v=13">');
+  document.write('<link rel="stylesheet" href="' + BASE + 'app-shell/pwa_shell.css?v=15">');
 
   function loadScript(src, done) {
     var s = document.createElement('script'); s.src = src; s.async = false;
@@ -135,6 +135,7 @@
     watchScroll();
     mountBarListen();
     refreshListen();
+    try { if (sessionStorage.getItem('sw-open') === 'search') { sessionStorage.removeItem('sw-open'); setTimeout(function () { if (window.swOpenSearch) window.swOpenSearch(); }, 0); } } catch (e) {}
     var done = false;
     function unboot() { if (done) return; done = true; html.classList.remove('sw-app-booting'); }
     function ready() { var left = 900 - (Date.now() - bootedAt); setTimeout(unboot, left > 0 ? left : 0); }
@@ -448,7 +449,7 @@
     });
     p.scroll.appendChild(el('div', 'sw-app-gap'));
     header(p.scroll, T('Text size')); var cs = card(p.scroll);
-    var r = rowIn(cs, '<button type="button" class="sw-app-sizebtn"><span style="font-size:14px">A</span> ' + esc(T('Smaller')) + '</button><span class="sw-app-grow"></span><button type="button" class="sw-app-sizebtn"><span style="font-size:20px">A</span> ' + esc(T('Larger')) + '</button>');
+    var r = rowIn(cs, '<button type="button" class="sw-app-sizebtn"><span style="font-size:0.9rem">A</span> ' + esc(T('Smaller')) + '</button><span class="sw-app-grow"></span><button type="button" class="sw-app-sizebtn"><span style="font-size:1.3rem">A</span> ' + esc(T('Larger')) + '</button>');
     var bs = r.querySelectorAll('button'); bs[0].addEventListener('click', function () { window.stepSize && window.stepSize(-10); }); bs[1].addEventListener('click', function () { window.stepSize && window.stepSize(10); });
     rowIn(cs, '<span class="sw-app-sub">' + esc(T('Sets the reading size on every page; the same control as the Aa button in the reader.')) + '</span>');
     p.scroll.appendChild(el('div', 'sw-app-gap'));
